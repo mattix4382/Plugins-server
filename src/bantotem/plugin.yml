@@ -1,0 +1,14 @@
+name: BanTotem
+version: 1.2.0
+main: it.bantotem.BanTotemPlugin
+api-version: '1.21'
+description: Dà all'admin un totem che banna per 1 giorno il giocatore colpito
+commands:
+  bantotem:
+    description: Ricevi un Totem del Ban
+    usage: /bantotem
+    permission: bantotem.use
+permissions:
+  bantotem.use:
+    description: Permette di usare /bantotem e il Totem del Ban
+    default: op
