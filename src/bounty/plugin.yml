@@ -1,0 +1,15 @@
+name: Bounty
+version: 1.0.0
+main: it.bounty.BountyPlugin
+api-version: '1.21'
+depend: [Vault]
+description: Taglie sui giocatori
+commands:
+  bounty:
+    description: Metti o guarda le taglie
+    usage: /bounty <giocatore> <soldi> | top | check <giocatore>
+    aliases: [taglia, taglie, bounties]
+permissions:
+  bounty.admin:
+    description: Può rimuovere le taglie
+    default: op

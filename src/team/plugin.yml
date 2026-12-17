@@ -1,0 +1,14 @@
+name: Team
+version: 1.0.0
+main: it.team.TeamPlugin
+api-version: '1.21'
+description: Team / clan con chat e niente danno tra compagni
+commands:
+  team:
+    description: Gestisci il tuo team
+    usage: /team <crea|invita|accetta|esci|info|lista>
+    aliases: [clan, squadra]
+  tc:
+    description: Chat del team
+    usage: /tc <messaggio>
+    aliases: [teamchat]

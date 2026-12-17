@@ -1,0 +1,24 @@
+name: Duelli
+version: 1.5.0
+main: it.duelli.DuelliPlugin
+api-version: '1.21'
+softdepend: [Vault, Essentials]
+description: Duel 1v1 con kit, scommesse e inventario salvato
+commands:
+  duel:
+    description: Sfida un giocatore a duel
+    usage: /duel <giocatore> [scommessa] | top | stats
+    aliases: [duelli]
+    permission: duelli.usa
+  spec:
+    description: Guarda il duel di un giocatore
+    usage: /spec <giocatore>
+    aliases: [spectate]
+    permission: duelli.usa
+permissions:
+  duelli.usa:
+    description: Permette di usare /duel
+    default: true
+  duelli.admin:
+    description: Può entrare e costruire nel mondo dei duel
+    default: op

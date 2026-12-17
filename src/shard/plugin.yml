@@ -1,0 +1,13 @@
+name: ShardPickaxe
+version: 1.1.0
+main: it.shard.ShardPickaxePlugin
+api-version: '1.21'
+description: Shard Pickaxe 3x3 e 5x5 che durano 24 ore
+commands:
+  shardpickaxe:
+    description: Dai uno Shard Pickaxe
+    usage: /shardpickaxe give <giocatore> <3|5>
+permissions:
+  shardpickaxe.admin:
+    description: Permette /shardpickaxe give
+    default: op
