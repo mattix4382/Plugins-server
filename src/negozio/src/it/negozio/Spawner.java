@@ -245,8 +245,18 @@ final class Spawner implements Listener {
         // aggiungi spawner uguali sopra (si impilano)
         Tipo t = tipoDi(mano);
         if (t != null && t == d.tipo) {
-            int metti = p.isSneaking() ? mano.getAmount() : 1;
-            mano.setAmount(mano.getAmount() - metti);
+            int metti;
+            if (p.isSneaking()) {
+                // shift: mette TUTTI gli spawner di quel tipo che hai nell'inventario
+                metti = 0;
+                ItemStack[] c = p.getInventory().getContents();
+                for (int i = 0; i < c.length; i++) {
+                    if (c[i] != null && tipoDi(c[i]) == t) { metti += c[i].getAmount(); p.getInventory().setItem(i, null); }
+                }
+            } else {
+                metti = 1;
+                mano.setAmount(mano.getAmount() - 1);
+            }
             d.quanti += metti;
             salva();
             p.sendMessage("§d✦ §fOra ci sono §d" + d.quanti + " §fspawner " + d.tipo.nome + " in questo blocco.");
