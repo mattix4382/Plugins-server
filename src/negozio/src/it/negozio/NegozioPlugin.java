@@ -51,12 +51,14 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     /** categorie del negozio: id -> {nome, icona} (in questo ordine nel menu) */
     private static final String[][] CATEGORIE = {
         {"combattimento", "§c§lCombattimento", "netherite_sword"},
-        {"cibo", "§6§lCibo", "golden_carrot"},
-        {"blocchi", "§a§lBlocchi", "oak_log"},
-        {"redstone", "§4§lRedstone", "redstone"},
+        {"cibo", "§6§lCibo", "cake"},
+        {"blocchi", "§a§lBlocchi", "grass_block"},
+        {"legno", "§6§lLegno", "cherry_log"},
+        {"redstone", "§4§lRedstone", "comparator"},
+        {"libri", "§5§lLibri", "enchanted_book"},
         {"spawner", "§d§lSpawner", "spawner"},
         {"speciali", "§e§lSpeciali", "nether_star"},
-        {"varie", "§7§lVarie", "chest"},
+        {"varie", "§7§lVarie", "ender_chest"},
     };
     private static final Map<String, String> CAT_DEFAULT = new HashMap<>();
     static {
@@ -64,7 +66,18 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
                 "totem_of_undying", "firework_rocket", "experience_bottle", "respawn_anchor", "glowstone", "wind_charge", "arrow", "shield"})
             CAT_DEFAULT.put(m, "combattimento");
         for (String m : new String[]{"golden_carrot", "cooked_beef", "bread", "cooked_porkchop", "baked_potato", "cooked_chicken"}) CAT_DEFAULT.put(m, "cibo");
-        for (String m : new String[]{"oak_log", "ender_chest", "stone", "cobblestone", "glass", "sand", "dirt", "oak_planks"}) CAT_DEFAULT.put(m, "blocchi");
+        for (String m : new String[]{"ender_chest", "stone", "cobblestone", "glass", "sand", "dirt", "oak_planks"}) CAT_DEFAULT.put(m, "blocchi");
+    }
+
+    /** categoria automatica: legno, blocchi da costruzione, oppure varie */
+    private static String catDefault(String n) {
+        String c = CAT_DEFAULT.get(n);
+        if (c != null) return c;
+        if (n.endsWith("_log") || n.endsWith("_planks")) return "legno";
+        String[] b = {"stone", "deepslate", "andesite", "diorite", "granite", "tuff", "calcite", "blackstone", "dirt", "grass_block", "sand",
+            "gravel", "clay", "glass", "bricks", "sandstone", "quartz_block", "terracotta", "wool", "concrete"};
+        for (String x : b) if (n.equals(x) || n.endsWith("_" + x) || n.startsWith(x + "_") || n.contains(x)) return "blocchi";
+        return "varie";
     }
 
     /** componenti redstone aggiunti al negozio (prezzo per comprarne 1) */
@@ -270,7 +283,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             int slot = i;
             Offerta o = new Offerta(m, conTassa(sez.getDouble(nome + ".compra")), sez.getDouble(nome + ".vendi"), slot);
             String cat = sez.getString(nome + ".categoria");
-            o.categoria = cat != null ? cat.toLowerCase(java.util.Locale.ROOT) : CAT_DEFAULT.getOrDefault(m.name().toLowerCase(java.util.Locale.ROOT), "varie");
+            o.categoria = cat != null ? cat.toLowerCase(java.util.Locale.ROOT) : catDefault(m.name().toLowerCase(java.util.Locale.ROOT));
             offerte.add(o);
             i++;
         }
@@ -401,12 +414,12 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             if (o.nome != null) meta.setDisplayName(o.nome);
             lore.addAll(o.descrizione);
             if (!lore.isEmpty()) lore.add("");
-            boolean stack = o.compra >= 0 && !o.speciale() && o.material.getMaxStackSize() > 1;
+            boolean stack = o.compra >= 0;
             if (o.compra >= 0) {
                 lore.add("§aClick sinistro: §fcompra 1 §7(" + soldi(o.compra) + ")");
                 lore.add("§8  dentro c'è 20% tasse (" + soldi(tassaDentro(o.compra)) + ")");
                 if (stack) {
-                    int max = o.material.getMaxStackSize();
+                    int max = quantiStack(o);
                     lore.add("§aShift + Click sinistro: §fcompra " + max + " §7(" + soldi(o.compra * max) + ")");
                 }
             }
@@ -582,18 +595,25 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
 
     @EventHandler
     public void onDrag(InventoryDragEvent event) {
-        if (event.getInventory().getHolder() instanceof MenuNegozio) event.setCancelled(true);
+        if (!(event.getInventory().getHolder() instanceof MenuNegozio)) return;
+        int top = event.getInventory().getSize();
+        for (int r : event.getRawSlots()) if (r < top) { event.setCancelled(true); return; }
     }
 
     @EventHandler
     public void onClick(InventoryClickEvent event) {
         if (!(event.getInventory().getHolder() instanceof MenuNegozio)) return;
-        event.setCancelled(true); // nessuno può prendere o mettere oggetti nel menu
-        if (!(event.getWhoClicked() instanceof Player p)) return;
-
+        if (!(event.getWhoClicked() instanceof Player p)) { event.setCancelled(true); return; }
         MenuNegozio menu = (MenuNegozio) event.getInventory().getHolder();
         int raw = event.getRawSlot();
-        if (raw < 0 || raw >= event.getInventory().getSize()) return;
+        int top = event.getInventory().getSize();
+        if (raw >= top) {
+            // il giocatore può spostare le sue cose, ma niente shift (finirebbe nel menu) e niente doppio click
+            if (event.isShiftClick() || event.getClick() == org.bukkit.event.inventory.ClickType.DOUBLE_CLICK) event.setCancelled(true);
+            return;
+        }
+        event.setCancelled(true); // nessuno può prendere o mettere oggetti nel menu
+        if (raw < 0) return;
         if (menu.categoria == null) {
             int idx = -1;
             for (int k = 0; k < POSTI_CAT.length; k++) if (POSTI_CAT[k] == raw) idx = k;
@@ -613,12 +633,27 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         }
     }
 
+    private static int quantiStack(Offerta o) {
+        int m = o.material.getMaxStackSize();
+        return m > 1 ? m : 64;
+    }
+
+    // mette in inventario; quello che non ci sta lo droppa ai piedi
+    static int daiODroppa(Player p, ItemStack s) {
+        int droppati = 0;
+        for (ItemStack resto : p.getInventory().addItem(s).values()) {
+            p.getWorld().dropItemNaturally(p.getLocation(), resto);
+            droppati += resto.getAmount();
+        }
+        return droppati;
+    }
+
     private void compra(Player p, Offerta o, boolean stack) {
         if (o.compra < 0) {
             p.sendMessage("§cQuesto oggetto non si può comprare.");
             return;
         }
-        int quanti = (stack && !o.speciale()) ? Math.max(1, o.material.getMaxStackSize()) : 1;
+        int quanti = stack ? quantiStack(o) : 1;
         double costo = o.compra * quanti;
         if (!economy.has(p, costo)) {
             p.sendMessage("§cNon hai abbastanza soldi. Ti servono §f" + soldi(costo) + "§c.");
@@ -629,55 +664,51 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             return;
         }
         if (o.spawner != null) {
-            spawnerMgr.dai(p, o.spawner, 1);
-            pagaTassa(tassaDentro(o.compra));
-            p.sendMessage("§aHai comprato lo §d§lSpawner " + o.spawner.nome + " §aper §f" + soldi(o.compra) + "§a.");
+            spawnerMgr.dai(p, o.spawner, quanti);
+            pagaTassa(tassaDentro(costo));
+            p.sendMessage("§aHai comprato §f" + quanti + " §d§lSpawner " + o.spawner.nome + " §aper §f" + soldi(costo) + "§a.");
             return;
         }
-        if (o.speciale()) { compraSpeciale(p, o); return; }
-        int avanzati = 0;
-        for (ItemStack resto : p.getInventory().addItem(ItemStack.of(o.material, quanti)).values()) avanzati += resto.getAmount();
-        if (avanzati > 0) economy.depositPlayer(p, o.compra * avanzati); // non ci stavano: ridò i soldi di quelli
-        int presi = quanti - avanzati;
-        if (presi <= 0) {
-            p.sendMessage("§cHai l'inventario pieno! Non ti ho tolto soldi.");
-            return;
-        }
-        pagaTassa(tassaDentro(o.compra * presi));
-        p.sendMessage("§aHai comprato §f" + presi + " §aoggetti per §f" + soldi(o.compra * presi) + "§a."
-                + (avanzati > 0 ? " §7(gli altri non ci stavano nell'inventario)" : ""));
+        if (o.speciale()) { compraSpeciale(p, o, quanti); return; }
+        int droppati = 0;
+        for (int r = quanti; r > 0; r -= o.material.getMaxStackSize())
+            droppati += daiODroppa(p, ItemStack.of(o.material, Math.min(r, o.material.getMaxStackSize())));
+        pagaTassa(tassaDentro(costo));
+        p.sendMessage("§aHai comprato §f" + quanti + " §aoggetti per §f" + soldi(costo) + "§a."
+                + (droppati > 0 ? " §e(inventario pieno: " + droppati + " droppati a terra)" : ""));
     }
 
     // L'oggetto lo dà un altro plugin: eseguo il suo comando per il giocatore,
-    // dandogli il permesso solo per quell'istante.
-    private void compraSpeciale(Player p, Offerta o) {
-        if (p.getInventory().firstEmpty() == -1) {
-            economy.depositPlayer(p, o.compra);
-            p.sendMessage("§cHai l'inventario pieno! Non ti ho tolto soldi.");
-            return;
-        }
-        int prima = pieni(p);
-        org.bukkit.permissions.PermissionAttachment att = null;
-        boolean ok;
-        try {
-            if (o.permesso != null && !o.permesso.isEmpty()) {
-                att = p.addAttachment(this);
-                att.setPermission(o.permesso, true);
+    // dandogli il permesso solo per quell'istante. Se l'inventario è pieno il plugin lo droppa.
+    private void compraSpeciale(Player p, Offerta o, int quanti) {
+        int dati = 0;
+        for (int i = 0; i < quanti; i++) {
+            boolean pieno = p.getInventory().firstEmpty() == -1;
+            int prima = pieni(p);
+            org.bukkit.permissions.PermissionAttachment att = null;
+            boolean ok;
+            try {
+                if (o.permesso != null && !o.permesso.isEmpty()) {
+                    att = p.addAttachment(this);
+                    att.setPermission(o.permesso, true);
+                }
+                String cmd = o.comando.replace("{player}", p.getName());
+                ok = o.console ? Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd) : Bukkit.dispatchCommand(p, cmd);
+            } catch (Throwable t) {
+                ok = false;
+            } finally {
+                if (att != null) try { p.removeAttachment(att); } catch (Throwable ignored) { }
             }
-            String cmd = o.comando.replace("{player}", p.getName());
-            ok = o.console ? Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd) : Bukkit.dispatchCommand(p, cmd);
-        } catch (Throwable t) {
-            ok = false;
-        } finally {
-            if (att != null) try { p.removeAttachment(att); } catch (Throwable ignored) { }
+            if (!ok || (!pieno && pieni(p) <= prima)) break;
+            dati++;
         }
-        if (!ok || pieni(p) <= prima) {
-            economy.depositPlayer(p, o.compra);
+        if (dati < quanti) economy.depositPlayer(p, o.compra * (quanti - dati));
+        if (dati == 0) {
             p.sendMessage("§cNon è stato possibile darti l'oggetto. Ti ho ridato i soldi.");
             return;
         }
-        pagaTassa(tassaDentro(o.compra));
-        p.sendMessage("§aHai comprato " + (o.nome != null ? o.nome : "l'oggetto") + " §aper §f" + soldi(o.compra) + "§a.");
+        pagaTassa(tassaDentro(o.compra * dati));
+        p.sendMessage("§aHai comprato §f" + dati + "x " + (o.nome != null ? o.nome : "oggetto") + " §aper §f" + soldi(o.compra * dati) + "§a.");
     }
 
     private static int pieni(Player p) {

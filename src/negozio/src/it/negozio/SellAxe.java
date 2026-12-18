@@ -51,8 +51,7 @@ final class SellAxe implements Listener {
         if (args.length < 2 || !args[0].equalsIgnoreCase("give")) { sender.sendMessage("§eUso: /sellaxe give <giocatore>"); return true; }
         Player t = Bukkit.getPlayerExact(args[1]);
         if (t == null) { sender.sendMessage("§cGiocatore non online."); return true; }
-        if (t.getInventory().firstEmpty() == -1) { sender.sendMessage("§cInventario di " + t.getName() + " pieno."); return true; }
-        t.getInventory().addItem(crea());
+        for (org.bukkit.inventory.ItemStack r : t.getInventory().addItem(crea()).values()) t.getWorld().dropItemNaturally(t.getLocation(), r);
         t.sendMessage("§6✦ §fHai ricevuto la §6§lSell Axe§f! Dura §61 giorno§f.");
         sender.sendMessage("§aData la Sell Axe a " + t.getName() + ".");
         return true;
