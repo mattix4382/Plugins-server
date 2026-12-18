@@ -208,7 +208,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             }
             // menu compatto: 9 oggetti per riga, senza bordo
             int slot = i;
-            Offerta o = new Offerta(m, sez.getDouble(nome + ".compra"), sez.getDouble(nome + ".vendi"), slot);
+            Offerta o = new Offerta(m, conTassa(sez.getDouble(nome + ".compra")), sez.getDouble(nome + ".vendi"), slot);
             String cat = sez.getString(nome + ".categoria");
             o.categoria = cat != null ? cat.toLowerCase(java.util.Locale.ROOT) : CAT_DEFAULT.getOrDefault(m.name().toLowerCase(java.util.Locale.ROOT), "varie");
             offerte.add(o);
@@ -220,7 +220,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             String cmd = spec.getString(chiave + ".comando");
             if (m == null || cmd == null) { getLogger().warning("Oggetto speciale non valido: " + chiave); continue; }
             int slot = i;
-            Offerta o = new Offerta(m, spec.getDouble(chiave + ".compra"), -1, slot);
+            Offerta o = new Offerta(m, conTassa(spec.getDouble(chiave + ".compra")), -1, slot);
             o.comando = cmd.startsWith("/") ? cmd.substring(1) : cmd;
             o.permesso = spec.getString(chiave + ".permesso");
             o.console = "true".equalsIgnoreCase(String.valueOf(spec.getString(chiave + ".console")));
@@ -235,11 +235,11 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         if (spawnerMgr != null) for (Spawner.Tipo tp : Spawner.Tipo.values()) {
             String k = "spawner." + tp.name().toLowerCase(java.util.Locale.ROOT);
             double prezzo = getConfig().contains(k + ".compra") ? getConfig().getDouble(k + ".compra") : tp.prezzo;
-            Offerta o = new Offerta(Material.SPAWNER, prezzo, -1, i++);
+            Offerta o = new Offerta(Material.SPAWNER, conTassa(prezzo), -1, i++);
             o.spawner = tp; o.categoria = "spawner";
             o.nome = "§d§lSpawner " + tp.nome;
             o.descrizione.add("§7Produce i drop da solo, anche se sei lontano.");
-            o.descrizione.add("§7Si ripaga in circa §a2 ore§7.");
+            o.descrizione.add("§7Si ripaga in circa §a3 ore§7.");
             offerte.add(o);
         }
         // posizione di ogni oggetto dentro la sua categoria
@@ -350,7 +350,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
                 }
             }
             if (o.vendi >= 0) {
-                lore.add("§cClick destro: §fvendi 1 §7(" + soldi(o.vendi) + ")");
+                lore.add("§cClick destro: §fvendi 1 §7(" + soldi(netto(o.vendi)) + ")");
                 lore.add("§cShift + Click destro: §fvendi tutti");
             }
             meta.setLore(lore);
@@ -387,7 +387,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             if (h == null || h.getType() == Material.AIR) { p.sendMessage("§7Tieni in mano un oggetto per vedere quanto vale."); return true; }
             double v = prezzoVendita(h);
             if (v <= 0) { p.sendMessage("§cQuesto oggetto non si può vendere."); return true; }
-            p.sendMessage("§d✦ §f" + Ordini.nome(h.getType()) + "§7: §a" + soldi(v) + " §7l'uno, §a" + soldi(v * h.getAmount()) + " §7per " + h.getAmount() + ". Vendi con §f/sell§7.");
+            p.sendMessage("§d✦ §f" + Ordini.nome(h.getType()) + "§7: §a" + soldi(netto(v)) + " §7l'uno, §a" + soldi(netto(v) * h.getAmount()) + " §7per " + h.getAmount() + " (tassa 20% già tolta). Vendi con §f/sell§7.");
             return true;
         }
         if (command.getName().equalsIgnoreCase("sell")) {
@@ -417,7 +417,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
                 double v = economy == null ? -1 : prezzoVendita(s);
                 if (v > 0) tot += v * s.getAmount();
             }
-            try { p.sendActionBar(net.kyori.adventure.text.Component.text("§7Valore: §a" + soldi(tot))); } catch (Throwable ignored) { }
+            try { p.sendActionBar(net.kyori.adventure.text.Component.text("§7Valore: §a" + soldi(netto(tot)) + " §7(tassa 20%)")); } catch (Throwable ignored) { }
         });
     }
 
@@ -431,6 +431,21 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     public void onDragVendita(InventoryDragEvent event) {
         if (event.getInventory().getHolder() instanceof MenuVendita && event.getWhoClicked() instanceof Player p)
             totaleVendita(p, event.getInventory());
+    }
+
+    // ===== TASSA 20%: 10% a Mattix4382, 10% a _D4NYY_ =====
+    static final double TASSA = 0.20;
+    static final String[] TASSA_A = {"Mattix4382", "_D4NYY_"};
+    static double conTassa(double base) { return base < 0 ? base : Math.round(base * (1 + TASSA) * 100) / 100.0; }
+    /** parte di tassa dentro un prezzo d'acquisto già tassato */
+    static double tassaDentro(double prezzoTassato) { return prezzoTassato * TASSA / (1 + TASSA); }
+    /** soldi che il giocatore riceve vendendo (lordo - 20%) */
+    static double netto(double lordo) { return lordo * (1 - TASSA); }
+    void pagaTassa(double tassa) {
+        if (economy == null || tassa <= 0) return;
+        for (String n : TASSA_A) {
+            try { economy.depositPlayer(Bukkit.getOfflinePlayer(n), tassa / TASSA_A.length); } catch (Throwable ignored) { }
+        }
     }
 
     double prezzoVenditaMateriale(Material m) { return prezzoVendita(ItemStack.of(m)); }
@@ -484,8 +499,9 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             inv.setItem(i, null);
         }
         if (totale > 0) {
-            economy.depositPlayer(p, totale);
-            p.sendMessage("§aHai venduto §f" + venduti + " §aoggetti per §f" + soldi(totale) + "§a.");
+            economy.depositPlayer(p, netto(totale));
+            pagaTassa(totale - netto(totale));
+            p.sendMessage("§aHai venduto §f" + venduti + " §aoggetti per §f" + soldi(netto(totale)) + "§a. §7(tassa 20%)");
         }
         if (!daRidare.isEmpty()) {
             for (ItemStack s : daRidare) {
@@ -549,6 +565,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         }
         if (o.spawner != null) {
             spawnerMgr.dai(p, o.spawner, 1);
+            pagaTassa(tassaDentro(o.compra));
             p.sendMessage("§aHai comprato lo §d§lSpawner " + o.spawner.nome + " §aper §f" + soldi(o.compra) + "§a.");
             return;
         }
@@ -561,6 +578,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             p.sendMessage("§cHai l'inventario pieno! Non ti ho tolto soldi.");
             return;
         }
+        pagaTassa(tassaDentro(o.compra * presi));
         p.sendMessage("§aHai comprato §f" + presi + " §aoggetti per §f" + soldi(o.compra * presi) + "§a."
                 + (avanzati > 0 ? " §7(gli altri non ci stavano nell'inventario)" : ""));
     }
@@ -593,6 +611,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             p.sendMessage("§cNon è stato possibile darti l'oggetto. Ti ho ridato i soldi.");
             return;
         }
+        pagaTassa(tassaDentro(o.compra));
         p.sendMessage("§aHai comprato " + (o.nome != null ? o.nome : "l'oggetto") + " §aper §f" + soldi(o.compra) + "§a.");
     }
 
@@ -626,7 +645,8 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         }
         if (venduti <= 0) return;
         double guadagno = venduti * o.vendi;
-        economy.depositPlayer(p, guadagno);
-        p.sendMessage("§aHai venduto §f" + venduti + " §aoggetti per §f" + soldi(guadagno) + "§a.");
+        economy.depositPlayer(p, netto(guadagno));
+        pagaTassa(guadagno - netto(guadagno));
+        p.sendMessage("§aHai venduto §f" + venduti + " §aoggetti per §f" + soldi(netto(guadagno)) + "§a. §7(tassa 20%)");
     }
 }

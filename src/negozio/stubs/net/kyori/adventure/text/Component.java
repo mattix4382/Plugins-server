@@ -1,0 +1,1 @@
+package net.kyori.adventure.text; public interface Component { static TextComponent text(String s){return null;} }

@@ -104,7 +104,7 @@ final class Spawner implements Listener {
         List<String> lore = new ArrayList<>();
         lore.add("§7Non fa uscire mob: produce §fdirettamente i drop§7.");
         lore.add("§7Lavora sempre, anche se sei lontano.");
-        lore.add("§7Rende circa §a" + NegozioPlugin.soldi(t.prezzo * RESA) + "§7 all'ora.");
+        lore.add("§7Rende circa §a" + NegozioPlugin.soldi(NegozioPlugin.netto(t.prezzo * RESA)) + "§7 all'ora.");
         lore.add("");
         lore.add("§eClick destro sullo spawner: §fmenu dei drop");
         lore.add("§eSi rompe con qualsiasi piccone.");
@@ -293,10 +293,10 @@ final class Spawner implements Listener {
         info.add("§7Spawner: §f" + d.quanti);
         for (int i = 0; i < d.tipo.drop.length; i++)
             info.add("§7" + Ordini.nome(Material.matchMaterial(d.tipo.drop[i])) + ": §f" + Math.round(alMinuto(d.tipo, i) * 60 * d.quanti) + "§7/ora");
-        info.add("§7Rende: §a" + NegozioPlugin.soldi(d.tipo.prezzo * RESA * d.quanti) + "§7/ora");
+        info.add("§7Rende: §a" + NegozioPlugin.soldi(NegozioPlugin.netto(d.tipo.prezzo * RESA * d.quanti)) + "§7/ora");
         info.add("§7Si ferma quando è pieno (" + ORE_MAX + " ore di drop).");
         inv.setItem(47, icona(Material.SPAWNER, "§d§lSpawner " + d.tipo.nome, info.toArray(new String[0])));
-        inv.setItem(49, icona(Material.EMERALD, "§a§lVendi tutto", "§7Valore: §a" + NegozioPlugin.soldi(valore(d))));
+        inv.setItem(49, icona(Material.EMERALD, "§a§lVendi tutto", "§7Valore: §a" + NegozioPlugin.soldi(NegozioPlugin.netto(valore(d))) + " §7(tassa 20%)"));
         inv.setItem(51, icona(Material.CHEST, "§6§lRaccogli tutto", "§7Mette i drop nel tuo inventario"));
         p.openInventory(inv);
     }
@@ -317,9 +317,10 @@ final class Spawner implements Listener {
             if (v <= 0) { p.sendMessage("§7Lo spawner è vuoto."); return; }
             if (plugin.economia() == null) { p.sendMessage("§cIl sistema dei soldi non è disponibile."); return; }
             d.roba.clear();
-            plugin.economia().depositPlayer(p, v);
+            plugin.economia().depositPlayer(p, NegozioPlugin.netto(v));
+            plugin.pagaTassa(v - NegozioPlugin.netto(v));
             salva();
-            p.sendMessage("§aHai venduto i drop dello spawner per §f" + NegozioPlugin.soldi(v) + "§a.");
+            p.sendMessage("§aHai venduto i drop dello spawner per §f" + NegozioPlugin.soldi(NegozioPlugin.netto(v)) + "§a. §7(tassa 20%)");
             apri(p, h.chiave, 0);
             return;
         }
