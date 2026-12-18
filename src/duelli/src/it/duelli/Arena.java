@@ -670,6 +670,7 @@ public class Arena {
     public static final int BRIDGE_Z = 20;    // centro delle isole base
 
     private void bridge() {
+        if (d.kit.bridge()) { bridgeClassico(); return; }
         String mat = d.kit.bridge() ? "terracotta" : "concrete";
         isolaBridge(-BRIDGE_Z, "red", -1, mat);
         isolaBridge(BRIDGE_Z, "blue", 1, mat);
@@ -683,6 +684,83 @@ public class Arena {
         }
         d.spawnA = new Location(w, cx + 0.5, y + 1, -BRIDGE_Z + 3.5, 0f, 0f);
         d.spawnB = new Location(w, cx + 0.5, y + 1, BRIDGE_Z - 2.5, 180f, 0f);
+    }
+
+    // ---------- THE BRIDGE classico: due basi colorate, porta dietro, isola in mezzo, vuoto da attraversare ----------
+    private void bridgeClassico() {
+        baseClassica(-BRIDGE_Z, "red", -1);
+        baseClassica(BRIDGE_Z, "blue", 1);
+        // isola centrale 9x9 arrotondata, in quarzo
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+            if (Math.abs(dx) + Math.abs(dz) > 6) continue;
+            int dist = Math.max(Math.abs(dx), Math.abs(dz));
+            String pav = (dx == 0 && dz == 0) ? "sea_lantern" : (dist == 4 || Math.abs(dx) + Math.abs(dz) == 6) ? "quartz_bricks"
+                    : (((dx + dz) & 1) == 0 ? "smooth_quartz" : "white_concrete");
+            set(dx, y, dz, pav);
+            for (int k = 1; k <= 6 - dist; k++) set(dx, y - k, dz, k == 1 ? "quartz_block" : (k < 4 ? "stone" : "andesite"));
+            setH(dx, dz, y);
+        }
+        // lanterne sui 4 lati dell'isola centrale (basse, non danno fastidio)
+        for (int[] q : new int[][]{{-4, 0}, {4, 0}}) {
+            set(q[0], y + 1, q[1], "quartz_pillar");
+            setData(q[0], y + 2, q[1], "lantern[hanging=false]");
+        }
+        // isolette decorative ai lati, lontane dal percorso
+        for (int sx = -1; sx <= 1; sx += 2) {
+            isolaVolante(sx * 15, -9, -3, 3, "grass_block");
+            isolaVolante(sx * 15, 9, -3, 3, "grass_block");
+            setH(sx * 15, -9, y - 3); setH(sx * 15, 9, y - 3);
+            albero(sx * 15, -9, "oak_log", "oak_leaves", 4);
+            albero(sx * 15, 9, "birch_log", "birch_leaves", 4);
+        }
+        d.spawnA = new Location(w, cx + 0.5, y + 1, -BRIDGE_Z + 3.5, 0f, 0f);
+        d.spawnB = new Location(w, cx + 0.5, y + 1, BRIDGE_Z - 2.5, 180f, 0f);
+    }
+
+    /** base 11x11 del colore della squadra: porta 3x3 dietro, arco con vetri, pilastri con lanterne. verso = -1 per A */
+    private void baseClassica(int zc, String colore, int verso) {
+        for (int dx = -5; dx <= 5; dx++) for (int dz = -5; dz <= 5; dz++) {
+            int z = zc + dz;
+            boolean bordo = Math.abs(dx) == 5 || Math.abs(dz) == 5;
+            String pav = bordo ? colore + "_concrete" : (Math.abs(dx) == 2 || Math.abs(dx) == 0 && dz * verso < 0) ? "white_terracotta" : colore + "_terracotta";
+            set(dx, y, z, pav);
+            int dist = Math.max(Math.abs(dx), Math.abs(dz));
+            for (int k = 1; k <= 8 - dist; k++) set(dx, y - k, z, k == 1 ? colore + "_terracotta" : (k <= 3 ? "stone" : "andesite"));
+            setH(dx, z, y);
+        }
+        // porta 3x3 (stessa posizione di prima: il punteggio non cambia)
+        int zg = zc + 2 * verso;
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+            int z = zg + dz;
+            if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) {
+                set(dx, y, z, "air");
+                set(dx, y - 1, z, "end_portal");
+                set(dx, y - 2, z, "obsidian");
+            } else {
+                set(dx, y, z, colore + "_concrete");
+                set(dx, y - 1, z, "obsidian");
+            }
+        }
+        // arco dietro la porta: pilastri di mattoni, vetri colorati, scritta di colore sopra
+        int zb = zc + 5 * verso;
+        for (int dx = -5; dx <= 5; dx++) {
+            boolean pil = Math.abs(dx) == 5 || Math.abs(dx) == 3;
+            for (int k = 1; k <= 5; k++) {
+                if (pil) set(dx, y + k, zb, k == 5 ? "chiseled_stone_bricks" : "stone_bricks");
+                else if (k == 5) set(dx, y + k, zb, colore + "_concrete");
+                else if (Math.abs(dx) == 4) set(dx, y + k, zb, colore + "_stained_glass");
+            }
+            set(dx, y + 6, zb, Math.abs(dx) % 2 == 1 ? "stone_brick_wall" : "stone_brick_slab");
+        }
+        setData(-3, y + 7, zb, "lantern[hanging=false]");
+        setData(3, y + 7, zb, "lantern[hanging=false]");
+        // pilastrini agli angoli davanti, con lanterna
+        int zf = zc - 5 * verso;
+        for (int sx = -1; sx <= 1; sx += 2) {
+            set(sx * 5, y + 1, zf, "stone_bricks");
+            set(sx * 5, y + 2, zf, colore + "_concrete");
+            setData(sx * 5, y + 3, zf, "lantern[hanging=false]");
+        }
     }
 
     /** isola base 9x9 col portale (porta) dietro. verso = -1 per A (dietro = z più negativo) */

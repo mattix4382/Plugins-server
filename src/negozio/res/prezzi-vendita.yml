@@ -1,6 +1,6 @@
-# Prezzi di vendita per /sellgui (quanto ricevi per 1 oggetto).
+# Prezzi di vendita per /sell (quanto ricevi per 1 oggetto).
 # Gli oggetti che sono anche in /shop usano il prezzo 'vendi' di config.yml, non questo.
-# Per togliere un oggetto da /sellgui cancella la riga o metti -1.
+# Per togliere un oggetto da /sell cancella la riga o metti -1.
 # Dopo una modifica scrivi /shop reload.
 versione-prezzi: 3
 

@@ -29,13 +29,13 @@ import java.util.*;
 
 /**
  * Shard Pickaxe 3x3 e 5x5: scavano un quadrato centrato sul blocco rotto,
- * con effetto viola e suono di ametista. Durano 24 ore e poi spariscono.
+ * con effetto viola e suono di ametista. Durano 3 giorni e poi spariscono.
  *
  * /shardpickaxe give <giocatore> <3|5>   (console o op)
  */
 public final class ShardPickaxePlugin extends JavaPlugin implements Listener {
 
-    private static final long DURATA_MS = 24L * 60 * 60 * 1000;
+    private static final long DURATA_MS = 3L * 24 * 60 * 60 * 1000;
     private static final DateTimeFormatter FORMATO =
             DateTimeFormatter.ofPattern("dd/MM 'alle' HH:mm").withZone(ZoneId.of("Europe/Rome"));
     private static final Set<String> VIETATI = new HashSet<>(Arrays.asList(
@@ -95,7 +95,7 @@ public final class ShardPickaxePlugin extends JavaPlugin implements Listener {
         int tipo = args[2].startsWith("5") ? 5 : 3;
         if (t.getInventory().firstEmpty() == -1) { sender.sendMessage("§cInventario di " + t.getName() + " pieno."); return true; }
         t.getInventory().addItem(crea(tipo));
-        t.sendMessage("§d✦ §fHai ricevuto lo §d§lShard Pickaxe " + tipo + "x" + tipo + "§f! Dura §d24 ore§f.");
+        t.sendMessage("§d✦ §fHai ricevuto lo §d§lShard Pickaxe " + tipo + "x" + tipo + "§f! Dura §d3 giorni§f.");
         suono(t.getLocation(), t, 1.2f);
         sender.sendMessage("§aDato lo Shard Pickaxe " + tipo + "x" + tipo + " a " + t.getName() + ".");
         return true;
@@ -134,15 +134,15 @@ public final class ShardPickaxePlugin extends JavaPlugin implements Listener {
         long resta = scade - System.currentTimeMillis();
         lore.add("§7Tempo rimasto: " + (resta < 3600_000L ? "§c" : "§f") + tempo(Math.max(0, resta), false));
         lore.add("§7Scade il §f" + FORMATO.format(Instant.ofEpochMilli(scade)));
-        lore.add("§8Dopo 24 ore si distrugge da solo");
+        lore.add("§8Dopo 3 giorni si distrugge da solo");
         return lore;
     }
 
     /** es. 5h 12m 03s (oppure 5h 12m senza secondi) */
     private static String tempo(long ms, boolean secondi) {
         long s = ms / 1000;
-        long h = s / 3600, m = (s % 3600) / 60, sec = s % 60;
-        String out = h > 0 ? h + "h " + m + "m" : m + "m";
+        long g = s / 86400, h = (s % 86400) / 3600, m = (s % 3600) / 60, sec = s % 60;
+        String out = g > 0 ? g + "g " + h + "h " + m + "m" : h > 0 ? h + "h " + m + "m" : m + "m";
         if (secondi) out += " " + (sec < 10 ? "0" : "") + sec + "s";
         return out;
     }

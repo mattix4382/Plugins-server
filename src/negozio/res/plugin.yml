@@ -1,9 +1,9 @@
 name: Negozio
-version: 1.7.1
+version: 1.8.0
 main: it.negozio.NegozioPlugin
 api-version: '1.21'
 depend: [Vault]
-description: Negozio semplice - /shop apre direttamente gli oggetti
+description: Negozio con categorie, /sell e spawner che producono drop
 commands:
   shop:
     description: Apre il negozio
@@ -16,10 +16,14 @@ commands:
     description: Quanto vale l'oggetto in mano
     usage: /worth
     aliases: [valore]
-  sellgui:
+  sell:
     description: Apre il menu per vendere gli oggetti
-    usage: /sellgui
-    aliases: [sell, vendi]
+    usage: /sell
+    aliases: [vendi]
+  spawner:
+    description: Dai uno spawner (admin)
+    usage: /spawner give <giocatore> <tipo> [quanti]
+    permission: negozio.admin
 permissions:
   negozio.admin:
     description: Permette /shop reload

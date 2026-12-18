@@ -118,7 +118,7 @@ public enum Kit {
             case MACE -> {
                 armatura(inv, "netherite", "protection:4");
                 inv.setBoots(u(it("netherite_boots", 1, "protection:4", "feather_falling:4")));
-                metti(inv, 0, u(it("mace", 1, "density:5", "unbreaking:3")));
+                metti(inv, 0, u(it("mace", 1, "density:5", "wind_burst:3", "unbreaking:3")));
                 metti(inv, 1, u(it("netherite_sword", 1, "sharpness:5")));
                 metti(inv, 2, it("wind_charge", 64));
                 metti(inv, 3, it("ender_pearl", 16));

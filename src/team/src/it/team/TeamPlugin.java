@@ -35,6 +35,15 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
         final LinkedHashMap<UUID, String> membri = new LinkedHashMap<>(); // uuid -> ultimo nome visto
         boolean pvp = false;
         long creato = System.currentTimeMillis();
+        String colore = "§3";
+        String tag() { return colore + nome; }
+    }
+
+    /** solo colori scuri */
+    private static final LinkedHashMap<String, String> COLORI = new LinkedHashMap<>();
+    static {
+        COLORI.put("blu", "§1"); COLORI.put("verde", "§2"); COLORI.put("ciano", "§3"); COLORI.put("rosso", "§4");
+        COLORI.put("viola", "§5"); COLORI.put("grigio", "§8"); COLORI.put("nero", "§0");
     }
 
     private record Invito(String team, long quando) { }
@@ -42,6 +51,7 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
     private final Map<String, Team> team = new HashMap<>();        // nome minuscolo -> team
     private final Map<UUID, Team> diChi = new HashMap<>();          // giocatore -> team
     private final Map<UUID, Invito> inviti = new HashMap<>();
+    private final Map<UUID, Invito> richieste = new HashMap<>();    // chi chiede di entrare -> team
     private File file;
 
     @Override
@@ -71,8 +81,10 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
         switch (sub) {
             case "crea", "create" -> crea(p, a1);
             case "invita", "invite" -> invita(p, a1);
-            case "accetta", "accept", "entra", "join" -> accetta(p, a1);
-            case "rifiuta", "deny" -> { inviti.remove(p.getUniqueId()); p.sendMessage(P + "§7Invito rifiutato."); }
+            case "entra", "join" -> entra(p, a1);
+            case "accetta", "accept" -> accetta(p, a1);
+            case "rifiuta", "deny" -> rifiuta(p, a1);
+            case "colore", "color" -> colore(p, a1);
             case "esci", "leave" -> esci(p);
             case "caccia", "kick" -> caccia(p, a1);
             case "sciogli", "disband" -> sciogli(p, a1 != null && a1.equalsIgnoreCase("conferma"));
@@ -96,7 +108,7 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
         if (command.getName().equalsIgnoreCase("tc")) return out;
         if (args.length == 1) {
             String s = args[0].toLowerCase(Locale.ROOT);
-            for (String x : new String[]{"crea", "invita", "accetta", "rifiuta", "esci", "caccia", "sciogli", "info", "lista", "pvp", "capo", "chat"})
+            for (String x : new String[]{"crea", "entra", "invita", "accetta", "rifiuta", "esci", "caccia", "sciogli", "info", "lista", "pvp", "capo", "colore", "chat"})
                 if (x.startsWith(s)) out.add(x);
         } else if (args.length == 2) {
             String sub = args[0].toLowerCase(Locale.ROOT);
@@ -106,6 +118,15 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
                 if (sender instanceof Player p && diChi.get(p.getUniqueId()) != null)
                     for (Map.Entry<UUID, String> m : diChi.get(p.getUniqueId()).membri.entrySet())
                         if (!m.getKey().equals(p.getUniqueId())) out.add(m.getValue());
+            } else if (sub.equals("colore")) {
+                out.addAll(COLORI.keySet());
+            } else if (sub.equals("entra") || sub.equals("join")) {
+                for (Team t : team.values()) out.add(t.nome);
+            } else if ((sub.equals("accetta") || sub.equals("rifiuta")) && sender instanceof Player p && diChi.get(p.getUniqueId()) != null) {
+                Team mio = diChi.get(p.getUniqueId());
+                for (Map.Entry<UUID, Invito> e : richieste.entrySet()) if (e.getValue().team().equalsIgnoreCase(mio.nome)) {
+                    Player o = Bukkit.getPlayer(e.getKey()); if (o != null) out.add(o.getName());
+                }
             } else if (sub.equals("info")) {
                 for (Team t : team.values()) out.add(t.nome);
             } else if (sub.equals("accetta") && sender instanceof Player p && inviti.get(p.getUniqueId()) != null) {
@@ -118,13 +139,14 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
     private void aiuto(Player p) {
         p.sendMessage("§b§l⚑ TEAM ⚑");
         p.sendMessage("§e/team crea <nome> §7- crea un team");
+        p.sendMessage("§e/team entra <team> §7- chiedi al capo di entrare");
         p.sendMessage("§e/team invita <giocatore> §7- invita qualcuno");
         p.sendMessage("§e/team accetta §7- entra nel team che ti ha invitato");
         p.sendMessage("§e/team info [team] §7- membri del team");
         p.sendMessage("§e/team lista §7- tutti i team");
         p.sendMessage("§e/tc <messaggio> §7- scrivi solo al tuo team");
         p.sendMessage("§e/team esci §7- lascia il team");
-        p.sendMessage("§7Capo: §e/team caccia, /team capo, /team pvp, /team sciogli");
+        p.sendMessage("§7Capo: §e/team accetta <giocatore>, /team rifiuta <giocatore>, /team colore, /team caccia, /team capo, /team pvp, /team sciogli");
         p.sendMessage("§7Nello stesso team non vi fate danno. Massimo §f" + MAX_MEMBRI + " §7giocatori.");
     }
 
@@ -140,7 +162,7 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
         team.put(nome.toLowerCase(Locale.ROOT), t);
         diChi.put(p.getUniqueId(), t);
         salva();
-        p.sendMessage(P + "§aHai creato il team §b" + nome + "§a! Invita gli amici con §f/team invita <giocatore>§a.");
+        p.sendMessage(P + "§aHai creato il team " + t.tag() + "§a! Cambia colore con §f/team colore§a. Invita gli amici con §f/team invita <giocatore>§a.");
         suono(p, "minecraft:ui.toast.challenge_complete");
     }
 
@@ -160,7 +182,72 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
         suono(o, "minecraft:entity.experience_orb.pickup");
     }
 
+    /** /team entra <team>: manda una richiesta al capo */
+    private void entra(Player p, String nome) {
+        if (diChi.containsKey(p.getUniqueId())) { p.sendMessage(P + "§cSei già in un team."); return; }
+        if (nome == null) { p.sendMessage(P + "§eUso: /team entra <team>"); return; }
+        Team t = trova(nome);
+        if (t == null) { p.sendMessage(P + "§cTeam non trovato."); return; }
+        Invito inv = inviti.get(p.getUniqueId());
+        if (inv != null && inv.team().equalsIgnoreCase(t.nome) && System.currentTimeMillis() - inv.quando() <= SCADENZA_INVITO) { accetta(p, t.nome); return; }
+        if (t.membri.size() >= MAX_MEMBRI) { p.sendMessage(P + "§cIl team è pieno."); return; }
+        Player capo = Bukkit.getPlayer(t.capo);
+        if (capo == null) { p.sendMessage(P + "§cIl capo del team §b" + t.nome + " §cnon è online. Riprova quando c'è."); return; }
+        richieste.put(p.getUniqueId(), new Invito(t.nome, System.currentTimeMillis()));
+        p.sendMessage(P + "§aRichiesta mandata al capo di " + t.tag() + "§a. Aspetta che accetti.");
+        capo.sendMessage(P + "§e" + p.getName() + " §7vuole entrare nel tuo team.");
+        capo.sendMessage(P + "§7Scrivi §a/team accetta " + p.getName() + " §7oppure §c/team rifiuta " + p.getName() + "§7. Scade tra 5 minuti.");
+        suono(capo, "minecraft:entity.experience_orb.pickup");
+    }
+
+    private void rifiuta(Player p, String nome) {
+        Team t = diChi.get(p.getUniqueId());
+        if (t != null && t.capo.equals(p.getUniqueId()) && nome != null) {
+            Player o = Bukkit.getPlayerExact(nome);
+            Invito r = o == null ? null : richieste.get(o.getUniqueId());
+            if (r == null || !r.team().equalsIgnoreCase(t.nome)) { p.sendMessage(P + "§c" + nome + " non ha chiesto di entrare."); return; }
+            richieste.remove(o.getUniqueId());
+            p.sendMessage(P + "§7Richiesta di §f" + o.getName() + " §7rifiutata.");
+            o.sendMessage(P + "§cIl capo di " + t.tag() + " §cha rifiutato la tua richiesta.");
+            return;
+        }
+        inviti.remove(p.getUniqueId());
+        p.sendMessage(P + "§7Invito rifiutato.");
+    }
+
+    private void colore(Player p, String nome) {
+        Team t = diChi.get(p.getUniqueId());
+        if (t == null || !t.capo.equals(p.getUniqueId())) { p.sendMessage(P + "§cSolo il capo può cambiare il colore."); return; }
+        String c = nome == null ? null : COLORI.get(nome.toLowerCase(Locale.ROOT));
+        if (c == null) {
+            StringBuilder sb = new StringBuilder();
+            for (Map.Entry<String, String> e : COLORI.entrySet()) sb.append(e.getValue()).append(e.getKey()).append(" ");
+            p.sendMessage(P + "§eUso: /team colore <colore> §7- colori: " + sb.toString().trim());
+            return;
+        }
+        t.colore = c;
+        salva();
+        manda(t, P + "§7Nuovo colore del team: " + t.tag());
+    }
+
     private void accetta(Player p, String nome) {
+        Team mio = diChi.get(p.getUniqueId());
+        if (mio != null && mio.capo.equals(p.getUniqueId()) && nome != null) {
+            // il capo accetta chi ha chiesto di entrare
+            Player o = Bukkit.getPlayerExact(nome);
+            Invito r = o == null ? null : richieste.get(o.getUniqueId());
+            if (r == null || !r.team().equalsIgnoreCase(mio.nome) || System.currentTimeMillis() - r.quando() > SCADENZA_INVITO) {
+                p.sendMessage(P + "§c" + nome + " non ha una richiesta valida (o non è online)."); return;
+            }
+            richieste.remove(o.getUniqueId());
+            if (diChi.containsKey(o.getUniqueId())) { p.sendMessage(P + "§c" + o.getName() + " è già in un team."); return; }
+            if (mio.membri.size() >= MAX_MEMBRI) { p.sendMessage(P + "§cIl team è pieno."); return; }
+            mio.membri.put(o.getUniqueId(), o.getName());
+            diChi.put(o.getUniqueId(), mio);
+            salva();
+            manda(mio, P + "§a" + o.getName() + " §7è entrato nel team!");
+            return;
+        }
         if (diChi.containsKey(p.getUniqueId())) { p.sendMessage(P + "§cSei già in un team."); return; }
         Invito i = inviti.get(p.getUniqueId());
         if (i == null || System.currentTimeMillis() - i.quando() > SCADENZA_INVITO) { inviti.remove(p.getUniqueId()); p.sendMessage(P + "§cNon hai inviti validi."); return; }
@@ -235,7 +322,7 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
     }
 
     private void info(CommandSender s, Team t) {
-        s.sendMessage("§b§l⚑ Team " + t.nome + " §7(" + t.membri.size() + "/" + MAX_MEMBRI + ")");
+        s.sendMessage("§b§l⚑ Team " + t.tag() + " §7(" + t.membri.size() + "/" + MAX_MEMBRI + ")");
         StringBuilder sb = new StringBuilder();
         for (Map.Entry<UUID, String> m : t.membri.entrySet()) {
             boolean online = Bukkit.getPlayer(m.getKey()) != null;
@@ -254,7 +341,7 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
         for (Team t : l) {
             int on = 0;
             for (UUID u : t.membri.keySet()) if (Bukkit.getPlayer(u) != null) on++;
-            s.sendMessage("§b" + t.nome + " §7- " + t.membri.size() + " membri §8(§a" + on + " online§8) §7capo: §e" + t.membri.get(t.capo));
+            s.sendMessage(t.tag() + " §7- " + t.membri.size() + " membri §8(§a" + on + " online§8) §7capo: §e" + t.membri.get(t.capo));
         }
     }
 
@@ -262,7 +349,18 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
         Team t = diChi.get(p.getUniqueId());
         if (t == null) { p.sendMessage(P + "§cNon sei in un team."); return; }
         if (msg == null || msg.isBlank()) { p.sendMessage(P + "§eUso: /tc <messaggio>"); return; }
-        manda(t, "§b[" + t.nome + "] §f" + p.getName() + "§7: §f" + msg.replace('§', '&'));
+        manda(t, "§8[" + t.tag() + "§8] §f" + p.getName() + "§7: §f" + msg.replace('§', '&'));
+    }
+
+    // ================== NOME DEL TEAM NELLA CHAT ==================
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onChat(org.bukkit.event.player.AsyncPlayerChatEvent e) {
+        Team t = diChi.get(e.getPlayer().getUniqueId());
+        if (t == null) return;
+        String f = e.getFormat();
+        if (f == null) return;
+        e.setFormat("§8[" + t.tag() + "§8] §r" + f.replace("%", "%%").replace("%%1$s", "%1$s").replace("%%2$s", "%2$s"));
     }
 
     // ================== NO DANNO TRA COMPAGNI ==================
@@ -325,6 +423,7 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
                         t.membri.put(u, m.substring(k + 1));
                         diChi.put(u, t);
                     }
+                    if (c.length > 5 && c[5].length() == 2) t.colore = c[5];
                     if (!t.membri.isEmpty()) team.put(t.nome.toLowerCase(Locale.ROOT), t);
                 } catch (Exception ignored) { }
             }
@@ -339,7 +438,7 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
                     if (m.length() > 0) m.append(',');
                     m.append(e.getKey()).append(':').append(e.getValue());
                 }
-                w.write(t.nome + "|" + t.capo + "|" + t.pvp + "|" + t.creato + "|" + m + "\n");
+                w.write(t.nome + "|" + t.capo + "|" + t.pvp + "|" + t.creato + "|" + m + "|" + t.colore + "\n");
             }
         } catch (IOException ignored) { }
     }

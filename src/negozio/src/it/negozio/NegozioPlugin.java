@@ -28,25 +28,57 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
 
     // Un oggetto del negozio
     private static final class Offerta {
-        final Material material; final double compra; final double vendi; final int slot;
+        final Material material; final double compra; final double vendi; int slot;
+        String categoria = "varie"; Spawner.Tipo spawner;
         // solo per gli oggetti speciali (dati da un altro plugin con un comando)
         String nome, comando, permesso; boolean console; List<String> descrizione = new ArrayList<>();
         Offerta(Material m, double c, double v, int s) { material = m; compra = c; vendi = v; slot = s; }
-        boolean speciale() { return comando != null; }
+        boolean speciale() { return comando != null || spawner != null; }
     }
 
     // Serve a riconoscere il nostro menu
     private static final class MenuNegozio implements InventoryHolder {
-        Inventory inv;
+        Inventory inv; String categoria; // null = menu delle categorie
         public Inventory getInventory() { return inv; }
     }
 
-    // Menu di /sellgui
+    // Menu di /sell
     private static final class MenuVendita implements InventoryHolder {
         Inventory inv;
         public Inventory getInventory() { return inv; }
     }
 
+    /** categorie del negozio: id -> {nome, icona} (in questo ordine nel menu) */
+    private static final String[][] CATEGORIE = {
+        {"combattimento", "§c§lCombattimento", "netherite_sword"},
+        {"cibo", "§6§lCibo", "golden_carrot"},
+        {"blocchi", "§a§lBlocchi", "oak_log"},
+        {"redstone", "§4§lRedstone", "redstone"},
+        {"spawner", "§d§lSpawner", "spawner"},
+        {"speciali", "§e§lSpeciali", "nether_star"},
+        {"varie", "§7§lVarie", "chest"},
+    };
+    private static final Map<String, String> CAT_DEFAULT = new HashMap<>();
+    static {
+        for (String m : new String[]{"end_crystal", "obsidian", "ender_pearl", "golden_apple", "enchanted_golden_apple", "mace", "cobweb",
+                "totem_of_undying", "firework_rocket", "experience_bottle", "respawn_anchor", "glowstone", "wind_charge", "arrow", "shield"})
+            CAT_DEFAULT.put(m, "combattimento");
+        for (String m : new String[]{"golden_carrot", "cooked_beef", "bread", "cooked_porkchop", "baked_potato", "cooked_chicken"}) CAT_DEFAULT.put(m, "cibo");
+        for (String m : new String[]{"oak_log", "ender_chest", "stone", "cobblestone", "glass", "sand", "dirt", "oak_planks"}) CAT_DEFAULT.put(m, "blocchi");
+    }
+
+    /** componenti redstone aggiunti al negozio (prezzo per comprarne 1) */
+    private static final Object[][] REDSTONE = {
+        {"redstone", 5}, {"redstone_block", 45}, {"redstone_torch", 10}, {"repeater", 30}, {"comparator", 60}, {"lever", 5},
+        {"stone_button", 5}, {"oak_button", 5}, {"stone_pressure_plate", 10}, {"heavy_weighted_pressure_plate", 30}, {"tripwire_hook", 20},
+        {"piston", 80}, {"sticky_piston", 120}, {"observer", 80}, {"dispenser", 80}, {"dropper", 60}, {"hopper", 200},
+        {"crafter", 300}, {"daylight_detector", 60}, {"target", 40}, {"redstone_lamp", 50}, {"note_block", 20}, {"slime_block", 150},
+        {"honey_block", 150}, {"tnt", 200}, {"rail", 5}, {"powered_rail", 40}, {"detector_rail", 30}, {"activator_rail", 30},
+        {"minecart", 50}, {"hopper_minecart", 250}, {"trapped_chest", 30}, {"iron_door", 40}, {"iron_trapdoor", 40},
+        {"lectern", 50}, {"lightning_rod", 30}, {"sculk_sensor", 150}, {"calibrated_sculk_sensor", 200},
+    };
+
+    private Spawner spawnerMgr;
     private Economy economy;
     private Ordini ordini;
     Economy economia() { return economy; }
@@ -68,11 +100,43 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         Bukkit.getPluginManager().registerEvents(this, this);
         ordini = new Ordini(this);
         Bukkit.getPluginManager().registerEvents(ordini, this);
+        spawnerMgr = new Spawner(this);
+        Bukkit.getPluginManager().registerEvents(spawnerMgr, this);
+        carica(); // ora ci sono anche gli spawner nel negozio
+    }
+
+    @Override
+    public void onDisable() {
+        if (spawnerMgr != null) spawnerMgr.salva();
     }
 
     // Aggiorna da solo un config.yml vecchio (versione 1) aggiungendo il totem.
     // Lo fa una volta sola: se poi togli il totem a mano, non torna.
     private void aggiornaConfig() {
+        aggiornaConfig5();
+        if (getConfig().getInt("versione-config") >= 6) return;
+        for (Object[] r : REDSTONE) {
+            String k = "oggetti." + r[0];
+            if (getConfig().contains(k)) continue;
+            getConfig().set(k + ".compra", r[1]);
+            getConfig().set(k + ".vendi", -1);
+            getConfig().set(k + ".categoria", "redstone");
+        }
+        for (String sp : new String[]{"shard_3x3", "shard_5x5"}) {
+            List<String> d = getConfig().getStringList("speciali." + sp + ".descrizione");
+            List<String> nuova = new ArrayList<>();
+            for (String x : d) nuova.add(x.replace("24 ore", "3 giorni"));
+            if (!nuova.isEmpty()) getConfig().set("speciali." + sp + ".descrizione", nuova);
+        }
+        for (Spawner.Tipo t : Spawner.Tipo.values())
+            if (!getConfig().contains("spawner." + t.name().toLowerCase(java.util.Locale.ROOT)))
+                getConfig().set("spawner." + t.name().toLowerCase(java.util.Locale.ROOT) + ".compra", t.prezzo);
+        getConfig().set("versione-config", 6);
+        saveConfig();
+        getLogger().info("Negozio aggiornato: categorie, redstone e spawner.");
+    }
+
+    private void aggiornaConfig5() {
         int v = getConfig().getInt("versione-config");
         if (v >= 5) return;
         if (v >= 3) {
@@ -132,7 +196,10 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             }
             // menu compatto: 9 oggetti per riga, senza bordo
             int slot = i;
-            offerte.add(new Offerta(m, sez.getDouble(nome + ".compra"), sez.getDouble(nome + ".vendi"), slot));
+            Offerta o = new Offerta(m, sez.getDouble(nome + ".compra"), sez.getDouble(nome + ".vendi"), slot);
+            String cat = sez.getString(nome + ".categoria");
+            o.categoria = cat != null ? cat.toLowerCase(java.util.Locale.ROOT) : CAT_DEFAULT.getOrDefault(m.name().toLowerCase(java.util.Locale.ROOT), "varie");
+            offerte.add(o);
             i++;
         }
         ConfigurationSection spec = getConfig().getConfigurationSection("speciali");
@@ -148,9 +215,24 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             String n = spec.getString(chiave + ".nome");
             o.nome = n == null ? null : n.replace('&', '§');
             for (String r : spec.getStringList(chiave + ".descrizione")) o.descrizione.add(r.replace('&', '§'));
+            String cat = spec.getString(chiave + ".categoria");
+            o.categoria = cat != null ? cat.toLowerCase(java.util.Locale.ROOT) : "speciali";
             offerte.add(o);
             i++;
         }
+        if (spawnerMgr != null) for (Spawner.Tipo tp : Spawner.Tipo.values()) {
+            String k = "spawner." + tp.name().toLowerCase(java.util.Locale.ROOT);
+            double prezzo = getConfig().contains(k + ".compra") ? getConfig().getDouble(k + ".compra") : tp.prezzo;
+            Offerta o = new Offerta(Material.SPAWNER, prezzo, -1, i++);
+            o.spawner = tp; o.categoria = "spawner";
+            o.nome = "§d§lSpawner " + tp.nome;
+            o.descrizione.add("§7Produce i drop da solo, anche se sei lontano.");
+            o.descrizione.add("§7Si ripaga in circa §a1 ora§7.");
+            offerte.add(o);
+        }
+        // posizione di ogni oggetto dentro la sua categoria
+        Map<String, Integer> conta = new HashMap<>();
+        for (Offerta o : offerte) { int n = conta.getOrDefault(o.categoria, 0); o.slot = n; conta.put(o.categoria, n + 1); }
         caricaPrezziVendita();
         righe = Math.min(6, Math.max(1, (i + 8) / 9));
     }
@@ -184,12 +266,63 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         return String.format("%.2f", v) + "$";
     }
 
+    private static ItemStack bottone(Material m, String nome, List<String> lore) {
+        ItemStack i = ItemStack.of(m);
+        ItemMeta meta = i.getItemMeta();
+        meta.setDisplayName(nome);
+        if (lore != null) meta.setLore(lore);
+        i.setItemMeta(meta);
+        return i;
+    }
+
+    private static final int[] POSTI_CAT = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25};
+
+    /** menu iniziale: le categorie */
     private void apri(Player p) {
         MenuNegozio holder = new MenuNegozio();
-        Inventory inv = Bukkit.createInventory(holder, righe * 9, titolo);
+        Inventory inv = Bukkit.createInventory(holder, 36, titolo);
         holder.inv = inv;
+        ItemStack vetro = bottone(Material.GRAY_STAINED_GLASS_PANE, " ", null);
+        for (int k = 0; k < 36; k++) inv.setItem(k, vetro);
+        int n = 0;
+        for (String[] c : categorieVisibili()) {
+            Material m = Material.matchMaterial(c[2]);
+            int quanti = 0;
+            for (Offerta o : offerte) if (o.categoria.equals(c[0])) quanti++;
+            inv.setItem(POSTI_CAT[n++], bottone(m == null ? Material.CHEST : m, c[1], java.util.Arrays.asList("§7" + quanti + " oggetti", "", "§eClicca per aprire")));
+            if (n >= POSTI_CAT.length) break;
+        }
+        p.openInventory(inv);
+    }
+
+    private List<String[]> categorieVisibili() {
+        List<String[]> out = new ArrayList<>();
+        java.util.Set<String> note = new java.util.HashSet<>();
+        for (String[] c : CATEGORIE) {
+            note.add(c[0]);
+            for (Offerta o : offerte) if (o.categoria.equals(c[0])) { out.add(c); break; }
+        }
+        // categorie nuove scritte a mano nel config
+        for (Offerta o : offerte) if (note.add(o.categoria)) out.add(new String[]{o.categoria, "§f§l" + o.categoria.substring(0, 1).toUpperCase() + o.categoria.substring(1), "chest"});
+        return out;
+    }
+
+    /** menu di una categoria: gli oggetti, e in basso a destra "Indietro" */
+    private void apriCategoria(Player p, String cat) {
+        int n = 0;
+        for (Offerta o : offerte) if (o.categoria.equals(cat)) n++;
+        int r = Math.min(6, Math.max(2, (n + 8) / 9 + 1));
+        String nomeCat = cat;
+        for (String[] c : categorieVisibili()) if (c[0].equals(cat)) nomeCat = c[1];
+        MenuNegozio holder = new MenuNegozio();
+        holder.categoria = cat;
+        Inventory inv = Bukkit.createInventory(holder, r * 9, titolo + " §8» " + nomeCat);
+        holder.inv = inv;
+        ItemStack vetro = bottone(Material.GRAY_STAINED_GLASS_PANE, " ", null);
+        for (int k = (r - 1) * 9; k < r * 9; k++) inv.setItem(k, vetro);
+        inv.setItem(r * 9 - 1, bottone(Material.ARROW, "§c« Indietro", java.util.Arrays.asList("§7Torna alle categorie")));
         for (Offerta o : offerte) {
-            if (o.slot >= righe * 9) continue;
+            if (!o.categoria.equals(cat) || o.slot >= (r - 1) * 9) continue;
             ItemStack icona = ItemStack.of(o.material);
             ItemMeta meta = icona.getItemMeta();
             List<String> lore = new ArrayList<>();
@@ -217,7 +350,8 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
+        if (command.getName().equalsIgnoreCase("spawner")) return spawnerMgr.comando(sender, args);
+        if (args.length == 1 && args[0].equalsIgnoreCase("reload") && command.getName().equalsIgnoreCase("shop")) {
             if (!sender.hasPermission("negozio.admin")) {
                 sender.sendMessage("§cNon hai il permesso.");
                 return true;
@@ -241,10 +375,10 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             if (h == null || h.getType() == Material.AIR) { p.sendMessage("§7Tieni in mano un oggetto per vedere quanto vale."); return true; }
             double v = prezzoVendita(h);
             if (v <= 0) { p.sendMessage("§cQuesto oggetto non si può vendere."); return true; }
-            p.sendMessage("§d✦ §f" + Ordini.nome(h.getType()) + "§7: §a" + soldi(v) + " §7l'uno, §a" + soldi(v * h.getAmount()) + " §7per " + h.getAmount() + ". Vendi con §f/sellgui§7.");
+            p.sendMessage("§d✦ §f" + Ordini.nome(h.getType()) + "§7: §a" + soldi(v) + " §7l'uno, §a" + soldi(v * h.getAmount()) + " §7per " + h.getAmount() + ". Vendi con §f/sell§7.");
             return true;
         }
-        if (command.getName().equalsIgnoreCase("sellgui")) {
+        if (command.getName().equalsIgnoreCase("sell")) {
             MenuVendita h = new MenuVendita();
             Inventory inv = Bukkit.createInventory(h, 54, "§2§lVendi oggetti");
             h.inv = inv;
@@ -262,7 +396,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         return new ArrayList<>();
     }
 
-    // Mentre metti oggetti in /sellgui ti mostro quanto vale tutto (sopra la hotbar)
+    // Mentre metti oggetti in /sell ti mostro quanto vale tutto (sopra la hotbar)
     private void totaleVendita(Player p, Inventory inv) {
         Bukkit.getScheduler().runTask(this, () -> {
             double tot = 0;
@@ -286,6 +420,8 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         if (event.getInventory().getHolder() instanceof MenuVendita && event.getWhoClicked() instanceof Player p)
             totaleVendita(p, event.getInventory());
     }
+
+    double prezzoVenditaMateriale(Material m) { return prezzoVendita(ItemStack.of(m)); }
 
     // Prezzo di vendita di un oggetto, oppure -1 se non si vende.
     // Vale solo per oggetti normali (senza nome, incantesimi, ecc.) che sono nel negozio.
@@ -362,8 +498,19 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         event.setCancelled(true); // nessuno può prendere o mettere oggetti nel menu
         if (!(event.getWhoClicked() instanceof Player p)) return;
 
+        MenuNegozio menu = (MenuNegozio) event.getInventory().getHolder();
+        int raw = event.getRawSlot();
+        if (raw < 0 || raw >= event.getInventory().getSize()) return;
+        if (menu.categoria == null) {
+            int idx = -1;
+            for (int k = 0; k < POSTI_CAT.length; k++) if (POSTI_CAT[k] == raw) idx = k;
+            List<String[]> cats = categorieVisibili();
+            if (idx >= 0 && idx < cats.size()) apriCategoria(p, cats.get(idx)[0]);
+            return;
+        }
+        if (raw == event.getInventory().getSize() - 1) { apri(p); return; }
         Offerta o = null;
-        for (Offerta x : offerte) if (x.slot == event.getRawSlot()) { o = x; break; }
+        for (Offerta x : offerte) if (x.categoria.equals(menu.categoria) && x.slot == raw) { o = x; break; }
         if (o == null) return;
 
         if (event.isLeftClick()) {
@@ -386,6 +533,11 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         }
         if (!economy.withdrawPlayer(p, costo).transactionSuccess()) {
             p.sendMessage("§cPagamento non riuscito.");
+            return;
+        }
+        if (o.spawner != null) {
+            spawnerMgr.dai(p, o.spawner, 1);
+            p.sendMessage("§aHai comprato lo §d§lSpawner " + o.spawner.nome + " §aper §f" + soldi(o.compra) + "§a.");
             return;
         }
         if (o.speciale()) { compraSpeciale(p, o); return; }
