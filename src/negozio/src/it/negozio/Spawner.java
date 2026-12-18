@@ -138,7 +138,7 @@ final class Spawner implements Listener {
     }
 
     /** quanti pezzi al minuto di quel drop (per 1 spawner) */
-    static final double RESA = 0.7;
+    static final double RESA = 1.35; // prezzo pagato (con tasse) / guadagno netto = 1,5 ore
     private double alMinuto(Tipo t, int i) { return RESA * t.prezzo * t.parte[i] / prezzo(t.drop[i]) / 60.0; }
 
     private void produci() {

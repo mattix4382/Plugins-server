@@ -240,7 +240,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             o.spawner = tp; o.categoria = "spawner";
             o.nome = "§d§lSpawner " + tp.nome;
             o.descrizione.add("§7Produce i drop da solo, anche se sei lontano.");
-            o.descrizione.add("§7Si ripaga in circa §a3 ore§7.");
+            o.descrizione.add("§7Si ripaga in circa §a1 ora e mezza§7 (tasse incluse).");
             offerte.add(o);
         }
         // posizione di ogni oggetto dentro la sua categoria
