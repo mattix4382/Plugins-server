@@ -16,7 +16,7 @@ oggetti:
     compra: 80
     vendi: 40
   wind_charge:
-    compra: 100
+    compra: 120
     vendi: 20
     categoria: combattimento
   ender_pearl:
