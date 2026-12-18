@@ -98,6 +98,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         }
         carica();
         Bukkit.getPluginManager().registerEvents(this, this);
+        Bukkit.getPluginManager().registerEvents(new Pay(this), this);
         ordini = new Ordini(this);
         Bukkit.getPluginManager().registerEvents(ordini, this);
         spawnerMgr = new Spawner(this);
@@ -344,6 +345,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             boolean stack = o.compra >= 0 && !o.speciale() && o.material.getMaxStackSize() > 1;
             if (o.compra >= 0) {
                 lore.add("§aClick sinistro: §fcompra 1 §7(" + soldi(o.compra) + ")");
+                lore.add("§8  dentro c'è 20% tasse (" + soldi(tassaDentro(o.compra)) + ")");
                 if (stack) {
                     int max = o.material.getMaxStackSize();
                     lore.add("§aShift + Click sinistro: §fcompra " + max + " §7(" + soldi(o.compra * max) + ")");
@@ -351,6 +353,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             }
             if (o.vendi >= 0) {
                 lore.add("§cClick destro: §fvendi 1 §7(" + soldi(netto(o.vendi)) + ")");
+                lore.add("§8  già tolto 20% tasse (" + soldi(o.vendi - netto(o.vendi)) + ")");
                 lore.add("§cShift + Click destro: §fvendi tutti");
             }
             meta.setLore(lore);
@@ -441,6 +444,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     static double tassaDentro(double prezzoTassato) { return prezzoTassato * TASSA / (1 + TASSA); }
     /** soldi che il giocatore riceve vendendo (lordo - 20%) */
     static double netto(double lordo) { return lordo * (1 - TASSA); }
+    Economy economiaPay() { return economy; }
     void pagaTassa(double tassa) {
         if (economy == null || tassa <= 0) return;
         for (String n : TASSA_A) {

@@ -50,17 +50,19 @@ public final class BanTotemPlugin extends org.bukkit.plugin.java.JavaPlugin impl
         ItemStack totem = ItemStack.of(Material.TOTEM_OF_UNDYING);
         ItemMeta meta = totem.getItemMeta();
         meta.setDisplayName("§4§lTotem del Ban");
+        String motivo = args.length > 0 ? String.join(" ", args) : "decisione dello staff";
         meta.setLore(List.of(
                 "§7Colpisci un giocatore con questo totem",
-                "§7per bannarlo per §c1 giorno§7. Si usa una volta sola."));
-        meta.getPersistentDataContainer().set(targetKey, PersistentDataType.STRING, "si");
+                "§7per bannarlo per §c1 giorno§7. Si usa una volta sola.",
+                "§7Causa: §f" + motivo));
+        meta.getPersistentDataContainer().set(targetKey, PersistentDataType.STRING, motivo);
         totem.setItemMeta(meta);
 
         if (!admin.getInventory().addItem(totem).isEmpty()) {
             admin.sendMessage("§cHai l'inventario pieno! Libera uno spazio e riprova.");
             return true;
         }
-        admin.sendMessage("§aHai ricevuto il Totem del Ban. Colpisci il giocatore da bannare.");
+        admin.sendMessage("§aHai ricevuto il Totem del Ban (causa: §f" + motivo + "§a). Colpisci il giocatore da bannare.");
         return true;
     }
 
@@ -82,11 +84,13 @@ public final class BanTotemPlugin extends org.bukkit.plugin.java.JavaPlugin impl
             return;
         }
         held.setAmount(held.getAmount() - 1); // il totem si consuma
-        victim.ban("Sei stato bannato per 1 giorno", Duration.ofDays(1), admin.getName(), false);
+        String motivo = "si".equals(marker) ? "decisione dello staff" : marker;
+        victim.ban("Sei stato bannato per 1 giorno. Causa: " + motivo, Duration.ofDays(1), admin.getName(), false);
         bannati.setProperty(victim.getUniqueId().toString(), String.valueOf(System.currentTimeMillis() + Duration.ofDays(1).toMillis()));
         salva();
         victim.kickPlayer(MESSAGGIO);
         admin.sendMessage("§aHai bannato §f" + victim.getName() + " §aper 1 giorno.");
+        Bukkit.broadcastMessage("§c§l⚠ §f" + victim.getName() + " §cè stato bannato per 1 giorno. §7Causa: §f" + motivo);
     }
 
     // Se prova a rientrare mentre è bannato dal totem, vede solo il messaggio semplice

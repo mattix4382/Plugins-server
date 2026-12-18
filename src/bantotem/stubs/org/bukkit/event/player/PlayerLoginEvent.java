@@ -1,0 +1,1 @@
+package org.bukkit.event.player; public class PlayerLoginEvent extends org.bukkit.event.Event { public org.bukkit.entity.Player getPlayer(){return null;} public Result getResult(){return null;} public void setKickMessage(String m){} public enum Result { ALLOWED, KICK_FULL, KICK_BANNED, KICK_WHITELIST, KICK_OTHER } }
