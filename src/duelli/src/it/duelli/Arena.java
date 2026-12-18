@@ -797,57 +797,75 @@ public class Arena {
     // ================== BEDWARS ==================
 
     private void bedwars() {
-        int lz = Duello.LETTO_Z;              // 26
-        int zcA = -(lz - 2), zcB = lz - 2;    // centro isole: -24 e +24
-        isolaBW(zcA, "red");
-        isolaBW(zcB, "blue");
-        isolaCentrale();
+        int lz = Duello.LETTO_Z;              // 30
+        int zc = 23;                          // centro isole: -23 e +23 (bordo davanti a 12 -> 24 blocchi di vuoto)
+        isolaGrande(-zc, "red", 1);
+        isolaGrande(zc, "blue", -1);
         lettoDifeso(-lz, -lz - 1, "red", "north");
         lettoDifeso(lz, lz + 1, "blue", "south");
-        d.spawnA = new Location(w, cx + 0.5, y + 1, zcA + 3.5, 0f, 0f);
-        d.spawnB = new Location(w, cx + 0.5, y + 1, zcB - 2.5, 180f, 0f);
+        d.spawnA = new Location(w, cx + 0.5, y + 1, -zc - 1.5, 0f, 0f);
+        d.spawnB = new Location(w, cx + 0.5, y + 1, zc + 2.5, 180f, 0f);
     }
 
-    /** isola 11x11 con bordi arrotondati, erba sopra e roccia sotto a punta */
-    private void isolaBW(int zc, String colore) {
-        for (int dx = -5; dx <= 5; dx++) for (int dz = -5; dz <= 5; dz++) {
-            if (Math.abs(dx) == 5 && Math.abs(dz) == 5) continue;
+    /**
+     * Isola grande 27x23 con angoli tondi. verso = +1 se il centro mappa è verso +z.
+     * Davanti è libera (pvp e ponte), dietro c'è il letto con un arco, ai lati alberi e "generatori".
+     */
+    private void isolaGrande(int zc, String colore, int verso) {
+        final double AX = 13.5, AZ = 11.5;
+        for (int dx = -14; dx <= 14; dx++) for (int dz = -12; dz <= 12; dz++) {
+            double f = Math.pow(Math.abs(dx) / AX, 4) + Math.pow(Math.abs(dz) / AZ, 4);
+            if (f > 1) continue;
             int x = dx, z = zc + dz;
-            boolean bordo = Math.abs(dx) == 5 || Math.abs(dz) == 5 || (Math.abs(dx) == 4 && Math.abs(dz) == 4);
-            set(x, y, z, bordo ? colore + "_concrete" : (((dx + dz) & 1) == 0 ? "smooth_stone" : "polished_andesite"));
-            set(x, y - 1, z, "stone");
-            int dist = Math.max(Math.abs(dx), Math.abs(dz));
-            for (int k = 2; k <= 7; k++) if (dist <= 7 - k + (rnd.nextInt(2))) set(x, y - k, z, k <= 3 ? "dirt" : "stone");
+            int av = dz * verso;                       // >0 = verso il centro mappa
+            String top;
+            if (f > 0.80) top = colore + "_concrete";                                   // bordo colorato
+            else if (Math.abs(dx) <= 1 && av > -6) top = (dz & 1) == 0 ? "stone_bricks" : "polished_andesite"; // sentiero
+            else if (av <= -5 && Math.abs(dx) <= 5) top = rnd.nextInt(7) == 0 ? "cracked_stone_bricks" : "stone_bricks"; // piazza del letto
+            else top = rnd.nextInt(12) == 0 ? "moss_block" : "grass_block";
+            set(x, y, z, top);
+            set(x, y - 1, z, "dirt");
+            set(x, y - 2, z, "dirt");
+            int punta = (int) Math.round(3 + (1 - f) * 9 + rnd.nextInt(3));
+            for (int k = 3; k <= punta; k++) set(x, y - k, z, rnd.nextInt(8) == 0 ? scegli("andesite", "cobblestone", "tuff") : "stone");
             setH(x, z, y);
+            if (top.equals("grass_block") && rnd.nextInt(9) == 0)
+                set(x, y + 1, z, scegli("poppy", "dandelion", "cornflower", "oxeye_daisy", "azure_bluet"));
         }
-        int verso = zc < 0 ? 1 : -1;
-        alberoPiccolo(-4, zc + 3 * verso);
-        alberoPiccolo(4, zc + 3 * verso);
-        // lanterne agli angoli
+        // alberi ai lati, a metà isola
+        alberoPiccolo(-10, zc + 2 * verso);
+        alberoPiccolo(10, zc + 2 * verso);
+        alberoPiccolo(-9, zc - 6 * verso);
+        alberoPiccolo(9, zc - 6 * verso);
+        // "generatori" decorativi vicino alla partenza: ferro a sinistra, oro a destra
+        generatore(-6, zc + 3 * verso, "iron_block");
+        generatore(6, zc + 3 * verso, "gold_block");
+        // arco dietro al letto
+        int zb = zc - 10 * verso;
         for (int sx = -1; sx <= 1; sx += 2) {
-            set(sx * 4, y + 1, zc - 4 * verso, colore + "_concrete");
-            setData(sx * 4, y + 2, zc - 4 * verso, "lantern[hanging=false]");
+            for (int i = 1; i <= 4; i++) set(sx * 5, y + i, zb, i == 1 ? "chiseled_stone_bricks" : "stone_bricks");
+            setData(sx * 5, y + 5, zb, "lantern[hanging=false]");
         }
+        for (int x = -4; x <= 4; x++) set(x, y + 5, zb, Math.abs(x) == 4 ? "stone_bricks" : colore + "_stained_glass");
+        // lampioni sul bordo davanti (non bloccano il ponte: lasciano libero il centro)
+        for (int sx = -1; sx <= 1; sx += 2) {
+            int z = zc + 8 * verso;
+            set(sx * 9, y + 1, z, "stone_brick_wall");
+            set(sx * 9, y + 2, z, "stone_brick_wall");
+            setData(sx * 9, y + 3, z, "lantern[hanging=false]");
+        }
+    }
+
+    private void generatore(int x, int z, String centro) {
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) set(x + dx, y, z + dz, "polished_andesite");
+        set(x, y, z, centro);
+        for (int dx = -1; dx <= 1; dx += 2) for (int dz = -1; dz <= 1; dz += 2) setData(x + dx, y + 1, z + dz, "polished_andesite_slab[type=bottom]");
     }
 
     private void alberoPiccolo(int x, int z) {
         for (int i = 1; i <= 3; i++) set(x, y + i, z, "oak_log");
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
             for (int dy = 3; dy <= 4; dy++) if (!(dx == 0 && dz == 0 && dy == 3)) setData(x + dx, y + dy, z + dz, "oak_leaves[persistent=true]");
-    }
-
-    private void isolaCentrale() {
-        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
-            if (Math.abs(dx) == 3 && Math.abs(dz) == 3) continue;
-            set(dx, y, dz, Math.abs(dx) + Math.abs(dz) <= 1 ? "emerald_block" : "grass_block");
-            set(dx, y - 1, dz, "dirt");
-            if (Math.abs(dx) <= 2 && Math.abs(dz) <= 2) { set(dx, y - 2, dz, "stone"); set(dx, y - 3, dz, "stone"); }
-            setH(dx, dz, y);
-        }
-        for (int sx = -2; sx <= 2; sx += 4) for (int sz = -2; sz <= 2; sz += 4) {
-            set(sx, y + 1, sz, "stone_brick_wall");
-            setData(sx, y + 2, sz, "lantern[hanging=false]");
-        }
     }
 
     /** letto con la difesa classica: legno attaccato al letto, lana sopra/intorno */

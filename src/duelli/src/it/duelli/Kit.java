@@ -32,7 +32,7 @@ public enum Kit {
     MACE("Mace", "mace", "Mazza, cariche di vento e netherite", "grass_block", 20, 12, 600),
     MACE_ELYTRA("Mace Elytra", "elytra", "Elytra, razzi e mazza", "grass_block", 30, 18, 600),
     MACE_SPEAR("Mace Spear", "netherite_spear", "Lancia, mazza e cariche di vento", "grass_block", 20, 12, 600),
-    BEDWARS("BedWars 1v1", "red_bed", "Rompi il letto nemico, poi uccidilo!", "grass_block", 31, 21, 900),
+    BEDWARS("BedWars 1v1", "red_bed", "Rompi il letto nemico, poi uccidilo!", "grass_block", 38, 26, 900),
     COBWEB("Cobweb", "cobweb", "Ragnatele, spada e secchio d'acqua", "grass_block", 18, 10, 600),
     UHC("UHC", "lava_bucket", "Niente rigenerazione naturale! Lava, acqua e blocchi", "grass_block", 24, 14, 600),
     ARCO("Arco", "bow", "Solo arco infinito", "grass_block", 24, 16, 600),
@@ -169,11 +169,11 @@ public enum Kit {
                 inv.setLeggings(pelle("leather_leggings", colore));
                 inv.setBoots(pelle("leather_boots", colore));
                 String lana = squadraA ? "red_wool" : "blue_wool";
-                metti(inv, 0, u(it("stone_sword", 1)));
+                metti(inv, 0, u(it("wooden_sword", 1)));
                 metti(inv, 1, it(lana, 64));
                 metti(inv, 2, u(it("shears", 1)));
                 metti(inv, 3, u(it("wooden_axe", 1, "efficiency:1")));
-                metti(inv, 4, it("golden_apple", 3));
+                metti(inv, 4, it("golden_apple", 2));
                 metti(inv, 9, it(lana, 64));
                 metti(inv, 10, it(lana, 64));
             }

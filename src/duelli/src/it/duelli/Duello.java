@@ -46,7 +46,7 @@ public class Duello {
 
     /** Punti di partenza, li decide Arena quando costruisce la mappa. */
     public Location spawnA, spawnB;
-    public static final int LETTO_Z = 26;
+    public static final int LETTO_Z = 30;
 
     public Location spawn(boolean squadraA) {
         Location l = squadraA ? spawnA : spawnB;
