@@ -114,6 +114,18 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     // Lo fa una volta sola: se poi togli il totem a mano, non torna.
     private void aggiornaConfig() {
         aggiornaConfig5();
+        aggiornaConfig6();
+        if (getConfig().getInt("versione-config") >= 7) return;
+        for (Spawner.Tipo t : Spawner.Tipo.values()) {
+            String k = "spawner." + t.name().toLowerCase(java.util.Locale.ROOT) + ".compra";
+            getConfig().set(k, Math.round(t.prezzo * 1.35));
+        }
+        getConfig().set("versione-config", 7);
+        saveConfig();
+        getLogger().info("Negozio aggiornato: prezzi spawner +35%.");
+    }
+
+    private void aggiornaConfig6() {
         if (getConfig().getInt("versione-config") >= 6) return;
         for (Object[] r : REDSTONE) {
             String k = "oggetti." + r[0];
@@ -227,7 +239,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             o.spawner = tp; o.categoria = "spawner";
             o.nome = "§d§lSpawner " + tp.nome;
             o.descrizione.add("§7Produce i drop da solo, anche se sei lontano.");
-            o.descrizione.add("§7Si ripaga in circa §a1 ora e mezza§7.");
+            o.descrizione.add("§7Si ripaga in circa §a2 ore§7.");
             offerte.add(o);
         }
         // posizione di ogni oggetto dentro la sua categoria
