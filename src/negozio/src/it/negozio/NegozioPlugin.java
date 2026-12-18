@@ -116,6 +116,43 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     private void aggiornaConfig() {
         aggiornaConfig5();
         aggiornaConfig6();
+        aggiornaConfig7();
+        aggiornaConfig8();
+    }
+
+    // v8: prezzi shop più alti (solo se il prezzo è ancora quello vecchio di default)
+    private void aggiornaConfig8() {
+        if (getConfig().getInt("versione-config") >= 8) return;
+        Object[][] nuovi = {
+            {"oggetti.end_crystal", 100, 250}, {"oggetti.obsidian", 80, 150}, {"oggetti.ender_pearl", 50, 120},
+            {"oggetti.golden_apple", 100, 250}, {"oggetti.totem_of_undying", 400, 1500}, {"oggetti.cobweb", 200, 300},
+            {"oggetti.firework_rocket", 200, 250}, {"oggetti.mace", 150000, 250000}, {"oggetti.golden_carrot", 100, 150},
+            {"oggetti.cooked_beef", 20, 40}, {"oggetti.ender_chest", 200, 500},
+            {"oggetti.redstone_block", 45, 90}, {"oggetti.repeater", 30, 60}, {"oggetti.comparator", 60, 120},
+            {"oggetti.tripwire_hook", 20, 40}, {"oggetti.heavy_weighted_pressure_plate", 30, 60},
+            {"oggetti.piston", 80, 150}, {"oggetti.sticky_piston", 120, 250}, {"oggetti.observer", 80, 150},
+            {"oggetti.dispenser", 80, 160}, {"oggetti.dropper", 60, 120}, {"oggetti.hopper", 200, 400},
+            {"oggetti.crafter", 300, 600}, {"oggetti.daylight_detector", 60, 120}, {"oggetti.target", 40, 80},
+            {"oggetti.redstone_lamp", 50, 100}, {"oggetti.note_block", 20, 40}, {"oggetti.slime_block", 150, 300},
+            {"oggetti.honey_block", 150, 300}, {"oggetti.tnt", 200, 400}, {"oggetti.powered_rail", 40, 80},
+            {"oggetti.detector_rail", 30, 60}, {"oggetti.activator_rail", 30, 60}, {"oggetti.minecart", 50, 100},
+            {"oggetti.hopper_minecart", 250, 500}, {"oggetti.trapped_chest", 30, 60}, {"oggetti.iron_door", 40, 80},
+            {"oggetti.iron_trapdoor", 40, 80}, {"oggetti.lectern", 50, 100}, {"oggetti.lightning_rod", 30, 60},
+            {"oggetti.sculk_sensor", 150, 300}, {"oggetti.calibrated_sculk_sensor", 200, 400},
+            {"speciali.shard_3x3", 25000, 50000}, {"speciali.shard_5x5", 50000, 100000}, {"speciali.pozione_haste", 10000, 20000},
+        };
+        int cambiati = 0;
+        for (Object[] n : nuovi) {
+            String k = n[0] + ".compra";
+            if (!getConfig().contains(k)) continue;
+            if (Math.abs(getConfig().getDouble(k) - ((Integer) n[1])) < 0.001) { getConfig().set(k, n[2]); cambiati++; }
+        }
+        getConfig().set("versione-config", 8);
+        saveConfig();
+        getLogger().info("Negozio aggiornato: " + cambiati + " prezzi più alti.");
+    }
+
+    private void aggiornaConfig7() {
         if (getConfig().getInt("versione-config") >= 7) return;
         for (Spawner.Tipo t : Spawner.Tipo.values()) {
             String k = "spawner." + t.name().toLowerCase(java.util.Locale.ROOT) + ".compra";
