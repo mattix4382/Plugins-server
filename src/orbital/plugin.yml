@@ -1,12 +1,12 @@
 name: OrbitalCannon
-version: 1.0.0
+version: 1.1.0
 main: it.orbital.OrbitalCannonPlugin
 api-version: '1.21'
 description: Orbital Cannon monouso stile Wemmbu
 commands:
   orbital:
     description: Dai un Orbital Cannon
-    usage: /orbital give <giocatore>
+    usage: /orbital give <giocatore> [mini]
 permissions:
   orbital.admin:
     description: Permette /orbital give

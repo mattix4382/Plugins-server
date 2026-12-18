@@ -38,7 +38,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
 
     // Serve a riconoscere il nostro menu
     private static final class MenuNegozio implements InventoryHolder {
-        Inventory inv; String categoria; // null = menu delle categorie
+        Inventory inv; String categoria; int pagina; // null = menu delle categorie
         public Inventory getInventory() { return inv; }
     }
 
@@ -135,6 +135,66 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         aggiornaConfig7();
         aggiornaConfig8();
         aggiornaConfig9();
+        aggiornaConfig10();
+    }
+
+    /** tutti i libri incantati, ogni livello: {id, nome, livello max, prezzo del livello max, sacro} */
+    private static final Object[][] LIBRI = {
+        {"mending","Mending",1,100000,true},{"silk_touch","Silk Touch",1,60000,true},{"fortune","Fortune",3,75000,true},
+        {"looting","Looting",3,60000,true},{"sharpness","Sharpness",5,60000,true},{"protection","Protection",4,60000,true},
+        {"efficiency","Efficiency",5,50000,true},{"unbreaking","Unbreaking",3,50000,true},{"infinity","Infinity",1,50000,true},
+        {"swift_sneak","Swift Sneak",3,60000,true},{"wind_burst","Wind Burst",3,60000,true},{"breach","Breach",4,50000,true},
+        {"density","Density",5,40000,true},
+        {"feather_falling","Feather Falling",4,30000,false},{"blast_protection","Blast Protection",4,30000,false},
+        {"fire_protection","Fire Protection",4,20000,false},{"projectile_protection","Projectile Protection",4,25000,false},
+        {"respiration","Respiration",3,15000,false},{"aqua_affinity","Aqua Affinity",1,10000,false},{"thorns","Thorns",3,25000,false},
+        {"depth_strider","Depth Strider",3,20000,false},{"frost_walker","Frost Walker",2,20000,false},{"soul_speed","Soul Speed",3,30000,false},
+        {"smite","Smite",5,20000,false},{"bane_of_arthropods","Bane of Arthropods",5,15000,false},{"knockback","Knockback",2,15000,false},
+        {"fire_aspect","Fire Aspect",2,30000,false},{"sweeping_edge","Sweeping Edge",3,20000,false},{"power","Power",5,35000,false},
+        {"punch","Punch",2,15000,false},{"flame","Flame",1,20000,false},{"luck_of_the_sea","Luck of the Sea",3,15000,false},
+        {"lure","Lure",3,15000,false},{"loyalty","Loyalty",3,25000,false},{"impaling","Impaling",5,20000,false},
+        {"riptide","Riptide",3,30000,false},{"channeling","Channeling",1,30000,false},{"multishot","Multishot",1,25000,false},
+        {"quick_charge","Quick Charge",3,20000,false},{"piercing","Piercing",4,15000,false},{"lunge","Lunge",3,25000,false},
+        {"binding_curse","Curse of Binding",1,10000,false},{"vanishing_curse","Curse of Vanishing",1,10000,false},
+    };
+    private static final String[] ROMANI = {"", "I", "II", "III", "IV", "V"};
+
+    /** crea i libri (prezzo del livello max modificabile in config: prezzi-libri.<id>) */
+    private int caricaLibri(int i) {
+        if ("false".equalsIgnoreCase(String.valueOf(getConfig().getString("libri-tutti")))) return i;
+        for (Object[] l : LIBRI) {
+            String id = (String) l[0], nome = (String) l[1];
+            int max = (Integer) l[2]; boolean sacro = (Boolean) l[4];
+            double prezzoMax = getConfig().contains("prezzi-libri." + id) ? getConfig().getDouble("prezzi-libri." + id) : ((Integer) l[3]).doubleValue();
+            for (int lv = 1; lv <= max; lv++) {
+                double p = max == 1 ? prezzoMax : Math.max(3000, Math.round(prezzoMax * Math.pow((double) lv / max, 1.3) / 1000.0) * 1000.0);
+                Offerta o = new Offerta(Material.matchMaterial("enchanted_book"), conTassa(p), -1, i++);
+                o.comando = "minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={\"minecraft:" + id + "\":" + lv + "}] 1";
+                o.console = true;
+                o.nome = (sacro ? "§6§l" : "§d") + nome + (max > 1 ? " " + ROMANI[lv] : "");
+                if (sacro && lv == max) o.descrizione.add("§eLibro sacro");
+                o.descrizione.add("§7Libro incantato" + (max > 1 ? " §8(livello " + lv + " su " + max + ")" : ""));
+                o.categoria = "libri";
+                offerte.add(o);
+            }
+        }
+        return i;
+    }
+
+    // v10: Mini Orbital nel negozio
+    private void aggiornaConfig10() {
+        if (getConfig().getInt("versione-config") >= 10) return;
+        if (!getConfig().contains("speciali.orbital_mini")) {
+            getConfig().set("speciali.orbital_mini.icona", "fishing_rod");
+            getConfig().set("speciali.orbital_mini.nome", "&6&lMini Orbital");
+            getConfig().set("speciali.orbital_mini.descrizione", java.util.Arrays.asList("&7Mira un blocco e usa la canna:", "&7arrivano subito &68 TNT&7 sul punto", "&8Un solo utilizzo"));
+            getConfig().set("speciali.orbital_mini.compra", 200000);
+            getConfig().set("speciali.orbital_mini.comando", "orbital give {player} mini");
+            getConfig().set("speciali.orbital_mini.console", true);
+        }
+        getConfig().set("versione-config", 10);
+        saveConfig();
+        getLogger().info("Mini Orbital aggiunto al negozio.");
     }
 
     // v9: Sell Axe nel negozio + shard 3x3 in netherite
@@ -289,6 +349,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         }
         ConfigurationSection spec = getConfig().getConfigurationSection("speciali");
         if (spec != null) for (String chiave : spec.getKeys(false)) {
+            if (chiave.startsWith("libro_")) continue; // i libri li crea caricaLibri()
             Material m = Material.matchMaterial(String.valueOf(spec.getString(chiave + ".icona")));
             String cmd = spec.getString(chiave + ".comando");
             if (m == null || cmd == null) { getLogger().warning("Oggetto speciale non valido: " + chiave); continue; }
@@ -305,6 +366,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             offerte.add(o);
             i++;
         }
+        i = caricaLibri(i);
         if (spawnerMgr != null) for (Spawner.Tipo tp : Spawner.Tipo.values()) {
             String k = "spawner." + tp.name().toLowerCase(java.util.Locale.ROOT);
             double prezzo = getConfig().contains(k + ".compra") ? getConfig().getDouble(k + ".compra") : tp.prezzo;
@@ -393,21 +455,28 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     }
 
     /** menu di una categoria: gli oggetti, e in basso a destra "Indietro" */
-    private void apriCategoria(Player p, String cat) {
+    private void apriCategoria(Player p, String cat) { apriCategoria(p, cat, 0); }
+
+    private void apriCategoria(Player p, String cat, int pagina) {
         int n = 0;
         for (Offerta o : offerte) if (o.categoria.equals(cat)) n++;
-        int r = Math.min(6, Math.max(2, (n + 8) / 9 + 1));
+        int pagine = Math.max(1, (n + 44) / 45);
+        pagina = Math.max(0, Math.min(pagina, pagine - 1));
+        int base = pagina * 45;
+        int r = pagine > 1 ? 6 : Math.min(6, Math.max(2, (n + 8) / 9 + 1));
         String nomeCat = cat;
         for (String[] c : categorieVisibili()) if (c[0].equals(cat)) nomeCat = c[1];
         MenuNegozio holder = new MenuNegozio();
-        holder.categoria = cat;
-        Inventory inv = Bukkit.createInventory(holder, r * 9, titolo + " §8» " + nomeCat);
+        holder.categoria = cat; holder.pagina = pagina;
+        Inventory inv = Bukkit.createInventory(holder, r * 9, titolo + " §8» " + nomeCat + (pagine > 1 ? " §8(" + (pagina + 1) + "/" + pagine + ")" : ""));
         holder.inv = inv;
         ItemStack vetro = bottone(Material.GRAY_STAINED_GLASS_PANE, " ", null);
         for (int k = (r - 1) * 9; k < r * 9; k++) inv.setItem(k, vetro);
         inv.setItem(r * 9 - 1, bottone(Material.ARROW, "§c« Indietro", java.util.Arrays.asList("§7Torna alle categorie")));
+        if (pagina > 0) inv.setItem((r - 1) * 9, bottone(Material.ARROW, "§e« Pagina precedente", null));
+        if (pagina < pagine - 1) inv.setItem((r - 1) * 9 + 4, bottone(Material.ARROW, "§ePagina successiva »", null));
         for (Offerta o : offerte) {
-            if (!o.categoria.equals(cat) || o.slot >= (r - 1) * 9) continue;
+            if (!o.categoria.equals(cat) || o.slot < base || o.slot - base >= (r - 1) * 9) continue;
             ItemStack icona = ItemStack.of(o.material);
             ItemMeta meta = icona.getItemMeta();
             List<String> lore = new ArrayList<>();
@@ -430,7 +499,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             }
             meta.setLore(lore);
             icona.setItemMeta(meta);
-            inv.setItem(o.slot, icona);
+            inv.setItem(o.slot - base, icona);
         }
         p.openInventory(inv);
     }
@@ -621,9 +690,16 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             if (idx >= 0 && idx < cats.size()) apriCategoria(p, cats.get(idx)[0]);
             return;
         }
+        int fondo = event.getInventory().getSize() - 9;
         if (raw == event.getInventory().getSize() - 1) { apri(p); return; }
+        if (raw >= fondo) {
+            if (raw == fondo && menu.pagina > 0) apriCategoria(p, menu.categoria, menu.pagina - 1);
+            else if (raw == fondo + 4) apriCategoria(p, menu.categoria, menu.pagina + 1);
+            return;
+        }
+        int pos = raw + menu.pagina * 45;
         Offerta o = null;
-        for (Offerta x : offerte) if (x.categoria.equals(menu.categoria) && x.slot == raw) { o = x; break; }
+        for (Offerta x : offerte) if (x.categoria.equals(menu.categoria) && x.slot == pos) { o = x; break; }
         if (o == null) return;
 
         if (event.isLeftClick()) {
