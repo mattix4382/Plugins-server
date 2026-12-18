@@ -15,6 +15,10 @@ oggetti:
   obsidian:
     compra: 80
     vendi: 40
+  wind_charge:
+    compra: 100
+    vendi: 20
+    categoria: combattimento
   ender_pearl:
     compra: 50
     vendi: 20
