@@ -19,6 +19,10 @@ oggetti:
     compra: 120
     vendi: 20
     categoria: combattimento
+  elytra:
+    compra: 300000
+    vendi: -1
+    categoria: combattimento
   tnt_minecart:
     compra: 480
     vendi: -1
@@ -230,6 +234,406 @@ speciali:
     compra: 1000000
     comando: "orbital give {player}"
     console: true
+  libro_mending:
+    icona: enchanted_book
+    nome: "&6&lMending I"
+    descrizione:
+      - "&eLibro sacro"
+      - "&7Libro incantato livello massimo"
+    compra: 100000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:mending":1}] 1'
+    console: true
+    categoria: libri
+  libro_silk_touch:
+    icona: enchanted_book
+    nome: "&6&lTocco di Velluto I"
+    descrizione:
+      - "&eLibro sacro"
+      - "&7Libro incantato livello massimo"
+    compra: 60000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:silk_touch":1}] 1'
+    console: true
+    categoria: libri
+  libro_fortune:
+    icona: enchanted_book
+    nome: "&6&lFortuna III"
+    descrizione:
+      - "&eLibro sacro"
+      - "&7Libro incantato livello massimo"
+    compra: 75000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:fortune":3}] 1'
+    console: true
+    categoria: libri
+  libro_looting:
+    icona: enchanted_book
+    nome: "&6&lSaccheggio III"
+    descrizione:
+      - "&eLibro sacro"
+      - "&7Libro incantato livello massimo"
+    compra: 60000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:looting":3}] 1'
+    console: true
+    categoria: libri
+  libro_sharpness:
+    icona: enchanted_book
+    nome: "&6&lAffilatezza V"
+    descrizione:
+      - "&eLibro sacro"
+      - "&7Libro incantato livello massimo"
+    compra: 60000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:sharpness":5}] 1'
+    console: true
+    categoria: libri
+  libro_protection:
+    icona: enchanted_book
+    nome: "&6&lProtezione IV"
+    descrizione:
+      - "&eLibro sacro"
+      - "&7Libro incantato livello massimo"
+    compra: 60000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:protection":4}] 1'
+    console: true
+    categoria: libri
+  libro_efficiency:
+    icona: enchanted_book
+    nome: "&6&lEfficienza V"
+    descrizione:
+      - "&eLibro sacro"
+      - "&7Libro incantato livello massimo"
+    compra: 50000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:efficiency":5}] 1'
+    console: true
+    categoria: libri
+  libro_unbreaking:
+    icona: enchanted_book
+    nome: "&6&lIndistruttibilita III"
+    descrizione:
+      - "&eLibro sacro"
+      - "&7Libro incantato livello massimo"
+    compra: 50000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:unbreaking":3}] 1'
+    console: true
+    categoria: libri
+  libro_infinity:
+    icona: enchanted_book
+    nome: "&6&lInfinito I"
+    descrizione:
+      - "&eLibro sacro"
+      - "&7Libro incantato livello massimo"
+    compra: 50000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:infinity":1}] 1'
+    console: true
+    categoria: libri
+  libro_swift_sneak:
+    icona: enchanted_book
+    nome: "&6&lFurtivita III"
+    descrizione:
+      - "&eLibro sacro"
+      - "&7Libro incantato livello massimo"
+    compra: 60000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:swift_sneak":3}] 1'
+    console: true
+    categoria: libri
+  libro_wind_burst:
+    icona: enchanted_book
+    nome: "&6&lRaffica III"
+    descrizione:
+      - "&eLibro sacro"
+      - "&7Libro incantato livello massimo"
+    compra: 60000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:wind_burst":3}] 1'
+    console: true
+    categoria: libri
+  libro_breach:
+    icona: enchanted_book
+    nome: "&6&lBreccia IV"
+    descrizione:
+      - "&eLibro sacro"
+      - "&7Libro incantato livello massimo"
+    compra: 50000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:breach":4}] 1'
+    console: true
+    categoria: libri
+  libro_density:
+    icona: enchanted_book
+    nome: "&6&lDensita V"
+    descrizione:
+      - "&eLibro sacro"
+      - "&7Libro incantato livello massimo"
+    compra: 40000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:density":5}] 1'
+    console: true
+    categoria: libri
+  libro_feather_falling:
+    icona: enchanted_book
+    nome: "&dCaduta Attutita IV"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 30000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:feather_falling":4}] 1'
+    console: true
+    categoria: libri
+  libro_blast_protection:
+    icona: enchanted_book
+    nome: "&dProtezione Esplosioni IV"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 30000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:blast_protection":4}] 1'
+    console: true
+    categoria: libri
+  libro_fire_protection:
+    icona: enchanted_book
+    nome: "&dProtezione dal Fuoco IV"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 20000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:fire_protection":4}] 1'
+    console: true
+    categoria: libri
+  libro_projectile_protection:
+    icona: enchanted_book
+    nome: "&dProtezione Proiettili IV"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 25000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:projectile_protection":4}] 1'
+    console: true
+    categoria: libri
+  libro_respiration:
+    icona: enchanted_book
+    nome: "&dRespirazione III"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 15000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:respiration":3}] 1'
+    console: true
+    categoria: libri
+  libro_aqua_affinity:
+    icona: enchanted_book
+    nome: "&dAffinita Acquatica I"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 10000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:aqua_affinity":1}] 1'
+    console: true
+    categoria: libri
+  libro_thorns:
+    icona: enchanted_book
+    nome: "&dSpine III"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 25000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:thorns":3}] 1'
+    console: true
+    categoria: libri
+  libro_depth_strider:
+    icona: enchanted_book
+    nome: "&dPasso Profondo III"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 20000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:depth_strider":3}] 1'
+    console: true
+    categoria: libri
+  libro_frost_walker:
+    icona: enchanted_book
+    nome: "&dPasso Gelido II"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 20000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:frost_walker":2}] 1'
+    console: true
+    categoria: libri
+  libro_soul_speed:
+    icona: enchanted_book
+    nome: "&dVelocita Anime III"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 30000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:soul_speed":3}] 1'
+    console: true
+    categoria: libri
+  libro_smite:
+    icona: enchanted_book
+    nome: "&dAnatema V"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 20000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:smite":5}] 1'
+    console: true
+    categoria: libri
+  libro_bane_of_arthropods:
+    icona: enchanted_book
+    nome: "&dFlagello Artropodi V"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 15000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:bane_of_arthropods":5}] 1'
+    console: true
+    categoria: libri
+  libro_knockback:
+    icona: enchanted_book
+    nome: "&dContraccolpo II"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 15000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:knockback":2}] 1'
+    console: true
+    categoria: libri
+  libro_fire_aspect:
+    icona: enchanted_book
+    nome: "&dAspetto di Fuoco II"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 30000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:fire_aspect":2}] 1'
+    console: true
+    categoria: libri
+  libro_sweeping_edge:
+    icona: enchanted_book
+    nome: "&dFilo Tagliente III"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 20000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:sweeping_edge":3}] 1'
+    console: true
+    categoria: libri
+  libro_power:
+    icona: enchanted_book
+    nome: "&dPotenza V"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 35000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:power":5}] 1'
+    console: true
+    categoria: libri
+  libro_punch:
+    icona: enchanted_book
+    nome: "&dImpatto II"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 15000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:punch":2}] 1'
+    console: true
+    categoria: libri
+  libro_flame:
+    icona: enchanted_book
+    nome: "&dFiamma I"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 20000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:flame":1}] 1'
+    console: true
+    categoria: libri
+  libro_luck_of_the_sea:
+    icona: enchanted_book
+    nome: "&dFortuna del Mare III"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 15000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:luck_of_the_sea":3}] 1'
+    console: true
+    categoria: libri
+  libro_lure:
+    icona: enchanted_book
+    nome: "&dEsca III"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 15000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:lure":3}] 1'
+    console: true
+    categoria: libri
+  libro_loyalty:
+    icona: enchanted_book
+    nome: "&dLealta III"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 25000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:loyalty":3}] 1'
+    console: true
+    categoria: libri
+  libro_impaling:
+    icona: enchanted_book
+    nome: "&dImpalamento V"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 20000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:impaling":5}] 1'
+    console: true
+    categoria: libri
+  libro_riptide:
+    icona: enchanted_book
+    nome: "&dRiptide III"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 30000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:riptide":3}] 1'
+    console: true
+    categoria: libri
+  libro_channeling:
+    icona: enchanted_book
+    nome: "&dIncanalamento I"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 30000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:channeling":1}] 1'
+    console: true
+    categoria: libri
+  libro_multishot:
+    icona: enchanted_book
+    nome: "&dMulticolpo I"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 25000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:multishot":1}] 1'
+    console: true
+    categoria: libri
+  libro_quick_charge:
+    icona: enchanted_book
+    nome: "&dCarica Rapida III"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 20000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:quick_charge":3}] 1'
+    console: true
+    categoria: libri
+  libro_piercing:
+    icona: enchanted_book
+    nome: "&dPerforazione IV"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 15000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:piercing":4}] 1'
+    console: true
+    categoria: libri
+  libro_lunge:
+    icona: enchanted_book
+    nome: "&dAffondo III"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 25000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:lunge":3}] 1'
+    console: true
+    categoria: libri
+  libro_binding_curse:
+    icona: enchanted_book
+    nome: "&dMaledizione del Legame I"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 10000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:binding_curse":1}] 1'
+    console: true
+    categoria: libri
+  libro_vanishing_curse:
+    icona: enchanted_book
+    nome: "&dMaledizione della Scomparsa I"
+    descrizione:
+      - "&7Libro incantato livello massimo"
+    compra: 10000
+    comando: 'minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:vanishing_curse":1}] 1'
+    console: true
+    categoria: libri
   pozione_speed:
     icona: potion
     nome: "&b&lPozione di Speed"
