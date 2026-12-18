@@ -75,6 +75,14 @@ speciali:
     compra: 50000
     comando: "shardpickaxe give {player} 5"
     console: true
+  pozione_speed:
+    icona: potion
+    nome: "&b&lPozione di Speed"
+    descrizione:
+      - "&7Velocità I per &b3 minuti"
+    compra: 10000
+    comando: 'minecraft:give {player} minecraft:potion[minecraft:potion_contents={custom_color:8171462,custom_effects:[{id:"minecraft:speed",amplifier:0,duration:3600}]},minecraft:item_name="Pozione di Speed"] 1'
+    console: true
   pozione_haste:
     icona: potion
     nome: "&e&lPozione di Haste"
