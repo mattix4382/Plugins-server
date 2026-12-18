@@ -77,7 +77,6 @@ final class Spawner implements Listener {
     }
 
     /** ore di produzione che lo spawner può tenere dentro prima di fermarsi */
-    private static final int ORE_MAX = 24;
 
     private final NegozioPlugin plugin;
     private final NamespacedKey chiaveItem;
@@ -146,13 +145,11 @@ final class Spawner implements Listener {
             for (int i = 0; i < d.tipo.drop.length; i++) {
                 String mat = d.tipo.drop[i];
                 double add = alMinuto(d.tipo, i) * d.quanti;
-                long max = (long) Math.ceil(add * 60 * ORE_MAX);
                 long ora = d.roba.getOrDefault(mat, 0L);
-                if (ora >= max) continue;
                 double tot = d.parziale.getOrDefault(mat, 0.0) + add;
                 long interi = (long) Math.floor(tot);
                 d.parziale.put(mat, tot - interi);
-                if (interi > 0) d.roba.put(mat, Math.min(max, ora + interi));
+                if (interi > 0) d.roba.put(mat, ora + interi);
             }
         }
         if (!spawner.isEmpty()) sporco = true;
@@ -270,31 +267,45 @@ final class Spawner implements Listener {
     private void apri(Player p, String k, int pagina) {
         Dati d = spawner.get(k);
         if (d == null) { p.closeInventory(); return; }
-        // tutti i drop in pile da 64
-        List<ItemStack> pile = new ArrayList<>();
+        // pile da 64 senza limite: creo solo quelle della pagina aperta
+        long totPile = 0;
         for (Map.Entry<String, Long> e : d.roba.entrySet()) {
             Material m = Material.matchMaterial(e.getKey());
-            if (m == null) continue;
-            long resta = e.getValue();
+            if (m == null || e.getValue() <= 0) continue;
             int max = Math.max(1, m.getMaxStackSize());
-            while (resta > 0) { int n = (int) Math.min(max, resta); pile.add(ItemStack.of(m, n)); resta -= n; }
+            totPile += (e.getValue() + max - 1) / max;
         }
-        int pagine = Math.max(1, (pile.size() + 44) / 45);
+        int pagine = (int) Math.max(1, Math.min(Integer.MAX_VALUE, (totPile + 44) / 45));
         pagina = Math.max(0, Math.min(pagina, pagine - 1));
+        List<ItemStack> pile = new ArrayList<>();
+        long salta = (long) pagina * 45;
+        for (Map.Entry<String, Long> e : d.roba.entrySet()) {
+            if (pile.size() >= 45) break;
+            Material m = Material.matchMaterial(e.getKey());
+            if (m == null || e.getValue() <= 0) continue;
+            int max = Math.max(1, m.getMaxStackSize());
+            long n = (e.getValue() + max - 1) / max;
+            if (salta >= n) { salta -= n; continue; }
+            for (long j = salta; j < n && pile.size() < 45; j++) {
+                long resta = e.getValue() - j * max;
+                pile.add(ItemStack.of(m, (int) Math.min(max, resta)));
+            }
+            salta = 0;
+        }
         Menu h = new Menu(k, pagina);
         Inventory inv = Bukkit.createInventory(h, 54, "§5Spawner " + d.tipo.nome + (d.quanti > 1 ? " §8x" + d.quanti : "") + " §8(" + (pagina + 1) + "/" + pagine + ")");
         h.inv = inv;
-        for (int i = 0; i < 45 && pagina * 45 + i < pile.size(); i++) inv.setItem(i, pile.get(pagina * 45 + i));
+        for (int i = 0; i < pile.size(); i++) inv.setItem(i, pile.get(i));
         ItemStack vetro = icona(Material.GRAY_STAINED_GLASS_PANE, " ");
         for (int i = 45; i < 54; i++) inv.setItem(i, vetro);
-        if (pagina > 0) inv.setItem(45, icona(Material.ARROW, "§ePagina precedente"));
-        if (pagina < pagine - 1) inv.setItem(53, icona(Material.ARROW, "§ePagina successiva"));
+        if (pagina > 0) inv.setItem(45, icona(Material.ARROW, "§e« Pagina precedente"));
+        if (pagina < pagine - 1) inv.setItem(53, icona(Material.ARROW, "§ePagina successiva »"));
         List<String> info = new ArrayList<>();
         info.add("§7Spawner: §f" + d.quanti);
         for (int i = 0; i < d.tipo.drop.length; i++)
             info.add("§7" + Ordini.nome(Material.matchMaterial(d.tipo.drop[i])) + ": §f" + Math.round(alMinuto(d.tipo, i) * 60 * d.quanti) + "§7/ora");
         info.add("§7Rende: §a" + NegozioPlugin.soldi(NegozioPlugin.netto(d.tipo.prezzo * RESA * d.quanti)) + "§7/ora");
-        info.add("§7Si ferma quando è pieno (" + ORE_MAX + " ore di drop).");
+        info.add("§7Nessun limite: accumula per sempre.");
         inv.setItem(47, icona(Material.SPAWNER, "§d§lSpawner " + d.tipo.nome, info.toArray(new String[0])));
         inv.setItem(49, icona(Material.EMERALD, "§a§lVendi tutto", "§7Valore: §a" + NegozioPlugin.soldi(NegozioPlugin.netto(valore(d))) + " §7(tassa 20%)"));
         inv.setItem(51, icona(Material.CHEST, "§6§lRaccogli tutto", "§7Mette i drop nel tuo inventario"));
@@ -368,7 +379,16 @@ final class Spawner implements Listener {
         }
         if (!d.roba.isEmpty()) {
             // se sto rompendo lo spawner, quello che non ci sta va per terra
-            if (!spawner.containsValue(d)) {
+            if (!spawner.containsValue(d) && plugin.economia() != null) {
+                // spawner rotto e inventario pieno: il resto viene venduto da solo (niente lag per oggetti a terra)
+                double v = valore(d);
+                d.roba.clear();
+                if (v > 0) {
+                    plugin.economia().depositPlayer(p, NegozioPlugin.netto(v));
+                    plugin.pagaTassa(v - NegozioPlugin.netto(v));
+                    p.sendMessage("§eInventario pieno: il resto dei drop è stato venduto per §f" + NegozioPlugin.soldi(NegozioPlugin.netto(v)) + " §7(tassa 20%)");
+                }
+            } else if (!spawner.containsValue(d)) {
                 for (Map.Entry<String, Long> e : d.roba.entrySet()) {
                     Material m = Material.matchMaterial(e.getKey());
                     long r = e.getValue();
