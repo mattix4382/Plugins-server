@@ -236,7 +236,7 @@ speciali:
     console: true
   libro_mending:
     icona: enchanted_book
-    nome: "&6&lMending I"
+    nome: "&6&lMending"
     descrizione:
       - "&eLibro sacro"
       - "&7Libro incantato livello massimo"
@@ -246,7 +246,7 @@ speciali:
     categoria: libri
   libro_silk_touch:
     icona: enchanted_book
-    nome: "&6&lTocco di Velluto I"
+    nome: "&6&lSilk Touch"
     descrizione:
       - "&eLibro sacro"
       - "&7Libro incantato livello massimo"
@@ -256,7 +256,7 @@ speciali:
     categoria: libri
   libro_fortune:
     icona: enchanted_book
-    nome: "&6&lFortuna III"
+    nome: "&6&lFortune III"
     descrizione:
       - "&eLibro sacro"
       - "&7Libro incantato livello massimo"
@@ -266,7 +266,7 @@ speciali:
     categoria: libri
   libro_looting:
     icona: enchanted_book
-    nome: "&6&lSaccheggio III"
+    nome: "&6&lLooting III"
     descrizione:
       - "&eLibro sacro"
       - "&7Libro incantato livello massimo"
@@ -276,7 +276,7 @@ speciali:
     categoria: libri
   libro_sharpness:
     icona: enchanted_book
-    nome: "&6&lAffilatezza V"
+    nome: "&6&lSharpness V"
     descrizione:
       - "&eLibro sacro"
       - "&7Libro incantato livello massimo"
@@ -286,7 +286,7 @@ speciali:
     categoria: libri
   libro_protection:
     icona: enchanted_book
-    nome: "&6&lProtezione IV"
+    nome: "&6&lProtection IV"
     descrizione:
       - "&eLibro sacro"
       - "&7Libro incantato livello massimo"
@@ -296,7 +296,7 @@ speciali:
     categoria: libri
   libro_efficiency:
     icona: enchanted_book
-    nome: "&6&lEfficienza V"
+    nome: "&6&lEfficiency V"
     descrizione:
       - "&eLibro sacro"
       - "&7Libro incantato livello massimo"
@@ -306,7 +306,7 @@ speciali:
     categoria: libri
   libro_unbreaking:
     icona: enchanted_book
-    nome: "&6&lIndistruttibilita III"
+    nome: "&6&lUnbreaking III"
     descrizione:
       - "&eLibro sacro"
       - "&7Libro incantato livello massimo"
@@ -316,7 +316,7 @@ speciali:
     categoria: libri
   libro_infinity:
     icona: enchanted_book
-    nome: "&6&lInfinito I"
+    nome: "&6&lInfinity"
     descrizione:
       - "&eLibro sacro"
       - "&7Libro incantato livello massimo"
@@ -326,7 +326,7 @@ speciali:
     categoria: libri
   libro_swift_sneak:
     icona: enchanted_book
-    nome: "&6&lFurtivita III"
+    nome: "&6&lSwift Sneak III"
     descrizione:
       - "&eLibro sacro"
       - "&7Libro incantato livello massimo"
@@ -336,7 +336,7 @@ speciali:
     categoria: libri
   libro_wind_burst:
     icona: enchanted_book
-    nome: "&6&lRaffica III"
+    nome: "&6&lWind Burst III"
     descrizione:
       - "&eLibro sacro"
       - "&7Libro incantato livello massimo"
@@ -346,7 +346,7 @@ speciali:
     categoria: libri
   libro_breach:
     icona: enchanted_book
-    nome: "&6&lBreccia IV"
+    nome: "&6&lBreach IV"
     descrizione:
       - "&eLibro sacro"
       - "&7Libro incantato livello massimo"
@@ -356,7 +356,7 @@ speciali:
     categoria: libri
   libro_density:
     icona: enchanted_book
-    nome: "&6&lDensita V"
+    nome: "&6&lDensity V"
     descrizione:
       - "&eLibro sacro"
       - "&7Libro incantato livello massimo"
@@ -366,7 +366,7 @@ speciali:
     categoria: libri
   libro_feather_falling:
     icona: enchanted_book
-    nome: "&dCaduta Attutita IV"
+    nome: "&dFeather Falling IV"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 30000
@@ -375,7 +375,7 @@ speciali:
     categoria: libri
   libro_blast_protection:
     icona: enchanted_book
-    nome: "&dProtezione Esplosioni IV"
+    nome: "&dBlast Protection IV"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 30000
@@ -384,7 +384,7 @@ speciali:
     categoria: libri
   libro_fire_protection:
     icona: enchanted_book
-    nome: "&dProtezione dal Fuoco IV"
+    nome: "&dFire Protection IV"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 20000
@@ -393,7 +393,7 @@ speciali:
     categoria: libri
   libro_projectile_protection:
     icona: enchanted_book
-    nome: "&dProtezione Proiettili IV"
+    nome: "&dProjectile Protection IV"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 25000
@@ -402,7 +402,7 @@ speciali:
     categoria: libri
   libro_respiration:
     icona: enchanted_book
-    nome: "&dRespirazione III"
+    nome: "&dRespiration III"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 15000
@@ -411,7 +411,7 @@ speciali:
     categoria: libri
   libro_aqua_affinity:
     icona: enchanted_book
-    nome: "&dAffinita Acquatica I"
+    nome: "&dAqua Affinity"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 10000
@@ -420,7 +420,7 @@ speciali:
     categoria: libri
   libro_thorns:
     icona: enchanted_book
-    nome: "&dSpine III"
+    nome: "&dThorns III"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 25000
@@ -429,7 +429,7 @@ speciali:
     categoria: libri
   libro_depth_strider:
     icona: enchanted_book
-    nome: "&dPasso Profondo III"
+    nome: "&dDepth Strider III"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 20000
@@ -438,7 +438,7 @@ speciali:
     categoria: libri
   libro_frost_walker:
     icona: enchanted_book
-    nome: "&dPasso Gelido II"
+    nome: "&dFrost Walker II"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 20000
@@ -447,7 +447,7 @@ speciali:
     categoria: libri
   libro_soul_speed:
     icona: enchanted_book
-    nome: "&dVelocita Anime III"
+    nome: "&dSoul Speed III"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 30000
@@ -456,7 +456,7 @@ speciali:
     categoria: libri
   libro_smite:
     icona: enchanted_book
-    nome: "&dAnatema V"
+    nome: "&dSmite V"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 20000
@@ -465,7 +465,7 @@ speciali:
     categoria: libri
   libro_bane_of_arthropods:
     icona: enchanted_book
-    nome: "&dFlagello Artropodi V"
+    nome: "&dBane of Arthropods V"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 15000
@@ -474,7 +474,7 @@ speciali:
     categoria: libri
   libro_knockback:
     icona: enchanted_book
-    nome: "&dContraccolpo II"
+    nome: "&dKnockback II"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 15000
@@ -483,7 +483,7 @@ speciali:
     categoria: libri
   libro_fire_aspect:
     icona: enchanted_book
-    nome: "&dAspetto di Fuoco II"
+    nome: "&dFire Aspect II"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 30000
@@ -492,7 +492,7 @@ speciali:
     categoria: libri
   libro_sweeping_edge:
     icona: enchanted_book
-    nome: "&dFilo Tagliente III"
+    nome: "&dSweeping Edge III"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 20000
@@ -501,7 +501,7 @@ speciali:
     categoria: libri
   libro_power:
     icona: enchanted_book
-    nome: "&dPotenza V"
+    nome: "&dPower V"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 35000
@@ -510,7 +510,7 @@ speciali:
     categoria: libri
   libro_punch:
     icona: enchanted_book
-    nome: "&dImpatto II"
+    nome: "&dPunch II"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 15000
@@ -519,7 +519,7 @@ speciali:
     categoria: libri
   libro_flame:
     icona: enchanted_book
-    nome: "&dFiamma I"
+    nome: "&dFlame"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 20000
@@ -528,7 +528,7 @@ speciali:
     categoria: libri
   libro_luck_of_the_sea:
     icona: enchanted_book
-    nome: "&dFortuna del Mare III"
+    nome: "&dLuck of the Sea III"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 15000
@@ -537,7 +537,7 @@ speciali:
     categoria: libri
   libro_lure:
     icona: enchanted_book
-    nome: "&dEsca III"
+    nome: "&dLure III"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 15000
@@ -546,7 +546,7 @@ speciali:
     categoria: libri
   libro_loyalty:
     icona: enchanted_book
-    nome: "&dLealta III"
+    nome: "&dLoyalty III"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 25000
@@ -555,7 +555,7 @@ speciali:
     categoria: libri
   libro_impaling:
     icona: enchanted_book
-    nome: "&dImpalamento V"
+    nome: "&dImpaling V"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 20000
@@ -573,7 +573,7 @@ speciali:
     categoria: libri
   libro_channeling:
     icona: enchanted_book
-    nome: "&dIncanalamento I"
+    nome: "&dChanneling"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 30000
@@ -582,7 +582,7 @@ speciali:
     categoria: libri
   libro_multishot:
     icona: enchanted_book
-    nome: "&dMulticolpo I"
+    nome: "&dMultishot"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 25000
@@ -591,7 +591,7 @@ speciali:
     categoria: libri
   libro_quick_charge:
     icona: enchanted_book
-    nome: "&dCarica Rapida III"
+    nome: "&dQuick Charge III"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 20000
@@ -600,7 +600,7 @@ speciali:
     categoria: libri
   libro_piercing:
     icona: enchanted_book
-    nome: "&dPerforazione IV"
+    nome: "&dPiercing IV"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 15000
@@ -609,7 +609,7 @@ speciali:
     categoria: libri
   libro_lunge:
     icona: enchanted_book
-    nome: "&dAffondo III"
+    nome: "&dLunge III"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 25000
@@ -618,7 +618,7 @@ speciali:
     categoria: libri
   libro_binding_curse:
     icona: enchanted_book
-    nome: "&dMaledizione del Legame I"
+    nome: "&dCurse of Binding"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 10000
@@ -627,7 +627,7 @@ speciali:
     categoria: libri
   libro_vanishing_curse:
     icona: enchanted_book
-    nome: "&dMaledizione della Scomparsa I"
+    nome: "&dCurse of Vanishing"
     descrizione:
       - "&7Libro incantato livello massimo"
     compra: 10000
