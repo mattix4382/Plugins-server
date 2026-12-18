@@ -166,7 +166,7 @@ final class Spawner implements Listener {
     static String chiave(Block b) { return b.getWorld().getName() + ";" + b.getX() + ";" + b.getY() + ";" + b.getZ(); }
 
     private boolean puo(Player p, Dati d) {
-        return d.padrone.equals(p.getUniqueId()) || p.hasPermission("negozio.admin");
+        return true; // nessun proprietario: chiunque può usare, rubare o rompere
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

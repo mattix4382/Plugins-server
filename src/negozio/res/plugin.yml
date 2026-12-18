@@ -1,5 +1,5 @@
 name: Negozio
-version: 1.10.0
+version: 1.10.1
 main: it.negozio.NegozioPlugin
 api-version: '1.21'
 depend: [Vault]
