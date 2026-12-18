@@ -86,6 +86,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     private String titolo = "Negozio";
     private int righe = 3;
     private final Map<Material, Double> prezziVendita = new HashMap<>();
+    private SellAxe sellAxe;
 
     @Override
     public void onEnable() {
@@ -99,6 +100,8 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         carica();
         Bukkit.getPluginManager().registerEvents(this, this);
         Bukkit.getPluginManager().registerEvents(new Pay(this), this);
+        sellAxe = new SellAxe(this);
+        Bukkit.getPluginManager().registerEvents(sellAxe, this);
         ordini = new Ordini(this);
         Bukkit.getPluginManager().registerEvents(ordini, this);
         spawnerMgr = new Spawner(this);
@@ -118,6 +121,25 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         aggiornaConfig6();
         aggiornaConfig7();
         aggiornaConfig8();
+        aggiornaConfig9();
+    }
+
+    // v9: Sell Axe nel negozio + shard 3x3 in netherite
+    private void aggiornaConfig9() {
+        if (getConfig().getInt("versione-config") >= 9) return;
+        if ("diamond_pickaxe".equalsIgnoreCase(getConfig().getString("speciali.shard_3x3.icona")))
+            getConfig().set("speciali.shard_3x3.icona", "netherite_pickaxe");
+        if (!getConfig().contains("speciali.sellaxe")) {
+            getConfig().set("speciali.sellaxe.icona", "netherite_axe");
+            getConfig().set("speciali.sellaxe.nome", "&6&lSell Axe");
+            getConfig().set("speciali.sellaxe.descrizione", java.util.Arrays.asList("&7Rompi una chest: vende tutto dentro", "&7La chest non si rompe", "&7Dura &61 giorno&7, poi si distrugge"));
+            getConfig().set("speciali.sellaxe.compra", 10000);
+            getConfig().set("speciali.sellaxe.comando", "negozio:sellaxe give {player}");
+            getConfig().set("speciali.sellaxe.console", true);
+        }
+        getConfig().set("versione-config", 9);
+        saveConfig();
+        getLogger().info("Sell Axe aggiunta al negozio.");
     }
 
     // v8: prezzi shop più alti (solo se il prezzo è ancora quello vecchio di default)
@@ -213,7 +235,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     private void aggiungiPiccone() {
         getConfig().set("speciali.piccone_3x3", null); // vecchio piccone del plugin Pickaxe3x3
         if (!getConfig().contains("speciali.shard_3x3")) {
-            getConfig().set("speciali.shard_3x3.icona", "diamond_pickaxe");
+            getConfig().set("speciali.shard_3x3.icona", "netherite_pickaxe");
             getConfig().set("speciali.shard_3x3.nome", "&d&lShard Pickaxe 3x3");
             getConfig().set("speciali.shard_3x3.descrizione", java.util.Arrays.asList("&7Scava 3x3 blocchi alla volta", "&7Dura &d24 ore&7, poi si distrugge"));
             getConfig().set("speciali.shard_3x3.compra", 25000);
@@ -403,6 +425,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (command.getName().equalsIgnoreCase("spawner")) return spawnerMgr.comando(sender, args);
+        if (command.getName().equalsIgnoreCase("sellaxe")) return sellAxe.comando(sender, args);
         if (args.length == 1 && args[0].equalsIgnoreCase("reload") && command.getName().equalsIgnoreCase("shop")) {
             if (!sender.hasPermission("negozio.admin")) {
                 sender.sendMessage("§cNon hai il permesso.");
@@ -493,7 +516,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
 
     // Prezzo di vendita di un oggetto, oppure -1 se non si vende.
     // Vale solo per oggetti normali (senza nome, incantesimi, ecc.) che sono nel negozio.
-    private double prezzoVendita(ItemStack s) {
+    double prezzoVendita(ItemStack s) {
         if (s == null) return -1;
         for (Offerta o : offerte) {
             if (s.getType() != o.material) continue;

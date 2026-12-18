@@ -111,7 +111,7 @@ public final class ShardPickaxePlugin extends JavaPlugin implements Listener {
     }
 
     private ItemStack crea(int tipo) {
-        Material m = Material.matchMaterial(tipo == 5 ? "netherite_pickaxe" : "diamond_pickaxe");
+        Material m = Material.matchMaterial("netherite_pickaxe");
         ItemStack i = ItemStack.of(m, 1);
         Object eff = incanto("efficiency");
         if (eff instanceof org.bukkit.enchantments.Enchantment e) i.addUnsafeEnchantment(e, 5);
@@ -163,6 +163,13 @@ public final class ShardPickaxePlugin extends JavaPlugin implements Listener {
             int t = tipo(i);
             if (t == 0) continue;
             ItemMeta meta = i.getItemMeta();
+            if (!"NETHERITE_PICKAXE".equals(i.getType().name())) { // vecchi 3x3 in diamante -> netherite
+                ItemStack n = ItemStack.of(Material.matchMaterial("netherite_pickaxe"), 1);
+                n.setItemMeta(meta);
+                i = n;
+                inv.setItem(s, i);
+                meta = i.getItemMeta();
+            }
             List<String> nuove = righe(t, scadenza(i));
             List<String> vecchie = meta.getLore();
             if (nuove.equals(vecchie)) continue;
