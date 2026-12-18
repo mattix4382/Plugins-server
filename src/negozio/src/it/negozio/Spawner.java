@@ -104,7 +104,7 @@ final class Spawner implements Listener {
         List<String> lore = new ArrayList<>();
         lore.add("§7Non fa uscire mob: produce §fdirettamente i drop§7.");
         lore.add("§7Lavora sempre, anche se sei lontano.");
-        lore.add("§7Rende circa §a" + NegozioPlugin.soldi(t.prezzo) + "§7 all'ora.");
+        lore.add("§7Rende circa §a" + NegozioPlugin.soldi(t.prezzo * RESA) + "§7 all'ora.");
         lore.add("");
         lore.add("§eClick destro sullo spawner: §fmenu dei drop");
         lore.add("§eSi rompe con qualsiasi piccone.");
@@ -138,7 +138,8 @@ final class Spawner implements Listener {
     }
 
     /** quanti pezzi al minuto di quel drop (per 1 spawner) */
-    private double alMinuto(Tipo t, int i) { return t.prezzo * t.parte[i] / prezzo(t.drop[i]) / 60.0; }
+    static final double RESA = 0.7;
+    private double alMinuto(Tipo t, int i) { return RESA * t.prezzo * t.parte[i] / prezzo(t.drop[i]) / 60.0; }
 
     private void produci() {
         for (Dati d : spawner.values()) {
@@ -292,7 +293,7 @@ final class Spawner implements Listener {
         info.add("§7Spawner: §f" + d.quanti);
         for (int i = 0; i < d.tipo.drop.length; i++)
             info.add("§7" + Ordini.nome(Material.matchMaterial(d.tipo.drop[i])) + ": §f" + Math.round(alMinuto(d.tipo, i) * 60 * d.quanti) + "§7/ora");
-        info.add("§7Rende: §a" + NegozioPlugin.soldi(d.tipo.prezzo * d.quanti) + "§7/ora");
+        info.add("§7Rende: §a" + NegozioPlugin.soldi(d.tipo.prezzo * RESA * d.quanti) + "§7/ora");
         info.add("§7Si ferma quando è pieno (" + ORE_MAX + " ore di drop).");
         inv.setItem(47, icona(Material.SPAWNER, "§d§lSpawner " + d.tipo.nome, info.toArray(new String[0])));
         inv.setItem(49, icona(Material.EMERALD, "§a§lVendi tutto", "§7Valore: §a" + NegozioPlugin.soldi(valore(d))));
