@@ -1,0 +1,82 @@
+# Negozio: /shop apre direttamente questi oggetti.
+# Per ogni oggetto:  compra = prezzo per comprarne 1,  vendi = quanto ricevi vendendone 1
+# Metti  vendi: -1  se l'oggetto non si deve poter vendere.
+# I nomi degli oggetti sono quelli di Minecraft (in inglese, con _ al posto degli spazi).
+# Dopo una modifica scrivi /shop reload in gioco.
+
+versione-config: 5
+
+titolo: "&5&lNegozio"
+
+oggetti:
+  end_crystal:
+    compra: 100
+    vendi: 50
+  obsidian:
+    compra: 80
+    vendi: 40
+  ender_pearl:
+    compra: 50
+    vendi: 20
+  ender_chest:
+    compra: 200
+    vendi: 20
+  golden_apple:
+    compra: 100
+    vendi: 20
+  golden_carrot:
+    compra: 100
+    vendi: 20
+  mace:
+    compra: 150000
+    vendi: -1
+  oak_log:
+    compra: 50
+    vendi: 10
+  cobweb:
+    compra: 200
+    vendi: 100
+  cooked_beef:
+    compra: 20
+    vendi: 5
+  totem_of_undying:
+    compra: 400
+    vendi: 100
+  experience_bottle:
+    compra: 500
+    vendi: -1
+  firework_rocket:
+    compra: 200
+    vendi: 20
+
+
+# Oggetti speciali dati da altri plugin con un comando.
+# comando = comando da eseguire ({player} = nome del giocatore), console: true = lo esegue la console.
+speciali:
+  shard_3x3:
+    icona: diamond_pickaxe
+    nome: "&d&lShard Pickaxe 3x3"
+    descrizione:
+      - "&7Scava 3x3 blocchi alla volta"
+      - "&7Dura &d24 ore&7, poi si distrugge"
+    compra: 25000
+    comando: "shardpickaxe give {player} 3"
+    console: true
+  shard_5x5:
+    icona: netherite_pickaxe
+    nome: "&d&lShard Pickaxe 5x5"
+    descrizione:
+      - "&7Scava 5x5 blocchi alla volta"
+      - "&7Dura &d24 ore&7, poi si distrugge"
+    compra: 50000
+    comando: "shardpickaxe give {player} 5"
+    console: true
+  pozione_haste:
+    icona: potion
+    nome: "&e&lPozione di Haste"
+    descrizione:
+      - "&7Fretta IX per &e20 minuti"
+      - "&7Anche la deepslate si rompe subito"
+    compra: 10000
+    comando: 'minecraft:give {player} minecraft:potion[minecraft:potion_contents={custom_color:16766720,custom_effects:[{id:"minecraft:haste",amplifier:8,duration:24000}]},minecraft:item_name="Pozione di Haste"] 1'
+    console: true
