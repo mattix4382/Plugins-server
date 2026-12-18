@@ -15,6 +15,14 @@ oggetti:
   obsidian:
     compra: 80
     vendi: 40
+  wind_charge:
+    compra: 120
+    vendi: 20
+    categoria: combattimento
+  tnt_minecart:
+    compra: 480
+    vendi: -1
+    categoria: combattimento
   ender_pearl:
     compra: 50
     vendi: 20
@@ -33,6 +41,147 @@ oggetti:
   oak_log:
     compra: 50
     vendi: 10
+  spruce_log:
+    compra: 50
+    vendi: 10
+  birch_log:
+    compra: 50
+    vendi: 10
+  jungle_log:
+    compra: 50
+    vendi: 10
+  acacia_log:
+    compra: 50
+    vendi: 10
+  dark_oak_log:
+    compra: 50
+    vendi: 10
+  mangrove_log:
+    compra: 50
+    vendi: 10
+  cherry_log:
+    compra: 50
+    vendi: 10
+  oak_planks:
+    compra: 15
+    vendi: -1
+  spruce_planks:
+    compra: 15
+    vendi: -1
+  birch_planks:
+    compra: 15
+    vendi: -1
+  dark_oak_planks:
+    compra: 15
+    vendi: -1
+  cobblestone:
+    compra: 5
+    vendi: 1
+  stone:
+    compra: 10
+    vendi: 2
+  stone_bricks:
+    compra: 15
+    vendi: -1
+  smooth_stone:
+    compra: 15
+    vendi: -1
+  cobbled_deepslate:
+    compra: 8
+    vendi: 1
+  deepslate_bricks:
+    compra: 20
+    vendi: -1
+  deepslate_tiles:
+    compra: 20
+    vendi: -1
+  andesite:
+    compra: 8
+    vendi: 1
+  polished_andesite:
+    compra: 12
+    vendi: -1
+  diorite:
+    compra: 8
+    vendi: 1
+  polished_diorite:
+    compra: 12
+    vendi: -1
+  granite:
+    compra: 8
+    vendi: 1
+  polished_granite:
+    compra: 12
+    vendi: -1
+  tuff:
+    compra: 8
+    vendi: 1
+  calcite:
+    compra: 10
+    vendi: -1
+  blackstone:
+    compra: 8
+    vendi: 1
+  polished_blackstone_bricks:
+    compra: 20
+    vendi: -1
+  dirt:
+    compra: 3
+    vendi: 1
+  grass_block:
+    compra: 15
+    vendi: -1
+  sand:
+    compra: 8
+    vendi: 1
+  red_sand:
+    compra: 10
+    vendi: 1
+  gravel:
+    compra: 8
+    vendi: 1
+  clay:
+    compra: 20
+    vendi: -1
+  glass:
+    compra: 20
+    vendi: -1
+  bricks:
+    compra: 30
+    vendi: -1
+  mud_bricks:
+    compra: 20
+    vendi: -1
+  sandstone:
+    compra: 15
+    vendi: 2
+  smooth_sandstone:
+    compra: 20
+    vendi: -1
+  quartz_block:
+    compra: 60
+    vendi: -1
+  nether_bricks:
+    compra: 25
+    vendi: -1
+  end_stone_bricks:
+    compra: 30
+    vendi: -1
+  terracotta:
+    compra: 15
+    vendi: -1
+  white_wool:
+    compra: 20
+    vendi: -1
+  white_concrete:
+    compra: 25
+    vendi: -1
+  gray_concrete:
+    compra: 25
+    vendi: -1
+  black_concrete:
+    compra: 25
+    vendi: -1
   cobweb:
     compra: 200
     vendi: 100
@@ -70,6 +219,24 @@ speciali:
       - "&7Dura &d24 ore&7, poi si distrugge"
     compra: 50000
     comando: "shardpickaxe give {player} 5"
+    console: true
+  orbital:
+    icona: fishing_rod
+    nome: "&c&lOrbital Cannon"
+    descrizione:
+      - "&7Mira un blocco e usa la canna:"
+      - "&7dal cielo cadono &ccerchi di TNT"
+      - "&8Un solo utilizzo"
+    compra: 1000000
+    comando: "orbital give {player}"
+    console: true
+  pozione_speed:
+    icona: potion
+    nome: "&b&lPozione di Speed"
+    descrizione:
+      - "&7Velocità I per &b3 minuti"
+    compra: 10000
+    comando: 'minecraft:give {player} minecraft:potion[minecraft:potion_contents={custom_color:8171462,custom_effects:[{id:"minecraft:speed",amplifier:0,duration:3600}]},minecraft:item_name="Pozione di Speed"] 1'
     console: true
   pozione_haste:
     icona: potion
