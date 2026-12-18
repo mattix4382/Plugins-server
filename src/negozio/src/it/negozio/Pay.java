@@ -18,6 +18,12 @@ final class Pay implements Listener {
     public void onCmd(PlayerCommandPreprocessEvent e) {
         String[] a = e.getMessage().trim().split("\\s+");
         String c = a[0].toLowerCase(java.util.Locale.ROOT);
+        // /sell di Essentials (vendi mano/inventario) -> apre sempre il nostro menu
+        if (c.equals("/sell") || c.equals("/vendi") || c.equals("/essentials:sell") || c.equals("/esell")) {
+            e.setCancelled(true);
+            plugin.apriVendita(e.getPlayer());
+            return;
+        }
         if (!(c.equals("/pay") || c.equals("/epay") || c.equals("/essentials:pay") || c.equals("/essentials:epay"))) return;
         e.setCancelled(true);
         Player p = e.getPlayer();

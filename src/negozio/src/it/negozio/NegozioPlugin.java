@@ -453,16 +453,17 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             p.sendMessage("§d✦ §f" + Ordini.nome(h.getType()) + "§7: §a" + soldi(netto(v)) + " §7l'uno, §a" + soldi(netto(v) * h.getAmount()) + " §7per " + h.getAmount() + " (tassa 20% già tolta). Vendi con §f/sell§7.");
             return true;
         }
-        if (command.getName().equalsIgnoreCase("sell")) {
-            MenuVendita h = new MenuVendita();
-            Inventory inv = Bukkit.createInventory(h, 54, "§2§lVendi oggetti");
-            h.inv = inv;
-            p.openInventory(inv);
-            p.sendMessage("§7Metti gli oggetti e chiudi il menu per venderli.");
-            return true;
-        }
+        if (command.getName().equalsIgnoreCase("sell")) { apriVendita(p); return true; }
         apri(p);
         return true;
+    }
+
+    void apriVendita(Player p) {
+        MenuVendita h = new MenuVendita();
+        Inventory inv = Bukkit.createInventory(h, 54, "§2§lVendi oggetti");
+        h.inv = inv;
+        p.openInventory(inv);
+        p.sendMessage("§7Metti gli oggetti e chiudi il menu per venderli.");
     }
 
     @Override
