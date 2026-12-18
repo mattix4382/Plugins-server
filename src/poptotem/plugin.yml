@@ -1,0 +1,9 @@
+name: PopTotem
+version: 1.0.0
+main: it.poptotem.PopTotemPlugin
+api-version: '1.21'
+description: /poptotem <giocatore> - controlla se usa l'auto totem
+commands:
+  poptotem:
+    description: Fa scoppiare un totem al giocatore e misura quanto ci mette a rimetterlo
+    usage: /poptotem <giocatore>
