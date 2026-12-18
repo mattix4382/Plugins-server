@@ -126,6 +126,7 @@ public class Arena {
             // fuori dall'arena il terreno sale un po' (fa da cornice)
             double fuori = Math.max(Math.abs(x), Math.abs(z)) - r;
             if (colline && fuori > 1) n += Math.min(4, fuori * 0.5) * rumore(z, x);
+            if (pulito() && Math.max(Math.abs(x), Math.abs(z)) <= r + 1) n = 0;
             int top = y + (int) Math.round(n);
             setH(x, z, top);
             int punta = (int) Math.round(3 + dentroIsola * 0.55 + rumore(-x, z) * 3);
@@ -329,7 +330,9 @@ public class Arena {
 
     /** ostacoli in base al kit: l'arco vuole coperture, la mazza pilastri alti */
     private boolean vuolePilastri() { return d.kit == Kit.MACE || d.kit == Kit.MACE_SPEAR; }
-    private boolean vuoleCoperture() { return d.kit == Kit.ARCO || d.kit == Kit.CLASSICO; }
+    private boolean vuoleCoperture() { return d.kit == Kit.ARCO; }
+    /** kit da pvp pulito: arena grande e piatta, niente ostacoli dentro (le decorazioni restano fuori) */
+    private boolean pulito() { return d.kit == Kit.SPADA || d.kit == Kit.NODEBUFF || d.kit == Kit.SOUP || d.kit == Kit.GAPPLE || d.kit == Kit.CLASSICO; }
 
     // ---------- COLOSSEO ----------
     private void colosseo(boolean ostacoli) {
@@ -348,7 +351,7 @@ public class Arena {
         gradinate((int) Math.ceil(rm + 0.5), R, 5, "stone_brick_stairs", "stone_bricks",
                 "red_wool,white_wool,yellow_wool,blue_wool,orange_wool,light_gray_wool");
         // 4 statue/bracieri vicino al centro
-        for (int[] p : new int[][]{{r - 3, r - 3}, {-(r - 3), r - 3}, {r - 3, -(r - 3)}, {-(r - 3), -(r - 3)}}) {
+        if (!pulito()) for (int[] p : new int[][]{{r - 3, r - 3}, {-(r - 3), r - 3}, {r - 3, -(r - 3)}, {-(r - 3), -(r - 3)}}) {
             int b = h(p[0], p[1]) + 1;
             set(p[0], b, p[1], "chiseled_stone_bricks");
             set(p[0], b + 1, p[1], "stone_brick_wall");
@@ -372,14 +375,14 @@ public class Arena {
         }, "dirt", "stone", 2.2, 3, true);
         cinta("mossy_stone_bricks", "cracked_stone_bricks", null, 3, true, null);
         // tempietto rotto: cerchio di colonne intorno al centro
-        int nCol = 8;
+        int nCol = pulito() ? 0 : 8;
         for (int i = 0; i < nCol; i++) {
             double a = i * Math.PI * 2 / nCol;
             int x = (int) Math.round(Math.cos(a) * 5), z = (int) Math.round(Math.sin(a) * 5);
             if (!libero(x, z, 3)) continue;
             colonna(x, z, 6, "stone_bricks", "chiseled_stone_bricks", rnd.nextInt(3) == 0);
         }
-        for (int i = 0; i < (vuoleCoperture() ? 10 : 5); i++) {
+        for (int i = 0; i < (pulito() ? 0 : vuoleCoperture() ? 10 : 5); i++) {
             int[] p = puntoLibero(6);
             if (rnd.nextBoolean()) colonna(p[0], p[1], 5, "mossy_stone_bricks", "stone_bricks", true);
             else roccia(p[0], p[1], "mossy_cobblestone", "cobblestone", "stone", "andesite");
@@ -387,9 +390,9 @@ public class Arena {
         if (vuolePilastri()) for (int i = 0; i < 6; i++) pilastroLibero("mossy_stone_bricks", "stone_bricks", 5, 10);
         if (d.kit == Kit.ARCO) for (int i = 0; i < 8; i++) { int[] p = puntoLibero(7); muretto(p[0], p[1], "mossy_stone_bricks"); }
         // alberi dentro (pochi) e fuori dal muro (tanti, fanno da cornice)
-        for (int i = 0; i < 4; i++) { int[] p = puntoLibero(7); albero(p[0], p[1], tronco, foglie, 5); }
+        if (!pulito()) for (int i = 0; i < 4; i++) { int[] p = puntoLibero(7); albero(p[0], p[1], tronco, foglie, 5); }
         for (int i = 0; i < 26; i++) { int[] p = puntoFuori(); albero(p[0], p[1], tronco, foglie, 5 + rnd.nextInt(3)); }
-        for (int i = 0; i < 10; i++) { int[] p = puntoLibero(4); cespuglio(p[0], p[1], foglie); }
+        if (!pulito()) for (int i = 0; i < 10; i++) { int[] p = puntoLibero(4); cespuglio(p[0], p[1], foglie); }
         if (scuro) for (int i = 0; i < 20; i++) { int[] p = puntoLibero(4); set(p[0], h(p[0], p[1]) + 1, p[1], "cobweb"); }
         fiori(260, "short_grass", "short_grass", "short_grass", "fern", "dandelion", "poppy", "cornflower", "oxeye_daisy", "azure_bluet");
         partenze();
@@ -403,12 +406,13 @@ public class Arena {
         }, "dirt", "stone", 1.6, d.kit == Kit.CRYSTAL ? 8 : 3, true);
         // laghetto fuori dal percorso
         int lx = rnd.nextBoolean() ? r / 2 + 1 : -(r / 2 + 1);
-        lago(lx, 0, Math.max(2, r / 6), true);
+        if (!pulito()) lago(lx, 0, Math.max(2, r / 6), true);
         // ciliegi
-        for (int i = 0; i < 4; i++) { int[] p = puntoLibero(7); albero(p[0], p[1], "cherry_log", "cherry_leaves", 4); }
+        if (!pulito()) for (int i = 0; i < 4; i++) { int[] p = puntoLibero(7); albero(p[0], p[1], "cherry_log", "cherry_leaves", 4); }
         for (int i = 0; i < 24; i++) { int[] p = puntoFuori(); albero(p[0], p[1], "cherry_log", "cherry_leaves", 5); }
         // lanterne di pietra lungo il percorso
         for (int z = -r + 2; z <= r - 2; z += 5) {
+            if (pulito()) break;
             if (!libero(2, z, 2)) continue;
             lanterna(3, z, "stone_brick_wall", false);
             lanterna(-3, z, "stone_brick_wall", false);
@@ -446,7 +450,7 @@ public class Arena {
             if (m == r + 4 || m == r + 5) { set(x, y, z, "lava"); set(x, y - 1, z, "blackstone"); }
         }
         // pilastri di basalto con luci
-        int n = vuolePilastri() ? 8 : 4;
+        int n = pulito() ? 0 : vuolePilastri() ? 8 : 4;
         for (int i = 0; i < n; i++) {
             int[] p = puntoLibero(6);
             int alto = vuolePilastri() ? 6 + rnd.nextInt(5) : 3 + rnd.nextInt(3);
@@ -483,7 +487,7 @@ public class Arena {
             for (int k = 0; k < alto; k++) set(p[0], b + k, p[1], "chorus_plant");
             set(p[0], b + alto, p[1], "chorus_flower");
         }
-        if (ostacoli && !piatta) {
+        if (ostacoli && !piatta && !pulito()) {
             int n = vuolePilastri() ? 8 : 4;
             for (int i = 0; i < n; i++) pilastroLibero("purpur_pillar", "purpur_block", vuolePilastri() ? 6 : 3, vuolePilastri() ? 11 : 5);
             // isole volanti
@@ -500,8 +504,8 @@ public class Arena {
             return rnd.nextInt(12) == 0 ? "red_sand" : "sand";
         }, "sandstone", "sandstone", 1.6, 3, true);
         cinta("cut_sandstone", "chiseled_sandstone", "sandstone_wall", 3, false, "lantern[hanging=false]");
-        lago(rnd.nextBoolean() ? r / 2 + 1 : -(r / 2 + 1), 0, Math.max(2, r / 7), false);
-        for (int i = 0; i < 6; i++) { int[] p = puntoLibero(7); colonna(p[0], p[1], 5, "cut_sandstone", "chiseled_sandstone", rnd.nextBoolean()); }
+        if (!pulito()) lago(rnd.nextBoolean() ? r / 2 + 1 : -(r / 2 + 1), 0, Math.max(2, r / 7), false);
+        if (!pulito()) for (int i = 0; i < 6; i++) { int[] p = puntoLibero(7); colonna(p[0], p[1], 5, "cut_sandstone", "chiseled_sandstone", rnd.nextBoolean()); }
         if (d.kit == Kit.ARCO) for (int i = 0; i < 8; i++) { int[] p = puntoLibero(7); muretto(p[0], p[1], "sandstone"); }
         // palme e cactus fuori
         for (int i = 0; i < 12; i++) { int[] p = puntoFuori(); palma(p[0], p[1]); }

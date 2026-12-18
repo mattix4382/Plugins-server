@@ -20,14 +20,14 @@ import java.util.Map;
 
 /** Tutti i kit dei duel. raggio = metà del pavimento (bordo = raggio*2+1). */
 public enum Kit {
-    CLASSICO("Classico", "iron_sword", "Armatura di diamante, spada, arco e mele d'oro", "grass_block", 20, 12, 600),
-    SPADA("Spada", "diamond_sword", "Solo spada e armatura: vince chi sa combattere", "grass_block", 16, 8, 300),
-    SOUP("Soup", "mushroom_stew", "Click destro sulla zuppa = +3,5 cuori subito", "grass_block", 18, 9, 600),
+    CLASSICO("Classico", "iron_sword", "Armatura di diamante, spada, arco e mele d'oro", "grass_block", 26, 12, 600),
+    SPADA("Spada", "diamond_sword", "Solo spada e armatura: vince chi sa combattere", "grass_block", 24, 9, 300),
+    SOUP("Soup", "mushroom_stew", "Click destro sulla zuppa = +3,5 cuori subito", "grass_block", 24, 10, 600),
     SUMO("Sumo", "slime_ball", "Spingi l'altro giu dalla piattaforma!", "quartz_block", 7, 2, 180),
-    NODEBUFF("NoDebuff", "splash_potion", "Pozioni di cura splash, perle e spada", "grass_block", 20, 10, 600),
+    NODEBUFF("NoDebuff", "splash_potion", "Pozioni di cura splash, perle e spada", "grass_block", 26, 11, 600),
     BATTLE_RUSH("Battle Rush", "shears", "Spingi giu l'altro ed entra nel suo portale! Nessun danno, la lana sparisce", "grass_block", 26, 18, 600),
     BRIDGE("The Bridge", "blue_terracotta", "Fai il ponte e segna 3 volte nel portale nemico", "grass_block", 26, 18, 900),
-    GAPPLE("Gapple", "golden_apple", "Tante mele d'oro e mele incantate", "grass_block", 20, 12, 600),
+    GAPPLE("Gapple", "golden_apple", "Tante mele d'oro e mele incantate", "grass_block", 26, 12, 600),
     CRYSTAL("Crystal", "end_crystal", "Netherite, cristalli, ancore, totem e 2 ricariche", "grass_block", 24, 12, 600),
     MACE("Mace", "mace", "Mazza, cariche di vento e netherite", "grass_block", 20, 12, 600),
     MACE_ELYTRA("Mace Elytra", "elytra", "Elytra, razzi e mazza", "grass_block", 30, 18, 600),
