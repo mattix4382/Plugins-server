@@ -19,6 +19,10 @@ oggetti:
     compra: 120
     vendi: 20
     categoria: combattimento
+  tnt_minecart:
+    compra: 480
+    vendi: -1
+    categoria: combattimento
   ender_pearl:
     compra: 50
     vendi: 20
