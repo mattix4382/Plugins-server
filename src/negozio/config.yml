@@ -79,6 +79,16 @@ speciali:
     compra: 50000
     comando: "shardpickaxe give {player} 5"
     console: true
+  orbital:
+    icona: fishing_rod
+    nome: "&c&lOrbital Cannon"
+    descrizione:
+      - "&7Mira un blocco e usa la canna:"
+      - "&7dal cielo cadono &ccerchi di TNT"
+      - "&8Un solo utilizzo"
+    compra: 1000000
+    comando: "orbital give {player}"
+    console: true
   pozione_speed:
     icona: potion
     nome: "&b&lPozione di Speed"
