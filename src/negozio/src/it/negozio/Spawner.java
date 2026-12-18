@@ -121,8 +121,11 @@ final class Spawner implements Listener {
     }
 
     boolean dai(Player p, Tipo t, int n) {
-        Map<Integer, ItemStack> resto = p.getInventory().addItem(oggetto(t, n));
-        for (ItemStack r : resto.values()) p.getWorld().dropItemNaturally(p.getLocation(), r);
+        // a pile da 64: senza limite di quanti
+        for (int rimasti = n; rimasti > 0; rimasti -= 64) {
+            Map<Integer, ItemStack> resto = p.getInventory().addItem(oggetto(t, Math.min(64, rimasti)));
+            for (ItemStack r : resto.values()) p.getWorld().dropItemNaturally(p.getLocation(), r);
+        }
         return true;
     }
 
@@ -242,8 +245,7 @@ final class Spawner implements Listener {
         // aggiungi spawner uguali sopra (si impilano)
         Tipo t = tipoDi(mano);
         if (t != null && t == d.tipo) {
-            if (d.quanti >= 64) { p.sendMessage("§cMassimo 64 spawner nello stesso blocco."); return; }
-            int metti = p.isSneaking() ? Math.min(mano.getAmount(), 64 - d.quanti) : 1;
+            int metti = p.isSneaking() ? mano.getAmount() : 1;
             mano.setAmount(mano.getAmount() - metti);
             d.quanti += metti;
             salva();
