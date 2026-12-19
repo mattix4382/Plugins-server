@@ -1,0 +1,1 @@
+package net.kyori.adventure.text.format; public final class NamedTextColor implements TextColor { public static final NamedTextColor GREEN=null, RED=null, YELLOW=null, GOLD=null, GRAY=null, AQUA=null, WHITE=null, DARK_GRAY=null; }

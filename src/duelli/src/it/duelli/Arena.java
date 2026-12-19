@@ -305,6 +305,7 @@ public class Arena {
             case SOUP -> tema(Tema.COLOSSEO, Tema.ROVINE, Tema.DESERTO);
             case NODEBUFF -> tema(Tema.COLOSSEO, Tema.NETHER, Tema.END, Tema.GIAPPONE);
             case BRIDGE, BATTLE_RUSH -> bridge();
+            case ORBITAL -> tema(Tema.COLOSSEO, Tema.ROVINE, Tema.DESERTO, Tema.NETHER);
             case CLASSICO -> tema(Tema.ROVINE, Tema.GIAPPONE, Tema.COLOSSEO, Tema.DESERTO, Tema.NETHER);
             case GAPPLE -> tema(Tema.NETHER, Tema.END, Tema.COLOSSEO, Tema.GIAPPONE);
             case COBWEB -> tema(Tema.ROVINE, Tema.NETHER);
@@ -712,6 +713,19 @@ public class Arena {
             setH(sx * 15, -9, y - 3); setH(sx * 15, 9, y - 3);
             albero(sx * 15, -9, "oak_log", "oak_leaves", 4);
             albero(sx * 15, 9, "birch_log", "birch_leaves", 4);
+        }
+        // ponti gia fatti: dalla base all'isola centrale e dall'isola alla base nemica (larghi 5, si corre dritti)
+        for (int lato = -1; lato <= 1; lato += 2) {
+            String col = lato < 0 ? "red" : "blue";
+            for (int az = 5; az <= 14; az++) {
+                int z = lato * az;
+                for (int dx = -2; dx <= 2; dx++) {
+                    boolean bordo = Math.abs(dx) == 2;
+                    set(dx, y, z, bordo ? col + "_concrete" : (((az + dx) & 1) == 0 ? "stone_bricks" : "polished_andesite"));
+                    set(dx, y - 1, z, bordo ? col + "_terracotta" : "stone");
+                    setH(dx, z, y);
+                }
+            }
         }
         d.spawnA = new Location(w, cx + 0.5, y + 1, -BRIDGE_Z + 3.5, 0f, 0f);
         d.spawnB = new Location(w, cx + 0.5, y + 1, BRIDGE_Z - 2.5, 180f, 0f);

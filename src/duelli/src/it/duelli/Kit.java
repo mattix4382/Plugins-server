@@ -26,7 +26,8 @@ public enum Kit {
     SUMO("Sumo", "slime_ball", "Spingi l'altro giu dalla piattaforma!", "quartz_block", 7, 2, 180),
     NODEBUFF("NoDebuff", "splash_potion", "Pozioni di cura splash, perle e spada", "grass_block", 26, 11, 600),
     BATTLE_RUSH("Battle Rush", "shears", "Spingi giu l'altro ed entra nel suo portale! Nessun danno, la lana sparisce", "grass_block", 26, 18, 600),
-    BRIDGE("The Bridge", "blue_terracotta", "Fai il ponte e segna 3 volte nel portale nemico", "grass_block", 26, 18, 900),
+    BRIDGE("The Bridge", "blue_terracotta", "Corri sul ponte e segna 3 volte nel portale nemico", "grass_block", 26, 18, 900),
+    ORBITAL("Orbital Fight", "fishing_rod", "Mira con la canna: 8 TNT! Hai 5 totem, vince chi uccide", "grass_block", 22, 14, 600),
     GAPPLE("Gapple", "golden_apple", "Tante mele d'oro e mele incantate", "grass_block", 26, 12, 600),
     CRYSTAL("Crystal", "end_crystal", "Netherite, cristalli, ancore, totem e 2 ricariche", "grass_block", 24, 12, 600),
     MACE("Mace", "mace", "Mazza, cariche di vento e netherite", "grass_block", 20, 12, 600),
@@ -55,6 +56,8 @@ public enum Kit {
     public boolean rush() { return this == BATTLE_RUSH; }
     /** The Bridge: danno normale, 3 punti per vincere */
     public boolean bridge() { return this == BRIDGE; }
+    /** Orbital Fight: canna mini orbital, 5 totem, vince chi uccide */
+    public boolean orbital() { return this == ORBITAL; }
     /** kit con le due isole e i portali */
     public boolean portali() { return this == BATTLE_RUSH || this == BRIDGE; }
 
@@ -248,14 +251,25 @@ public enum Kit {
                 inv.setChestplate(pelle("leather_chestplate", colore));
                 inv.setLeggings(pelle("leather_leggings", colore));
                 inv.setBoots(pelle("leather_boots", colore));
-                String blocco = squadraA ? "red_terracotta" : "blue_terracotta";
                 metti(inv, 0, u(it("iron_sword", 1)));
                 metti(inv, 1, u(it("bow", 1)));
-                metti(inv, 2, u(it("diamond_pickaxe", 1, "efficiency:2")));
-                metti(inv, 3, it(blocco, 64));
-                metti(inv, 4, it(blocco, 64));
                 metti(inv, 5, it("golden_apple", 8));
                 metti(inv, 8, it("arrow", 8));
+            }
+            case ORBITAL -> {
+                armatura(inv, "diamond", "unbreaking:3");
+                ItemStack canna = it("fishing_rod", 1);
+                if (canna != null) {
+                    ItemMeta cm = canna.getItemMeta();
+                    if (cm != null) {
+                        cm.displayName(dritto(Component.text("Mini Orbital", NamedTextColor.GOLD)));
+                        cm.lore(List.of(dritto(Component.text("Mira e usa: 8 TNT subito", NamedTextColor.GRAY))));
+                        canna.setItemMeta(cm);
+                    }
+                }
+                metti(inv, 0, canna);
+                inv.setItemInOffHand(it("totem_of_undying", 1));
+                for (int s = 5; s <= 8; s++) metti(inv, s, it("totem_of_undying", 1));
             }
             case BATTLE_RUSH -> {
                 int colore = squadraA ? 0xB02E26 : 0x3C44AA;

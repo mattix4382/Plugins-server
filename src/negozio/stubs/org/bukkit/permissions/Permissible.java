@@ -1,1 +1,0 @@
-package org.bukkit.permissions; public interface Permissible { boolean hasPermission(String n); PermissionAttachment addAttachment(org.bukkit.plugin.Plugin p); void removeAttachment(PermissionAttachment a); }

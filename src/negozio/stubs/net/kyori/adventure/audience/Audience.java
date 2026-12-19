@@ -1,1 +1,0 @@
-package net.kyori.adventure.audience; public interface Audience { default void sendActionBar(net.kyori.adventure.text.Component c){} }

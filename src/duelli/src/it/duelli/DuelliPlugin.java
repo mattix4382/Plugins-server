@@ -22,6 +22,15 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.EntityResurrectEvent;
+import org.bukkit.event.block.Action;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.entity.TNTPrimed;
+import org.bukkit.entity.EntityType;
+import org.bukkit.util.Vector;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -372,7 +381,8 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
             if (kit.soup()) p.sendMessage(P + "§eClick destro con la zuppa in mano: §f+3,5 cuori §esubito! Niente rigenerazione naturale.");
             if (kit.sumo()) p.sendMessage(P + "§eSpingi l'avversario giù dalla piattaforma! Chi cade perde.");
             if (kit.rush()) p.sendMessage(P + "§eFai il ponte ed entra nel §fportale §edell'avversario! La lana sparisce dopo 3 secondi. Se cadi rinasci dopo 3 secondi.");
-            if (kit.bridge()) p.sendMessage(P + "§eFai il ponte ed entra nel §fportale §edell'avversario! Chi segna §f3 punti §evince. Se muori rinasci subito alla base.");
+            if (kit.bridge()) p.sendMessage(P + "§eCorri sul ponte ed entra nel §fportale §edell'avversario! Chi segna §f3 punti §evince. Se muori rinasci subito alla base.");
+            if (kit.orbital()) p.sendMessage(P + "§eMira l'avversario e usa la canna: §f8 TNT §esubito! Hai §f5 totem§e: vince chi uccide.");
         }
 
         d.conto = 3;
@@ -934,6 +944,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         Duello d = inDuello.get(p.getUniqueId());
         if (d == null) { if (!p.hasPermission("duelli.admin")) e.setCancelled(true); return; }
         if (d.stato != Duello.Stato.COMBATTIMENTO || b.getY() > d.y + 55) { e.setCancelled(true); return; }
+        if (d.kit.bridge() || d.kit.orbital()) { e.setCancelled(true); return; } // niente blocchi
         if (d.kit.portali() && Math.abs(b.getX() - d.cx) <= 2 && b.getY() >= d.y - 2 && b.getY() <= d.y + 4
                 && (Math.abs(b.getZ() - (-Arena.BRIDGE_Z - 2)) <= 2 || Math.abs(b.getZ() - (Arena.BRIDGE_Z + 2)) <= 2)) {
             e.setCancelled(true); return; // non si può chiudere il portale
@@ -946,6 +957,81 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
                 if (b.getType() == tipo && d.piazzati.remove(k)) b.setType(Material.AIR, false);
             }, 60L);
         }
+    }
+
+    // ================== ORBITAL FIGHT ==================
+
+    private final Map<UUID, Long> ultimoOrbital = new HashMap<>();
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onOrbital(PlayerInteractEvent e) {
+        if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        if (e.getHand() != EquipmentSlot.HAND) return;
+        Player p = e.getPlayer();
+        Duello d = inDuello.get(p.getUniqueId());
+        if (d == null || !d.kit.orbital()) return;
+        ItemStack i = e.getItem();
+        if (i == null || i.getType() != Material.matchMaterial("fishing_rod")) return;
+        e.setCancelled(true);
+        if (d.stato != Duello.Stato.COMBATTIMENTO) return;
+        long ora = System.currentTimeMillis();
+        Long ult = ultimoOrbital.get(p.getUniqueId());
+        if (ult != null && ora - ult < 4000) {
+            p.sendMessage(P + "§cRicarica: §f" + ((4000 - (ora - ult)) / 1000 + 1) + "s");
+            return;
+        }
+        Location punto = null;
+        Player o = d.giocatore(d.avversario(p.getUniqueId()));
+        Location occhi = p.getEyeLocation();
+        Vector dir = occhi.getDirection();
+        if (o != null && o.isOnline() && o.getWorld().equals(p.getWorld())) {
+            Vector v = o.getLocation().add(0, 1, 0).toVector().subtract(occhi.toVector());
+            double t = v.dot(dir);
+            if (t > 0 && t < 60 && v.clone().subtract(dir.clone().multiply(t)).length() < 1.3) punto = o.getLocation();
+        }
+        if (punto == null) {
+            Block b = p.getTargetBlockExact(60);
+            if (b != null) punto = b.getLocation().add(0.5, 1, 0.5);
+        }
+        if (punto == null) { p.sendMessage(P + "§cMira l'avversario o un blocco."); return; }
+        ultimoOrbital.put(p.getUniqueId(), ora);
+        World w = punto.getWorld();
+        w.playSound(punto, "minecraft:entity.tnt.primed", 3f, 0.8f);
+        for (int k = 0; k < 8; k++) {
+            double a = Math.PI * 2 * k / 8;
+            Location l = punto.clone().add(Math.cos(a) * 1.2, 0.2, Math.sin(a) * 1.2);
+            Entity ent = w.spawnEntity(l, EntityType.TNT);
+            if (ent instanceof TNTPrimed tnt) { tnt.setFuseTicks(8); tnt.setVelocity(new Vector(0, 0, 0)); }
+        }
+    }
+
+    /** dopo ogni totem usato, il prossimo va in mano da solo */
+    @EventHandler
+    public void onTotemUsato(EntityResurrectEvent e) {
+        if (!(e.getEntity() instanceof Player p)) return;
+        Duello d = inDuello.get(p.getUniqueId());
+        if (d == null || !d.kit.orbital()) return;
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            Material t = Material.matchMaterial("totem_of_undying");
+            PlayerInventory inv = p.getInventory();
+            ItemStack off = inv.getItemInOffHand();
+            if (off == null || off.getType() != t) {
+                for (int s = 0; s < 36; s++) {
+                    ItemStack x = inv.getItem(s);
+                    if (x != null && x.getType() == t) { inv.setItem(s, null); inv.setItemInOffHand(x); break; }
+                }
+            }
+            int resto = 0;
+            for (int s = 0; s < 36; s++) { ItemStack x = inv.getItem(s); if (x != null && x.getType() == t) resto++; }
+            ItemStack o2 = inv.getItemInOffHand();
+            if (o2 != null && o2.getType() == t) resto++;
+            for (Player q : new Player[]{d.pa, d.pb}) q.sendMessage(P + "§e" + p.getName() + " §7ha perso un totem §8(§f" + resto + " §7rimasti§8)");
+        }, 1L);
+    }
+
+    @EventHandler
+    public void onEsplosione(EntityExplodeEvent e) {
+        if (e.getLocation().getWorld() != null && e.getLocation().getWorld().getName().equals(MONDO)) e.blockList().clear();
     }
 
     @EventHandler(ignoreCancelled = true)

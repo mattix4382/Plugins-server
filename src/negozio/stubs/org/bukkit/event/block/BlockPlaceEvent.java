@@ -1,1 +1,0 @@
-package org.bukkit.event.block; public class BlockPlaceEvent extends BlockEvent { public org.bukkit.entity.Player getPlayer(){return null;} public void setCancelled(boolean c){} public org.bukkit.inventory.ItemStack getItemInHand(){return null;} public org.bukkit.block.Block getBlockPlaced(){return null;} }

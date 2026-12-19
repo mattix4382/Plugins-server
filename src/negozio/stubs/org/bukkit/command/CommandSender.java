@@ -1,1 +1,0 @@
-package org.bukkit.command; public interface CommandSender extends org.bukkit.permissions.Permissible, net.kyori.adventure.audience.Audience { void sendMessage(String m); String getName(); }

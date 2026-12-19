@@ -53,7 +53,9 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         {"combattimento", "§c§lCombattimento", "netherite_sword"},
         {"cibo", "§6§lCibo", "cake"},
         {"blocchi", "§a§lBlocchi", "grass_block"},
+        {"colori", "§b§lColori", "light_blue_concrete"},
         {"legno", "§6§lLegno", "cherry_log"},
+        {"scale", "§7§lScale e Lastre", "stone_brick_stairs"},
         {"redstone", "§4§lRedstone", "comparator"},
         {"libri", "§5§lLibri", "enchanted_book"},
         {"spawner", "§d§lSpawner", "spawner"},
@@ -62,17 +64,22 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     };
     private static final Map<String, String> CAT_DEFAULT = new HashMap<>();
     static {
-        for (String m : new String[]{"end_crystal", "obsidian", "ender_pearl", "golden_apple", "enchanted_golden_apple", "mace", "cobweb",
+        for (String m : new String[]{"end_crystal", "obsidian", "ender_pearl", "mace", "cobweb",
                 "totem_of_undying", "firework_rocket", "experience_bottle", "respawn_anchor", "glowstone", "wind_charge", "arrow", "shield"})
             CAT_DEFAULT.put(m, "combattimento");
+        CAT_DEFAULT.put("golden_apple", "cibo");
+        CAT_DEFAULT.put("enchanted_golden_apple", "cibo");
         for (String m : new String[]{"golden_carrot", "cooked_beef", "bread", "cooked_porkchop", "baked_potato", "cooked_chicken"}) CAT_DEFAULT.put(m, "cibo");
-        for (String m : new String[]{"ender_chest", "stone", "cobblestone", "glass", "sand", "dirt", "oak_planks"}) CAT_DEFAULT.put(m, "blocchi");
+        for (String m : new String[]{"ender_chest", "stone", "cobblestone", "sand", "dirt", "oak_planks"}) CAT_DEFAULT.put(m, "blocchi");
     }
 
     /** categoria automatica: legno, blocchi da costruzione, oppure varie */
     private static String catDefault(String n) {
         String c = CAT_DEFAULT.get(n);
         if (c != null) return c;
+        if (n.endsWith("_stairs") || n.endsWith("_slab") || n.endsWith("_wall") || n.endsWith("_fence") || n.endsWith("_fence_gate")) return "scale";
+        if (n.endsWith("_wool") || n.endsWith("terracotta") || n.endsWith("concrete") || n.endsWith("concrete_powder") || n.endsWith("glass")
+                || n.endsWith("glass_pane") || n.endsWith("_carpet")) return "colori";
         if (n.endsWith("_log") || n.endsWith("_planks")) return "legno";
         String[] b = {"stone", "deepslate", "andesite", "diorite", "granite", "tuff", "calcite", "blackstone", "dirt", "grass_block", "sand",
             "gravel", "clay", "glass", "bricks", "sandstone", "quartz_block", "terracotta", "wool", "concrete"};
@@ -127,6 +134,123 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         if (spawnerMgr != null) spawnerMgr.salva();
     }
 
+    /** prezzo spawner nel negozio rispetto a quello base (la resa all'ora resta quella di prima) */
+    static final double MOLT_SPAWNER = 1.4;
+
+    private static final String PIETRE =
+        "stone,30,sl;cobblestone,30,slw;mossy_cobblestone,40,slw;stone_bricks,40,slw;mossy_stone_bricks,50,slw;cracked_stone_bricks,45,;chiseled_stone_bricks,50,;smooth_stone,40,l;"
+        + "andesite,30,slw;polished_andesite,40,sl;diorite,30,slw;polished_diorite,40,sl;granite,30,slw;polished_granite,40,sl;"
+        + "tuff,30,slw;polished_tuff,40,slw;tuff_bricks,50,slw;chiseled_tuff,50,;chiseled_tuff_bricks,55,;"
+        + "deepslate,35,;cobbled_deepslate,35,slw;polished_deepslate,45,slw;deepslate_bricks,55,slw;cracked_deepslate_bricks,55,;deepslate_tiles,60,slw;cracked_deepslate_tiles,60,;chiseled_deepslate,60,;"
+        + "blackstone,40,slw;polished_blackstone,50,slw;polished_blackstone_bricks,60,slw;cracked_polished_blackstone_bricks,60,;chiseled_polished_blackstone,60,;gilded_blackstone,150,;"
+        + "bricks,60,slw;mud_bricks,50,slw;packed_mud,30,;mud,20,;nether_bricks,50,slw;red_nether_bricks,60,slw;cracked_nether_bricks,55,;chiseled_nether_bricks,55,;nether_brick_fence,50,;"
+        + "end_stone,40,;end_stone_bricks,60,slw;netherrack,10,;basalt,25,;smooth_basalt,35,;polished_basalt,35,;soul_sand,25,;soul_soil,25,;magma_block,60,;"
+        + "sandstone,40,slw;smooth_sandstone,50,sl;cut_sandstone,50,l;chiseled_sandstone,50,;red_sandstone,50,slw;smooth_red_sandstone,60,sl;cut_red_sandstone,60,l;chiseled_red_sandstone,60,;"
+        + "quartz_block,150,sl;smooth_quartz,160,sl;quartz_bricks,160,;chiseled_quartz_block,160,;quartz_pillar,160,;"
+        + "prismarine,120,slw;prismarine_bricks,150,sl;dark_prismarine,180,sl;purpur_block,120,sl;purpur_pillar,120,;"
+        + "dirt,10,;coarse_dirt,15,;rooted_dirt,25,;podzol,20,;mycelium,40,;grass_block,25,;gravel,10,;sand,10,;red_sand,15,;clay,30,;snow_block,20,;ice,40,;packed_ice,80,;blue_ice,200,;"
+        + "moss_block,40,;calcite,40,;dripstone_block,40,;bone_block,80,;hay_block,80,;honeycomb_block,100,;dried_kelp_block,60,;shroomlight,150,;sea_lantern,400,;crying_obsidian,600,;"
+        + "copper_block,300,;exposed_copper,300,;weathered_copper,300,;oxidized_copper,300,;cut_copper,320,sl;exposed_cut_copper,320,sl;weathered_cut_copper,320,sl;oxidized_cut_copper,320,sl;chiseled_copper,330,;copper_grate,340,;copper_bulb,350,;"
+        + "resin_block,100,;resin_bricks,100,slw;chiseled_resin_bricks,110,;"
+        + "iron_block,900,;gold_block,2500,;lapis_block,500,;coal_block,250,;emerald_block,3000,;diamond_block,6000,;amethyst_block,300,";
+
+    private static final String[] COLORI16 = {"white", "light_gray", "gray", "black", "brown", "red", "orange", "yellow", "lime", "green", "cyan", "light_blue", "blue", "purple", "magenta", "pink"};
+
+    /** nome base di scale/lastre/muretti: stone_bricks -> stone_brick, quartz_block -> quartz */
+    private static String radice(String k) {
+        if (k.endsWith("_bricks") || k.endsWith("_tiles")) return k.substring(0, k.length() - 1);
+        if (k.equals("bricks")) return "brick";
+        if (k.endsWith("_block")) return k.substring(0, k.length() - 6);
+        return k;
+    }
+
+    private int nuovi11;
+
+    private void aggiungi11(String mat, double prezzo, String cat, Map<String, Double> vend) {
+        if (Material.matchMaterial(mat) == null) return; // non esiste in questa versione
+        String k = "oggetti." + mat;
+        if (getConfig().contains(k)) return;             // gia nel negozio: non lo tocco
+        Double v = vend.get(mat);
+        if (v != null && v * 3 > prezzo) prezzo = v * 3; // mai sotto il prezzo a cui lo comprano
+        getConfig().set(k + ".compra", (int) Math.max(1, Math.round(prezzo)));
+        getConfig().set(k + ".categoria", cat);
+        nuovi11++;
+    }
+
+    // v11: tutti i blocchi da costruzione, cibo, gapple nel cibo, spawner +40%
+    private void aggiornaConfig11() {
+        if (getConfig().getInt("versione-config") >= 11) return;
+        Map<String, Double> vend = new HashMap<>();
+        File fv = new File(getDataFolder(), "prezzi-vendita.yml");
+        if (!fv.exists()) saveResource("prezzi-vendita.yml", false);
+        ConfigurationSection sv = YamlConfiguration.loadConfiguration(fv).getConfigurationSection("prezzi");
+        if (sv != null) for (String n : sv.getKeys(false)) vend.put(n.toLowerCase(java.util.Locale.ROOT), sv.getDouble(n));
+        nuovi11 = 0;
+        // cibo
+        aggiungi11("bread", 20, "cibo", vend);
+        aggiungi11("cooked_chicken", 30, "cibo", vend);
+        aggiungi11("chicken", 10, "cibo", vend);
+        aggiungi11("cooked_rabbit", 30, "cibo", vend);
+        aggiungi11("rabbit", 10, "cibo", vend);
+        for (String g : new String[]{"golden_apple", "enchanted_golden_apple"})
+            if (getConfig().contains("oggetti." + g)) getConfig().set("oggetti." + g + ".categoria", "cibo");
+        // pietra e altri blocchi
+        for (String voce : PIETRE.split(";")) {
+            String[] x = voce.split(",", -1);
+            String mat = x[0]; double pr = Double.parseDouble(x[1]); String fl = x.length > 2 ? x[2] : "";
+            aggiungi11(mat, pr, "blocchi", vend);
+            String r = radice(mat);
+            if (fl.contains("s")) aggiungi11(r + "_stairs", Math.round(pr * 1.5), "scale", vend);
+            if (fl.contains("l")) aggiungi11(r + "_slab", Math.max(1, Math.round(pr * 0.5)), "scale", vend);
+            if (fl.contains("w")) aggiungi11(r + "_wall", pr, "scale", vend);
+        }
+        // colori
+        for (String c : COLORI16) {
+            aggiungi11(c + "_wool", 60, "colori", vend);
+            aggiungi11(c + "_carpet", 15, "colori", vend);
+            aggiungi11(c + "_terracotta", 60, "colori", vend);
+            aggiungi11(c + "_glazed_terracotta", 120, "colori", vend);
+            aggiungi11(c + "_concrete", 70, "colori", vend);
+            aggiungi11(c + "_concrete_powder", 50, "colori", vend);
+            aggiungi11(c + "_stained_glass", 60, "colori", vend);
+            aggiungi11(c + "_stained_glass_pane", 20, "colori", vend);
+        }
+        aggiungi11("terracotta", 50, "colori", vend);
+        aggiungi11("glass", 40, "colori", vend);
+        aggiungi11("glass_pane", 15, "colori", vend);
+        aggiungi11("tinted_glass", 150, "colori", vend);
+        // legno
+        for (String w : new String[]{"oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "crimson", "warped"}) {
+            boolean nether = w.equals("crimson") || w.equals("warped");
+            String tronco = nether ? w + "_stem" : w + "_log", corteccia = nether ? w + "_hyphae" : w + "_wood";
+            aggiungi11(w + "_planks", 30, "legno", vend);
+            aggiungi11(tronco, 60, "legno", vend);
+            aggiungi11("stripped_" + tronco, 70, "legno", vend);
+            aggiungi11(corteccia, 70, "legno", vend);
+            aggiungi11("stripped_" + corteccia, 80, "legno", vend);
+            aggiungi11(w + "_stairs", 45, "scale", vend);
+            aggiungi11(w + "_slab", 15, "scale", vend);
+            aggiungi11(w + "_fence", 30, "scale", vend);
+            aggiungi11(w + "_fence_gate", 60, "scale", vend);
+        }
+        aggiungi11("bamboo_planks", 30, "legno", vend);
+        aggiungi11("bamboo_mosaic", 40, "legno", vend);
+        aggiungi11("bamboo_block", 50, "legno", vend);
+        aggiungi11("stripped_bamboo_block", 60, "legno", vend);
+        aggiungi11("bamboo_stairs", 45, "scale", vend);
+        aggiungi11("bamboo_slab", 15, "scale", vend);
+        aggiungi11("bamboo_fence", 30, "scale", vend);
+        aggiungi11("bamboo_fence_gate", 60, "scale", vend);
+        aggiungi11("bamboo_mosaic_stairs", 60, "scale", vend);
+        aggiungi11("bamboo_mosaic_slab", 20, "scale", vend);
+        // spawner: +40% sul prezzo, la resa all'ora resta quella di prima
+        for (Spawner.Tipo t : Spawner.Tipo.values())
+            getConfig().set("spawner." + t.name().toLowerCase(java.util.Locale.ROOT) + ".compra", Math.round(t.prezzo * MOLT_SPAWNER));
+        getConfig().set("versione-config", 11);
+        saveConfig();
+        getLogger().info("Negozio v11: " + nuovi11 + " oggetti nuovi (blocchi, cibo), spawner +40%.");
+    }
+
     // Aggiorna da solo un config.yml vecchio (versione 1) aggiungendo il totem.
     // Lo fa una volta sola: se poi togli il totem a mano, non torna.
     private void aggiornaConfig() {
@@ -136,6 +260,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         aggiornaConfig8();
         aggiornaConfig9();
         aggiornaConfig10();
+        aggiornaConfig11();
     }
 
     /** tutti i libri incantati, ogni livello: {id, nome, livello max, prezzo del livello max, sacro} */
@@ -369,12 +494,12 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         i = caricaLibri(i);
         if (spawnerMgr != null) for (Spawner.Tipo tp : Spawner.Tipo.values()) {
             String k = "spawner." + tp.name().toLowerCase(java.util.Locale.ROOT);
-            double prezzo = getConfig().contains(k + ".compra") ? getConfig().getDouble(k + ".compra") : tp.prezzo;
+            double prezzo = getConfig().contains(k + ".compra") ? getConfig().getDouble(k + ".compra") : Math.round(tp.prezzo * MOLT_SPAWNER);
             Offerta o = new Offerta(Material.SPAWNER, conTassa(prezzo), -1, i++);
             o.spawner = tp; o.categoria = "spawner";
             o.nome = "§d§lSpawner " + tp.nome;
             o.descrizione.add("§7Produce i drop da solo, anche se sei lontano.");
-            o.descrizione.add("§7Si ripaga in circa §a1 ora e mezza§7 (tasse incluse).");
+            o.descrizione.add("§7Si ripaga in circa §a2 ore§7 (tasse incluse).");
             offerte.add(o);
         }
         // posizione di ogni oggetto dentro la sua categoria
