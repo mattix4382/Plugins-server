@@ -455,7 +455,7 @@ public final class EcSicura extends JavaPlugin implements Listener {
         Files.copy(copiaDb.toPath(), dbLavoro.toPath(), StandardCopyOption.REPLACE_EXISTING);
 
         // 2) driver H2 (scaricato da Paper tramite "libraries" nel plugin.yml)
-        Class.forName("org.h2.Driver", true, getClass().getClassLoader());
+        caricaH2(cecDir);
         Map<UUID, String> nomi = new LinkedHashMap<>();
         Map<UUID, List<ItemStack>> roba = new LinkedHashMap<>();
         List<String> falliti = new ArrayList<>();
@@ -547,6 +547,40 @@ public final class EcSicura extends JavaPlugin implements Listener {
         try { cancella(lavoro.toPath()); } catch (Throwable ignored) { }
     }
 
+    // H2 di CustomEnderChest: e "rinominato" dentro il suo jar, quindi serve proprio quello per leggere il database
+    private ClassLoader h2Loader;
+    private String h2Pkg = "org.h2";
+    private java.sql.Driver h2Driver;
+
+    private void caricaH2(File cecDir) throws Exception {
+        List<File> jar = new ArrayList<>();
+        File[] a = getDataFolder().listFiles((d, f) -> f.toLowerCase(Locale.ROOT).endsWith(".jar"));
+        if (a != null) jar.addAll(Arrays.asList(a));
+        File[] b = getDataFolder().getParentFile().listFiles((d, f) -> f.toLowerCase(Locale.ROOT).startsWith("customenderchest") && f.endsWith(".jar"));
+        if (b != null) jar.addAll(Arrays.asList(b));
+        for (File j : jar) {
+            try {
+                ClassLoader cl = new java.net.URLClassLoader(new java.net.URL[]{j.toURI().toURL()}, getClass().getClassLoader());
+                Class<?> c = Class.forName("org.maiminhdung.customenderchest.lib.h2.Driver", true, cl);
+                h2Loader = cl; h2Pkg = "org.maiminhdung.customenderchest.lib.h2";
+                h2Driver = (java.sql.Driver) c.getDeclaredConstructor().newInstance();
+                getLogger().info("Uso l'H2 di CustomEnderChest da " + j.getName());
+                return;
+            } catch (Throwable ignored) { }
+        }
+        getLogger().warning("Jar di CustomEnderChest non trovato in plugins/EcSicura: uso H2 normale (potrebbe non leggere il database).");
+        h2Loader = getClass().getClassLoader();
+        h2Driver = (java.sql.Driver) Class.forName("org.h2.Driver", true, h2Loader).getDeclaredConstructor().newInstance();
+    }
+
+    private Connection connetti(String url) throws SQLException {
+        Properties pr = new Properties();
+        pr.setProperty("user", "sa"); pr.setProperty("password", "");
+        Connection c = h2Driver.connect(url, pr);
+        if (c == null) throw new SQLException("driver H2 non accetta " + url);
+        return c;
+    }
+
     /** apre un .mv.db (copia) e legge tutte le casse; se e rovinato usa lo strumento di recupero di H2 */
     private int leggiDb(File mvDb, File dir, String tab, Map<UUID, String> nomi, Map<UUID, List<ItemStack>> roba,
                         List<String> falliti, int[] cont) throws Exception {
@@ -559,14 +593,14 @@ public final class EcSicura extends JavaPlugin implements Listener {
             return leggiTabelle(url, tab, nomi, roba, falliti, cont);
         } catch (Throwable primo) {
             getLogger().warning("Database rovinato (" + primo.getMessage() + "), provo il recupero...");
-            Class<?> rec = Class.forName("org.h2.tools.Recover", true, getClass().getClassLoader());
+            Class<?> rec = Class.forName(h2Pkg + ".tools.Recover", true, h2Loader);
             rec.getMethod("execute", String.class, String.class).invoke(null, dir.getAbsolutePath(), "enderchests");
             File sql = new File(dir, "enderchests.h2.sql");
             if (!sql.exists()) throw new IOException("recupero senza risultato");
             File rdir = new File(dir, "recuperato");
             rdir.mkdirs();
             String url2 = "jdbc:h2:" + new File(rdir, "rec").getAbsolutePath();
-            Class<?> rs = Class.forName("org.h2.tools.RunScript", true, getClass().getClassLoader());
+            Class<?> rs = Class.forName(h2Pkg + ".tools.RunScript", true, h2Loader);
             rs.getMethod("execute", String.class, String.class, String.class, String.class, java.nio.charset.Charset.class, boolean.class)
                     .invoke(null, url2, "sa", "", sql.getAbsolutePath(), StandardCharsets.UTF_8, true);
             int n = leggiTabelle(url2, tab, nomi, roba, falliti, cont);
@@ -581,7 +615,7 @@ public final class EcSicura extends JavaPlugin implements Listener {
         Map<UUID, List<ItemStack>> r1 = new LinkedHashMap<>();
         List<String> f1 = new ArrayList<>();
         int righe = 0, over = 0;
-        try (Connection con = DriverManager.getConnection(url, "sa", "")) {
+        try (Connection con = connetti(url)) {
             try (Statement st = con.createStatement(); ResultSet rs = st.executeQuery("SELECT player_uuid, player_name, chest_data FROM " + tab)) {
                 while (rs.next()) {
                     righe++;
