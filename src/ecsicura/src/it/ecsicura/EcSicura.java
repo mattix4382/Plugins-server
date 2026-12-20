@@ -126,13 +126,12 @@ public final class EcSicura extends JavaPlugin implements Listener {
 
     private void esegui(Player p, String[] a) {
         boolean st = staff(p);
-        if (a.length == 0) { apri(p, p.getUniqueId(), p.getName()); return; }
-        String sub = a[0].toLowerCase(Locale.ROOT);
-        if (!st) {
-            // per i giocatori qualsiasi argomento apre la propria
-            apri(p, p.getUniqueId(), p.getName());
+        if (!st || a.length == 0) {
+            // niente /ec: la ender chest si apre solo dal blocco
+            p.sendMessage(P + "§7Il comando non c'e piu: apri un §5blocco Ender Chest§7 per usare la tua ender chest.");
             return;
         }
+        String sub = a[0].toLowerCase(Locale.ROOT);
         switch (sub) {
             case "info" -> {
                 p.sendMessage(P + (bloccato ? "§cBLOCCATO: §f" + motivo : "§aTutto ok."));
