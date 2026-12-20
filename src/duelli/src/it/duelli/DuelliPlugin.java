@@ -90,8 +90,24 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
 
     static class Richiesta {
         final UUID da, a; final Kit kit; final double scommessa; final long quando = System.currentTimeMillis();
+        /** squadra di chi sfida e squadra di chi riceve (2v2, 2v1, 1v2 o 1v1) */
+        List<UUID> teamDa = new ArrayList<>(), teamA = new ArrayList<>();
         Richiesta(UUID da, UUID a, Kit kit, double scommessa) { this.da = da; this.a = a; this.kit = kit; this.scommessa = scommessa; }
     }
+
+    /** party di 2 giocatori: il capo (primo) sfida, il compagno combatte con lui */
+    static class Gruppo {
+        final List<UUID> membri = new ArrayList<>();
+        Gruppo(UUID capo) { membri.add(capo); }
+        UUID capo() { return membri.get(0); }
+    }
+    private final Map<UUID, Gruppo> gruppoDi = new HashMap<>();
+    /** invitato -> chi l'ha invitato */
+    private final Map<UUID, UUID> invitiParty = new HashMap<>();
+    /** chi ha lo scudo della difesa messo dal plugin */
+    private final Set<UUID> conScudo = new HashSet<>();
+    /** chi ha la velocità di attacco alzata (fast crystal) */
+    private final Set<UUID> attaccoVeloce = new HashSet<>();
 
     static class MenuKit implements InventoryHolder {
         final UUID bersaglio; final double scommessa; Inventory inv;
@@ -120,6 +136,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
             Bukkit.getScheduler().runTaskTimer(this, this::regolaMondo, 200L, 200L);
         }
         Bukkit.getPluginManager().registerEvents(this, this);
+        Bukkit.getScheduler().runTaskTimer(this, this::aggiornaDifesa, 20L, 2L);
         // chi è online con un salvataggio rimasto (es. dopo un crash) riceve indietro le sue cose
         for (Player p : Bukkit.getOnlinePlayers()) if (salvataggio.esiste(p.getUniqueId())) ripristinaQuandoVivo(p, 0);
         getLogger().info("Duelli attivo. Mondo arene: " + (mondo != null ? mondo.getName() : "NON DISPONIBILE"));
@@ -157,7 +174,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
                 soldi.deposita(d.pb, d.scommessa);
             }
             d.stato = Duello.Stato.FINE;
-            for (Player p : new Player[]{d.pa, d.pb}) {
+            for (Player p : d.tutti()) {
                 if (p.isOnline()) { pulisciGiocatore(p); Location l = salvataggio.ripristina(p); tp(p, l != null ? l : spawnPrincipale()); }
             }
         }
@@ -170,6 +187,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player p)) { sender.sendMessage("Solo i giocatori possono usare /duel."); return true; }
         if (command.getName().equalsIgnoreCase("spec")) { spec(p, args.length > 0 ? args[0] : null); return true; }
+        if (command.getName().equalsIgnoreCase("party")) { party(p, args); return true; }
         if (args.length == 0 || args[0].equalsIgnoreCase("aiuto") || args[0].equalsIgnoreCase("help")) { aiuto(p); return true; }
         String sub = args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
@@ -187,6 +205,11 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
         List<String> out = new ArrayList<>();
+        if (command.getName().equalsIgnoreCase("party")) {
+            if (args.length == 1) { for (String x : new String[]{"invite", "accept", "deny", "leave", "list"}) if (x.startsWith(args[0].toLowerCase(Locale.ROOT))) out.add(x); }
+            else if (args.length == 2 && args[0].equalsIgnoreCase("invite")) for (Player o : Bukkit.getOnlinePlayers()) if (o != sender && o.getName().toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT))) out.add(o.getName());
+            return out;
+        }
         if (args.length == 1) {
             String s = args[0].toLowerCase(Locale.ROOT);
             for (String x : new String[]{"accetta", "rifiuta", "abbandona", "top", "stats"}) if (x.startsWith(s)) out.add(x);
@@ -237,6 +260,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         p.sendMessage("§e/spec <giocatore> §7- guarda il duel di qualcuno §8(§f/spec §8per uscire)");
         p.sendMessage("§e/duel top §7- i 10 migliori duellanti");
         p.sendMessage("§e/duel stats [giocatore] §7- vittorie, sconfitte e serie");
+        p.sendMessage("§e/party invite <giocatore> §7- fai un party di 2, poi §f/duel <avversario> §7per un 2v2 o 2v1");
         p.sendMessage("§7Il tuo inventario viene salvato e ti viene ridato alla fine. Chi vince prende tutta la scommessa!");
     }
 
@@ -252,6 +276,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
             bet = Soldi.leggi(args[1]);
             if (bet < 0) { p.sendMessage(P + "§cScommessa non valida. Esempi: §f500§c, §f10k§c, §f1.5m"); return; }
         }
+        if (bet > 0 && (squadraDi(p).size() > 1 || squadraDi(t).size() > 1)) { p.sendMessage(P + "§cLe scommesse ci sono solo nei duel 1v1."); return; }
         if (bet > 0) {
             if (soldi == null || !soldi.attivo()) { p.sendMessage(P + "§cLe scommesse non sono disponibili (manca l'economia)."); return; }
             if (!soldi.ha(p, bet)) { p.sendMessage(P + "§cNon hai abbastanza soldi per scommettere §f" + Soldi.formato(bet) + "§c."); return; }
@@ -267,31 +292,156 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
     private void inviaSfida(Player p, UUID bersaglio, Kit kit, double bet) {
         Player t = Bukkit.getPlayer(bersaglio);
         if (t == null) { p.sendMessage(P + "§cQuel giocatore non è più online."); return; }
-        if (inDuello.containsKey(t.getUniqueId()) || inDuello.containsKey(p.getUniqueId())) { p.sendMessage(P + "§cUno di voi è già in un duel."); return; }
+        Gruppo gp = gruppoDi.get(p.getUniqueId());
+        if (gp != null && !gp.capo().equals(p.getUniqueId())) { p.sendMessage(P + "§cSolo il capo del party può lanciare la sfida."); return; }
+        List<Player> ta = squadraDi(p), tb = squadraDi(t);
+        if (ta.contains(t)) { p.sendMessage(P + "§cNon puoi sfidare il tuo compagno di party."); return; }
+        for (Player q : ta) if (inDuello.containsKey(q.getUniqueId())) { p.sendMessage(P + "§f" + q.getName() + " §cè già in un duel."); return; }
+        for (Player q : tb) if (inDuello.containsKey(q.getUniqueId())) { p.sendMessage(P + "§f" + q.getName() + " §cè già in un duel."); return; }
+        if (bet > 0 && (ta.size() + tb.size()) > 2) { p.sendMessage(P + "§cLe scommesse ci sono solo nei duel 1v1."); return; }
         Richiesta r = new Richiesta(p.getUniqueId(), t.getUniqueId(), kit, bet);
-        richieste.computeIfAbsent(t.getUniqueId(), k -> new HashMap<>()).put(p.getUniqueId(), r);
+        for (Player q : ta) r.teamDa.add(q.getUniqueId());
+        for (Player q : tb) r.teamA.add(q.getUniqueId());
+        for (UUID u : r.teamA) richieste.computeIfAbsent(u, k -> new HashMap<>()).put(p.getUniqueId(), r);
 
+        String formato = ta.size() + "v" + tb.size();
+        boolean squadre = ta.size() + tb.size() > 2;
+        String nomiTa = nomiDi(ta), nomiTb = nomiDi(tb);
         String testoBet = bet > 0 ? " §7con scommessa §a" + Soldi.formato(bet) : "";
-        p.sendMessage(P + "Sfida inviata a §e" + t.getName() + " §7(§f" + kit.nome + "§7)" + testoBet + "§7. Scade tra 60 secondi.");
-        t.sendMessage("");
-        t.sendMessage(P + "§e" + p.getName() + " §7ti sfida a un duel §f" + kit.nome + testoBet + "§7!");
-        Component riga = Component.text("   ")
-                .append(cliccabile("[ACCETTA]", NamedTextColor.GREEN, "/duel accetta " + p.getName()))
-                .append(Component.text("   "))
-                .append(cliccabile("[RIFIUTA]", NamedTextColor.RED, "/duel rifiuta " + p.getName()));
-        t.sendMessage(riga);
-        t.sendMessage("§7oppure scrivi §f/duel accetta " + p.getName());
-        t.sendMessage("");
-        suono(t, "minecraft:block.note_block.pling");
+        p.sendMessage(P + "Sfida " + (squadre ? "§c" + formato + " §7" : "") + "inviata a §e" + nomiTb + " §7(§f" + kit.nome + "§7)" + testoBet + "§7. Scade tra 60 secondi.");
+        for (Player q : ta) if (q != p) q.sendMessage(P + "§e" + p.getName() + " §7ha sfidato §e" + nomiTb + " §7(§f" + kit.nome + "§7) in un §c" + formato + "§7.");
+        for (Player q : tb) {
+            q.sendMessage("");
+            q.sendMessage(P + "§e" + nomiTa + " §7" + (ta.size() > 1 ? "ti sfidano" : "ti sfida") + " a un duel §f" + kit.nome + (squadre ? " §c" + formato : "") + testoBet + "§7!");
+            if (squadre) {
+                String tuoi = tb.size() == 1 ? "§btu da solo" : "§btu e " + nomiDi(without(tb, q));
+                q.sendMessage(P + "§cDuel " + formato + "§7: " + tuoi + " §7contro §e" + nomiTa);
+            }
+            Component riga = Component.text("   ")
+                    .append(cliccabile("[ACCETTA]", NamedTextColor.GREEN, "/duel accetta " + p.getName()))
+                    .append(Component.text("   "))
+                    .append(cliccabile("[RIFIUTA]", NamedTextColor.RED, "/duel rifiuta " + p.getName()));
+            q.sendMessage(riga);
+            q.sendMessage("§7oppure scrivi §f/duel accetta " + p.getName());
+            q.sendMessage("");
+            suono(q, "minecraft:block.note_block.pling");
+        }
 
         Bukkit.getScheduler().runTaskLater(this, () -> {
-            Map<UUID, Richiesta> m = richieste.get(bersaglio);
-            if (m != null && m.get(r.da) == r) {
-                m.remove(r.da);
+            boolean c = false;
+            for (UUID u : r.teamA) {
+                Map<UUID, Richiesta> m = richieste.get(u);
+                if (m != null && m.get(r.da) == r) { m.remove(r.da); c = true; }
+            }
+            if (c) {
                 Player da = Bukkit.getPlayer(r.da);
-                if (da != null) da.sendMessage(P + "§7La tua sfida a §e" + t.getName() + " §7è scaduta.");
+                if (da != null) da.sendMessage(P + "§7La tua sfida a §e" + nomiTb + " §7è scaduta.");
             }
         }, 20L * 60);
+    }
+
+    private static List<Player> without(List<Player> l, Player x) { List<Player> o = new ArrayList<>(l); o.remove(x); return o; }
+
+    private static String nomiDi(List<Player> l) {
+        StringBuilder sb = new StringBuilder();
+        for (Player q : l) { if (sb.length() > 0) sb.append(" e "); sb.append(q.getName()); }
+        return sb.toString();
+    }
+
+    /** la squadra con cui combatte p: il suo party (se c'è, e i compagni sono online) oppure solo lui */
+    private List<Player> squadraDi(Player p) {
+        List<Player> l = new ArrayList<>();
+        Gruppo g = gruppoDi.get(p.getUniqueId());
+        if (g != null) for (UUID u : g.membri) { Player q = Bukkit.getPlayer(u); if (q != null) l.add(q); }
+        if (l.isEmpty()) l.add(p);
+        return l;
+    }
+
+    private void rimuoviRichiesta(Richiesta r) {
+        for (UUID u : r.teamA) { Map<UUID, Richiesta> m = richieste.get(u); if (m != null) m.remove(r.da); }
+    }
+
+    // ================== PARTY ==================
+
+    private void party(Player p, String[] args) {
+        UUID u = p.getUniqueId();
+        String sub = args.length == 0 ? "list" : args[0].toLowerCase(Locale.ROOT);
+        switch (sub) {
+            case "invite", "invita" -> {
+                if (args.length < 2) { p.sendMessage(P + "§eUso: §f/party invite <giocatore>"); return; }
+                Player t = Bukkit.getPlayerExact(args[1]);
+                if (t == null) { p.sendMessage(P + "§cIl giocatore §f" + args[1] + " §cnon è online."); return; }
+                if (t == p) { p.sendMessage(P + "§cNon puoi invitare te stesso."); return; }
+                if (inDuello.containsKey(u) || inDuello.containsKey(t.getUniqueId())) { p.sendMessage(P + "§cUno di voi è in un duel."); return; }
+                Gruppo g = gruppoDi.get(u);
+                if (g != null && !g.capo().equals(u)) { p.sendMessage(P + "§cSolo il capo del party può invitare."); return; }
+                if (g != null && g.membri.size() >= 2) { p.sendMessage(P + "§cIl party è già pieno (massimo 2 giocatori)."); return; }
+                if (gruppoDi.containsKey(t.getUniqueId())) { p.sendMessage(P + "§f" + t.getName() + " §cè già in un party."); return; }
+                invitiParty.put(t.getUniqueId(), u);
+                p.sendMessage(P + "Invito al party inviato a §e" + t.getName() + "§7. Scade tra 60 secondi.");
+                t.sendMessage("");
+                t.sendMessage(P + "§e" + p.getName() + " §7ti invita nel suo party per i duel di squadra!");
+                t.sendMessage(Component.text("   ")
+                        .append(cliccabile("[ACCETTA]", NamedTextColor.GREEN, "/party accept " + p.getName()))
+                        .append(Component.text("   "))
+                        .append(cliccabile("[RIFIUTA]", NamedTextColor.RED, "/party deny")));
+                t.sendMessage("");
+                suono(t, "minecraft:block.note_block.pling");
+                final UUID tu = t.getUniqueId();
+                Bukkit.getScheduler().runTaskLater(this, () -> {
+                    if (u.equals(invitiParty.get(tu))) { invitiParty.remove(tu); Player a = Bukkit.getPlayer(u); if (a != null) a.sendMessage(P + "§7L'invito al party per §e" + t.getName() + " §7è scaduto."); }
+                }, 20L * 60);
+            }
+            case "accept", "accetta" -> {
+                UUID da = invitiParty.remove(u);
+                if (da == null) { p.sendMessage(P + "§cNon hai inviti al party."); return; }
+                Player capo = Bukkit.getPlayer(da);
+                if (capo == null) { p.sendMessage(P + "§cChi ti ha invitato non è più online."); return; }
+                if (gruppoDi.containsKey(u)) { p.sendMessage(P + "§cSei già in un party."); return; }
+                Gruppo g = gruppoDi.get(da);
+                if (g == null) { g = new Gruppo(da); gruppoDi.put(da, g); }
+                if (g.membri.size() >= 2) { p.sendMessage(P + "§cIl party è già pieno."); return; }
+                g.membri.add(u);
+                gruppoDi.put(u, g);
+                p.sendMessage(P + "Sei nel party di §e" + capo.getName() + "§7! Ora lui può sfidare con §f/duel <giocatore>§7.");
+                capo.sendMessage(P + "§e" + p.getName() + " §7è entrato nel tuo party. Scrivi §f/duel <giocatore> §7per sfidare (2v2 o 2v1).");
+            }
+            case "deny", "rifiuta" -> {
+                UUID da = invitiParty.remove(u);
+                if (da == null) { p.sendMessage(P + "§cNon hai inviti al party."); return; }
+                p.sendMessage(P + "Invito rifiutato.");
+                Player capo = Bukkit.getPlayer(da);
+                if (capo != null) capo.sendMessage(P + "§e" + p.getName() + " §cha rifiutato il party.");
+            }
+            case "leave", "esci" -> {
+                if (!gruppoDi.containsKey(u)) { p.sendMessage(P + "§cNon sei in un party."); return; }
+                if (inDuello.containsKey(u)) { p.sendMessage(P + "§cNon puoi lasciare il party durante un duel."); return; }
+                scioglyParty(p, "ha lasciato il party");
+            }
+            default -> {
+                Gruppo g = gruppoDi.get(u);
+                if (g == null) {
+                    p.sendMessage(P + "§7Non sei in un party. §f/party invite <giocatore> §7per farne uno (massimo 2).");
+                    return;
+                }
+                StringBuilder sb = new StringBuilder();
+                for (UUID m : g.membri) { Player q = Bukkit.getPlayer(m); if (sb.length() > 0) sb.append("§7, "); sb.append("§e").append(q != null ? q.getName() : "offline"); }
+                p.sendMessage(P + "Il tuo party: " + sb + " §8(capo: " + (Bukkit.getPlayer(g.capo()) != null ? Bukkit.getPlayer(g.capo()).getName() : "offline") + ")");
+            }
+        }
+    }
+
+    /** chi esce scioglie il party di 2: l'altro resta solo */
+    private void scioglyParty(Player p, String motivo) {
+        Gruppo g = gruppoDi.remove(p.getUniqueId());
+        if (g == null) return;
+        for (UUID m : new ArrayList<>(g.membri)) {
+            gruppoDi.remove(m);
+            if (m.equals(p.getUniqueId())) continue;
+            Player q = Bukkit.getPlayer(m);
+            if (q != null) q.sendMessage(P + "§e" + p.getName() + " §7" + motivo + ": il party è sciolto.");
+        }
+        p.sendMessage(P + "Party sciolto.");
     }
 
     private Richiesta trovaRichiesta(Player p, String nome) {
@@ -313,76 +463,84 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
     private void rifiuta(Player p, String nome) {
         Richiesta r = trovaRichiesta(p, nome);
         if (r == null) return;
-        richieste.get(p.getUniqueId()).remove(r.da);
+        rimuoviRichiesta(r);
         p.sendMessage(P + "Sfida rifiutata.");
-        Player da = Bukkit.getPlayer(r.da);
-        if (da != null) da.sendMessage(P + "§e" + p.getName() + " §cha rifiutato la tua sfida.");
+        for (UUID q : r.teamDa) { Player da = Bukkit.getPlayer(q); if (da != null) da.sendMessage(P + "§e" + p.getName() + " §cha rifiutato la sfida."); }
+        for (UUID q : r.teamA) { Player c = Bukkit.getPlayer(q); if (c != null && c != p) c.sendMessage(P + "§e" + p.getName() + " §7ha rifiutato la sfida."); }
     }
 
     private void accetta(Player p, String nome) {
         Richiesta r = trovaRichiesta(p, nome);
         if (r == null) return;
-        richieste.get(p.getUniqueId()).remove(r.da);
-        Player da = Bukkit.getPlayer(r.da);
-        if (da == null) { p.sendMessage(P + "§cChi ti ha sfidato non è più online."); return; }
-        if (inDuello.containsKey(p.getUniqueId()) || inDuello.containsKey(da.getUniqueId())) { p.sendMessage(P + "§cUno di voi è già in un duel."); return; }
+        rimuoviRichiesta(r);
+        List<Player> ta = new ArrayList<>(), tb = new ArrayList<>();
+        for (UUID u : r.teamDa) { Player q = Bukkit.getPlayer(u); if (q == null) { p.sendMessage(P + "§cChi ti ha sfidato non è più online."); return; } ta.add(q); }
+        for (UUID u : r.teamA) { Player q = Bukkit.getPlayer(u); if (q == null) { p.sendMessage(P + "§cUn giocatore della tua squadra non è più online."); return; } tb.add(q); }
+        if (ta.isEmpty() || tb.isEmpty()) return;
+        for (Player q : ta) if (inDuello.containsKey(q.getUniqueId())) { p.sendMessage(P + "§cUno di voi è già in un duel."); return; }
+        for (Player q : tb) if (inDuello.containsKey(q.getUniqueId())) { p.sendMessage(P + "§cUno di voi è già in un duel."); return; }
         if (mondo == null) { p.sendMessage(P + "§cIl mondo dei duel non è disponibile."); return; }
-        if (r.scommessa > 0) {
+        Player da = ta.get(0), b1 = tb.get(0);
+        double scommessa = (ta.size() + tb.size() > 2) ? 0 : r.scommessa;
+        if (scommessa > 0) {
             if (soldi == null || !soldi.attivo()) { p.sendMessage(P + "§cLe scommesse non sono disponibili."); return; }
-            if (!soldi.ha(p, r.scommessa)) { p.sendMessage(P + "§cNon hai abbastanza soldi: servono §f" + Soldi.formato(r.scommessa) + "§c."); da.sendMessage(P + "§e" + p.getName() + " §cnon ha abbastanza soldi per la scommessa."); return; }
-            if (!soldi.ha(da, r.scommessa)) { p.sendMessage(P + "§e" + da.getName() + " §cnon ha più abbastanza soldi."); da.sendMessage(P + "§cNon hai più abbastanza soldi per questa scommessa."); return; }
+            if (!soldi.ha(b1, scommessa)) { p.sendMessage(P + "§cNon hai abbastanza soldi: servono §f" + Soldi.formato(scommessa) + "§c."); da.sendMessage(P + "§e" + b1.getName() + " §cnon ha abbastanza soldi per la scommessa."); return; }
+            if (!soldi.ha(da, scommessa)) { p.sendMessage(P + "§e" + da.getName() + " §cnon ha più abbastanza soldi."); da.sendMessage(P + "§cNon hai più abbastanza soldi per questa scommessa."); return; }
         }
         int slot = -1;
         for (int i = 0; i < MAX_SLOT; i++) if (!slotOccupati[i]) { slot = i; break; }
         if (slot < 0) { p.sendMessage(P + "§cTutte le arene sono occupate, riprova tra poco."); return; }
-        if (r.scommessa > 0) {
-            if (!soldi.preleva(da, r.scommessa)) { p.sendMessage(P + "§cErrore con i soldi, duel annullato."); return; }
-            if (!soldi.preleva(p, r.scommessa)) { soldi.deposita(da, r.scommessa); p.sendMessage(P + "§cErrore con i soldi, duel annullato."); return; }
+        if (scommessa > 0) {
+            if (!soldi.preleva(da, scommessa)) { p.sendMessage(P + "§cErrore con i soldi, duel annullato."); return; }
+            if (!soldi.preleva(b1, scommessa)) { soldi.deposita(da, scommessa); p.sendMessage(P + "§cErrore con i soldi, duel annullato."); return; }
         }
-        avvia(slot, da, p, r.kit, r.scommessa);
+        avvia(slot, ta, tb, r.kit, scommessa);
     }
 
     private void abbandona(Player p) {
         Duello d = inDuello.get(p.getUniqueId());
         if (d == null) { p.sendMessage(P + "§cNon sei in un duel."); return; }
         if (d.stato == Duello.Stato.FINE) return;
-        finisci(d, d.avversario(p.getUniqueId()), p.getName() + " si è arreso");
+        eliminato(d, p, p.getName() + " si è arreso", true);
     }
 
     // ================== DUEL ==================
 
-    private void avvia(int slot, Player a, Player b, Kit kit, double bet) {
+    private void avvia(int slot, List<Player> ta, List<Player> tb, Kit kit, double bet) {
         slotOccupati[slot] = true;
-        Duello d = new Duello(slot, a, b, kit, bet, mondo);
+        Duello d = new Duello(slot, ta, tb, kit, bet, mondo);
         try { new Arena(d).costruisci(); } catch (Throwable t) { getLogger().warning("Errore nella costruzione dell'arena: " + t); }
-        for (Player p : new Player[]{a, b}) {
+        List<Player> tutti = d.tutti();
+        List<Player> salvati = new ArrayList<>();
+        for (Player p : tutti) {
             if (!salvataggio.salva(p)) {
                 // non rischiamo di perdere l'inventario: annulla
-                a.sendMessage(P + "§cErrore nel salvataggio dell'inventario, duel annullato.");
-                b.sendMessage(P + "§cErrore nel salvataggio dell'inventario, duel annullato.");
-                if (bet > 0) { soldi.deposita(a, bet); soldi.deposita(b, bet); }
-                if (salvataggio.esiste(a.getUniqueId()) && p != a) salvataggio.ripristina(a);
+                for (Player q : tutti) q.sendMessage(P + "§cErrore nel salvataggio dell'inventario, duel annullato.");
+                if (bet > 0) { soldi.deposita(d.pa, bet); soldi.deposita(d.pb, bet); }
+                for (Player q : salvati) if (salvataggio.esiste(q.getUniqueId())) salvataggio.ripristina(q);
                 slotOccupati[slot] = false;
                 return;
             }
+            salvati.add(p);
         }
-        inDuello.put(a.getUniqueId(), d);
-        inDuello.put(b.getUniqueId(), d);
-        preparaGiocatore(d, a, true);
-        preparaGiocatore(d, b, false);
+        for (Player p : tutti) inDuello.put(p.getUniqueId(), d);
+        for (Player p : tutti) preparaGiocatore(d, p, d.isA(p.getUniqueId()));
 
         String testoBet = bet > 0 ? " §7- in palio §a" + Soldi.formato(bet * 2) : "";
-        for (Player p : new Player[]{a, b}) {
-            Player o = p == a ? b : a;
-            p.sendMessage(P + "Duel §f" + kit.nome + " §7contro §e" + o.getName() + testoBet);
+        String formato = ta.size() + "v" + tb.size();
+        for (Player p : tutti) {
+            String contro = d.nomi(!d.isA(p.getUniqueId()));
+            p.sendMessage(P + "Duel §f" + kit.nome + (d.eSquadre() ? " §c" + formato : "") + " §7contro §e" + contro + testoBet);
+            if (d.eSquadre()) p.sendMessage(P + "§7Vince la squadra che elimina tutti gli avversari. §eAttento: i compagni si possono colpire con esplosioni e frecce!");
             if (kit.combo()) p.sendMessage(P + "§eVince chi fa per primo §f100 colpi§e! Vita infinita.");
-            if (kit.bedwars()) p.sendMessage(P + "§eRompi il letto nemico! Finché hai il letto, rinasci.");
+            if (kit.bedwars()) p.sendMessage(P + "§eRompi il letto nemico! Finché hai il letto, rinasci. Altezza massima dei ponti: §f25 blocchi §esopra lo spawn.");
             if (kit == Kit.UHC) p.sendMessage(P + "§eNiente rigenerazione naturale: solo mele d'oro!");
             if (kit.soup()) p.sendMessage(P + "§eClick destro con la zuppa in mano: §f+3,5 cuori §esubito! Niente rigenerazione naturale.");
             if (kit.sumo()) p.sendMessage(P + "§eSpingi l'avversario giù dalla piattaforma! Chi cade perde.");
-            if (kit.rush()) p.sendMessage(P + "§eFai il ponte ed entra nel §fportale §edell'avversario! La lana sparisce dopo 3 secondi. Se cadi rinasci dopo 3 secondi.");
+            if (kit.rush()) p.sendMessage(P + "§eFai il ponte ed entra nel §fportale §edell'avversario! La lana sparisce dopo 3 secondi. Se cadi rinasci subito.");
             if (kit.bridge()) p.sendMessage(P + "§eCorri sul ponte ed entra nel §fportale §edell'avversario! Chi segna §f3 punti §evince. Se muori rinasci subito alla base.");
             if (kit.orbital()) p.sendMessage(P + "§eMira l'avversario e usa la canna: §f8 TNT §esubito! Hai §f5 totem§e: vince chi uccide.");
+            if (!kit.sumo() && !kit.combo() && kit != Kit.CRYSTAL && kit != Kit.ORBITAL) p.sendMessage(P + "§7Con la spada in mano: §fclick destro §7= difesa (blocchi i colpi).");
         }
 
         d.conto = 3;
@@ -391,24 +549,24 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
             if (d.stato == Duello.Stato.PREPARAZIONE) {
                 if (d.conto > 0) {
                     String sotto = d.kit.bridge() ? "§c" + d.puntiA + " §8- §9" + d.puntiB : "§7Preparati...";
-                    for (Player p : new Player[]{d.pa, d.pb}) { titolo(p, "§e" + d.conto, sotto); suono(p, "minecraft:block.note_block.hat"); }
+                    for (Player p : d.tutti()) { titolo(p, "§e" + d.conto, sotto); suono(p, "minecraft:block.note_block.hat"); }
                     d.conto--;
                 } else {
                     d.stato = Duello.Stato.COMBATTIMENTO;
-                    for (Player p : new Player[]{d.pa, d.pb}) { sblocca(p); titolo(p, "§c§lVIA!", "§7" + d.kit.nome); suono(p, "minecraft:entity.ender_dragon.growl"); }
+                    for (Player p : d.tutti()) { sblocca(p); titolo(p, "§c§lVIA!", "§7" + d.kit.nome); suono(p, "minecraft:entity.ender_dragon.growl"); }
                 }
                 return;
             }
             d.secondi++;
             if (d.kit.combo()) {
                 Component barra = Component.text("Colpi: ", NamedTextColor.GRAY)
-                        .append(Component.text(d.pa.getName() + " " + d.colpiA, NamedTextColor.RED))
+                        .append(Component.text(d.nomi(true) + " " + d.colpiA, NamedTextColor.RED))
                         .append(Component.text("  vs  ", NamedTextColor.DARK_GRAY))
-                        .append(Component.text(d.pb.getName() + " " + d.colpiB, NamedTextColor.AQUA));
-                d.pa.sendActionBar(barra); d.pb.sendActionBar(barra);
+                        .append(Component.text(d.nomi(false) + " " + d.colpiB, NamedTextColor.AQUA));
+                for (Player q : d.tutti()) q.sendActionBar(barra);
             }
             int resta = d.kit.durataSecondi - d.secondi;
-            if (resta == 60 || resta == 10) { d.pa.sendMessage(P + "§eMancano " + resta + " secondi! Poi è pareggio."); d.pb.sendMessage(P + "§eMancano " + resta + " secondi! Poi è pareggio."); }
+            if (resta == 60 || resta == 10) { for (Player q : d.tutti()) q.sendMessage(P + "§eMancano " + resta + " secondi! Poi è pareggio."); }
             if (resta <= 0) finisci(d, null, "tempo scaduto");
         }, 20L, 20L);
     }
@@ -422,8 +580,9 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         p.setAllowFlight(false);
         p.setLevel(0); p.setExp(0f);
         guarisci(p);
-        tp(p, d.spawn(squadraA));
+        tp(p, d.spawnPer(p));
         d.kit.dai(p, squadraA);
+        if (d.kit == Kit.CRYSTAL) velocizzaAttacco(p);
         blocca(p);
         try {
             WorldBorder wb = Bukkit.createWorldBorder();
@@ -493,9 +652,78 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         try { p.setAbsorptionAmount(0); } catch (Throwable ignored) { }
     }
 
+    // ---------- FAST CRYSTAL: niente attesa tra un colpo e l'altro ----------
+
+    private void velocizzaAttacco(Player p) {
+        Object ist = istanza(p, "attack_speed");
+        if (ist == null) return;
+        scriviBase(ist, 100.0);
+        attaccoVeloce.add(p.getUniqueId());
+    }
+
+    private void normalizzaAttacco(Player p) {
+        if (!attaccoVeloce.remove(p.getUniqueId())) return;
+        scriviBase(istanza(p, "attack_speed"), 4.0);
+    }
+
+    // ---------- DIFESA: click destro con la spada ----------
+
+    private static boolean eSpada(ItemStack i) {
+        return i != null && !i.getType().isAir() && i.getType().name().endsWith("_sword");
+    }
+
+    /** Chi ha una spada in mano e la mano sinistra libera riceve uno scudo: il click destro blocca i colpi. */
+    private void aggiornaDifesa() {
+        Material scudo = Material.matchMaterial("shield");
+        if (scudo == null) return;
+        for (Duello d : new HashSet<>(inDuello.values())) {
+            // niente scudo dove la mano sinistra serve per i totem (Crystal, Orbital) o dove non si combatte con la spada (Sumo, Combo)
+            boolean attivo = d.stato == Duello.Stato.COMBATTIMENTO && !d.kit.sumo() && !d.kit.combo() && d.kit != Kit.CRYSTAL && d.kit != Kit.ORBITAL;
+            for (Player p : d.tutti()) {
+                if (!p.isOnline()) continue;
+                UUID u = p.getUniqueId();
+                boolean spada = attivo && !d.morti.contains(u) && !inRinascita.contains(u) && !p.isDead()
+                        && eSpada(p.getInventory().getItemInMainHand());
+                ItemStack off = p.getInventory().getItemInOffHand();
+                boolean haScudo = off != null && off.getType() == scudo;
+                boolean vuota = off == null || off.getType().isAir();
+                if (spada) {
+                    if (!haScudo && vuota) { p.getInventory().setItemInOffHand(ItemStack.of(scudo, 1)); conScudo.add(u); }
+                } else if (haScudo && conScudo.remove(u)) {
+                    p.getInventory().setItemInOffHand(null);
+                }
+            }
+        }
+        for (UUID u : new HashSet<>(conScudo)) {
+            if (inDuello.containsKey(u)) continue;
+            conScudo.remove(u);
+            Player p = Bukkit.getPlayer(u);
+            if (p == null) continue;
+            ItemStack off = p.getInventory().getItemInOffHand();
+            if (off != null && off.getType() == scudo) p.getInventory().setItemInOffHand(null);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onScambioMano(org.bukkit.event.player.PlayerSwapHandItemsEvent e) {
+        if (conScudo.contains(e.getPlayer().getUniqueId())) e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onButta(org.bukkit.event.player.PlayerDropItemEvent e) {
+        Player p = e.getPlayer();
+        if (conScudo.contains(p.getUniqueId()) && inDuello.containsKey(p.getUniqueId())) {
+            // niente cose buttate dentro al duel: tolgo solo lo scudo se è quello in mano sinistra
+            ItemStack off = p.getInventory().getItemInOffHand();
+            if (off != null && off.getType() == Material.matchMaterial("shield")) e.setCancelled(true);
+        }
+    }
+
     /** Toglie al giocatore le cose del duel (bordo, ecc). */
     private void pulisciGiocatore(Player p) {
         sblocca(p);
+        normalizzaAttacco(p);
+        conScudo.remove(p.getUniqueId());
         try { p.setWorldBorder(null); } catch (Throwable ignored) { }
         try { p.setMaximumNoDamageTicks(20); } catch (Throwable ignored) { }
         rinascitaBedwars.remove(p.getUniqueId());
@@ -510,7 +738,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
             // ha ancora il letto: rinasce subito alla sua base
             for (PotionEffect e : new ArrayList<>(morto.getActivePotionEffects())) morto.removePotionEffect(e.getType());
             guarisci(morto);
-            tp(morto, d.spawn(isA));
+            tp(morto, d.spawnPer(morto));
             d.kit.dai(morto, isA);
             titolo(morto, "§cSEI MORTO!", "§7Il tuo letto c'è ancora: rinasci");
             altro.sendMessage(P + "§aHai ucciso §e" + morto.getName() + "§a! Ma ha ancora il letto.");
@@ -519,7 +747,30 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         finisci(d, altro.getUniqueId(), morto.getName() + " è morto");
     }
 
-    /** vincitore = null significa pareggio. */
+    /**
+     * Toglie un giocatore dal duel. Se la sua squadra ha ancora qualcuno vivo, lui resta a guardare;
+     * altrimenti la squadra avversaria vince.
+     */
+    private void eliminato(Duello d, Player p, String motivo, boolean guarda) {
+        if (d.stato == Duello.Stato.FINE) return;
+        UUID u = p.getUniqueId();
+        boolean sa = d.isA(u);
+        d.morti.add(u);
+        if (!d.squadraViva(sa)) { finisci(d, d.avversario(u), motivo); return; }
+        for (Player q : d.tutti()) q.sendMessage(P + "§c☠ §e" + p.getName() + " §7è fuori dal duel §8(" + motivo + ")");
+        inRinascita.remove(u);
+        rinascitaBedwars.remove(u);
+        rinascitaBridge.remove(u);
+        if (guarda && p.isOnline() && !p.isDead()) {
+            p.getInventory().clear();
+            p.setGameMode(GameMode.SPECTATOR);
+            Location vista = d.centro().add(0, 10, 0);
+            vista.setPitch(50f);
+            tp(p, vista);
+        }
+    }
+
+    /** vincitore = null significa pareggio. Il vincitore è un giocatore della squadra che vince. */
     private void finisci(Duello d, UUID vincitore, String motivo) {
         if (d.stato == Duello.Stato.FINE) return;
         d.stato = Duello.Stato.FINE;
@@ -527,28 +778,36 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
 
         if (vincitore == null) {
             if (d.scommessa > 0 && soldi != null) { soldi.deposita(d.pa, d.scommessa); soldi.deposita(d.pb, d.scommessa); }
-            for (Player p : new Player[]{d.pa, d.pb}) {
+            for (Player p : d.tutti()) {
                 titolo(p, "§e§lPAREGGIO", "§7" + motivo);
                 p.sendMessage(P + "§ePareggio (" + motivo + ")." + (d.scommessa > 0 ? " Ti sono stati ridati §a" + Soldi.formato(d.scommessa) + "§e." : ""));
             }
         } else {
-            Player w = d.giocatore(vincitore);
-            Player l = d.giocatore(d.avversario(vincitore));
-            double premio = d.scommessa * 2;
+            boolean winA = d.isA(vincitore);
+            List<Player> vinc = d.squadra(winA), perd = d.squadra(!winA);
+            boolean squadre = d.eSquadre();
+            double premio = squadre ? 0 : d.scommessa * 2;
+            Player w = vinc.get(0), l = perd.get(0);
             if (premio > 0 && soldi != null) soldi.deposita(w, premio);
-            titolo(w, "§a§lVITTORIA!", premio > 0 ? "§7Hai vinto §a" + Soldi.formato(premio) : "§7" + motivo);
-            titolo(l, "§c§lSCONFITTA", "§7" + motivo);
-            suono(w, "minecraft:ui.toast.challenge_complete");
-            statistiche.vittoria(w.getUniqueId(), w.getName(), l.getUniqueId(), l.getName());
-            Statistiche.Riga sw = statistiche.di(w.getUniqueId(), null);
-            if (sw.serie >= 3) w.sendMessage(P + "§6🔥 Serie di §f" + sw.serie + " §6vittorie di fila!");
-            String msg = P + "§e" + w.getName() + " §7ha battuto §e" + l.getName() + " §7in un duel §f" + d.kit.nome
+            for (Player q : vinc) {
+                titolo(q, "§a§lVITTORIA!", premio > 0 ? "§7Hai vinto §a" + Soldi.formato(premio) : "§7" + motivo);
+                suono(q, "minecraft:ui.toast.challenge_complete");
+            }
+            for (Player q : perd) titolo(q, "§c§lSCONFITTA", "§7" + motivo);
+            if (!squadre) {
+                statistiche.vittoria(w.getUniqueId(), w.getName(), l.getUniqueId(), l.getName());
+                Statistiche.Riga sw = statistiche.di(w.getUniqueId(), null);
+                if (sw.serie >= 3) w.sendMessage(P + "§6🔥 Serie di §f" + sw.serie + " §6vittorie di fila!");
+            }
+            String chi = d.nomi(winA), contro = d.nomi(!winA);
+            String msg = P + "§e" + chi + (vinc.size() > 1 ? " §7hanno battuto §e" : " §7ha battuto §e") + contro + " §7in un duel §f" + d.kit.nome
+                    + (squadre ? " §c" + d.teamA.size() + "v" + d.teamB.size() : "")
                     + (premio > 0 ? " §7e vince §a" + Soldi.formato(premio) : "") + "§7!";
             for (Player o : Bukkit.getOnlinePlayers()) o.sendMessage(msg);
         }
 
         Bukkit.getScheduler().runTaskLater(this, () -> {
-            for (Player p : new Player[]{d.pa, d.pb}) {
+            for (Player p : d.tutti()) {
                 if (inDuello.get(p.getUniqueId()) == d) inDuello.remove(p.getUniqueId());
                 if (p.isOnline()) ripristinaQuandoVivo(p, 0);
             }
@@ -636,6 +895,13 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
 
     // ================== EVENTI ==================
 
+    @EventHandler(priority = EventPriority.LOW)
+    public void onClickScudo(InventoryClickEvent e) {
+        if (!(e.getWhoClicked() instanceof Player p)) return;
+        if (!conScudo.contains(p.getUniqueId())) return;
+        if (e.getSlot() == 40 || e.getRawSlot() == 45) e.setCancelled(true);
+    }
+
     @EventHandler
     public void onClickMenu(InventoryClickEvent e) {
         if (!(e.getInventory().getHolder() instanceof MenuKit h)) return;
@@ -662,7 +928,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         // chi è in duel non può colpire chi non è il suo avversario
         if (e instanceof EntityDamageByEntityEvent ev && ev.getDamager() instanceof Player att) {
             Duello da = inDuello.get(att.getUniqueId());
-            if (da != null && e.getEntity() instanceof Player vp && !vp.getUniqueId().equals(da.avversario(att.getUniqueId()))) {
+            if (da != null && e.getEntity() instanceof Player vp && !da.nemici(att.getUniqueId(), vp.getUniqueId())) {
                 e.setCancelled(true); return;
             }
         }
@@ -674,7 +940,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         }
         if (d.stato != Duello.Stato.COMBATTIMENTO) { e.setCancelled(true); return; }
         if (e instanceof EntityDamageByEntityEvent ev && ev.getDamager() instanceof Player att
-                && !att.getUniqueId().equals(d.avversario(p.getUniqueId()))) { e.setCancelled(true); return; }
+                && !d.nemici(att.getUniqueId(), p.getUniqueId())) { e.setCancelled(true); return; }
 
         EntityDamageEvent.DamageCause causa = e.getCause();
         if (inRinascita.contains(p.getUniqueId())) { e.setCancelled(true); return; }
@@ -699,7 +965,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         if (!(e.getEntity() instanceof Player v) || !(e.getDamager() instanceof Player att)) return;
         Duello d = inDuello.get(v.getUniqueId());
         if (d == null || !d.kit.combo() || d.stato != Duello.Stato.COMBATTIMENTO) return;
-        if (!att.getUniqueId().equals(d.avversario(v.getUniqueId()))) return;
+        if (!d.nemici(att.getUniqueId(), v.getUniqueId())) return;
         int colpi;
         if (d.isA(att.getUniqueId())) colpi = ++d.colpiA; else colpi = ++d.colpiB;
         if (colpi >= 100) finisci(d, att.getUniqueId(), att.getName() + " ha fatto 100 colpi");
@@ -742,17 +1008,18 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         Duello d = inDuello.get(p.getUniqueId());
         if (d != null && d.stato == Duello.Stato.COMBATTIMENTO) {
             boolean isA = d.isA(p.getUniqueId());
-            Player altro = d.giocatore(d.avversario(p.getUniqueId()));
+            Player killer = p.getKiller();
+            Player altro = (killer != null && d.nemici(killer.getUniqueId(), p.getUniqueId())) ? killer : d.giocatore(d.avversario(p.getUniqueId()));
             String come = d.kit.sumo() ? " è caduto giù dalla piattaforma" : " è stato ucciso da " + altro.getName();
             String vita = d.kit.sumo() ? "" : " §8(§c" + cuori(altro) + "❤ §7rimasti§8)";
-            for (Player o : new Player[]{d.pa, d.pb}) o.sendMessage(P + "§c☠ §e" + p.getName() + "§7" + come + vita);
+            for (Player o : d.tutti()) o.sendMessage(P + "§c☠ §e" + p.getName() + "§7" + come + vita);
             for (UUID u : spettatori.keySet()) if (spettatori.get(u).duello == d) { Player s = Bukkit.getPlayer(u); if (s != null) s.sendMessage(P + "§c☠ §e" + p.getName() + "§7" + come + vita); }
             if (d.kit.bridge()) {
                 rinascitaBridge.add(p.getUniqueId());
             } else if (d.kit.bedwars() && (isA ? d.lettoA : d.lettoB)) {
                 rinascitaBedwars.add(p.getUniqueId());
                 altro.sendMessage(P + "§a" + p.getName() + " ha ancora il letto: rinasce tra 3 secondi.");
-            } else finisci(d, d.avversario(p.getUniqueId()), p.getName() + come);
+            } else eliminato(d, p, p.getName() + come, true);
         }
     }
 
@@ -764,10 +1031,21 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
     public void onRinascita(PlayerRespawnEvent e) {
         Player p = e.getPlayer();
         Duello d = inDuello.get(p.getUniqueId());
+        if (d != null && d.morti.contains(p.getUniqueId()) && d.stato != Duello.Stato.FINE) {
+            // eliminato in un duel di squadra: guarda dall'alto finché il duel non finisce
+            Location vista = d.centro().add(0, 10, 0);
+            vista.setPitch(50f);
+            e.setRespawnLocation(vista);
+            Bukkit.getScheduler().runTaskLater(this, () -> {
+                if (p.isOnline() && d.morti.contains(p.getUniqueId()) && d.stato != Duello.Stato.FINE) { p.getInventory().clear(); p.setGameMode(GameMode.SPECTATOR); }
+            }, 1L);
+            return;
+        }
         if (d != null && rinascitaBridge.remove(p.getUniqueId()) && d.stato != Duello.Stato.FINE) {
             boolean isA = d.isA(p.getUniqueId());
-            e.setRespawnLocation(d.spawn(isA));
-            Bukkit.getScheduler().runTaskLater(this, () -> { guarisci(p); d.kit.dai(p, isA); }, 1L);
+            e.setRespawnLocation(d.spawnPer(p));
+            // rinasci subito e puoi colpire e essere colpito da subito: nessuna protezione
+            Bukkit.getScheduler().runTaskLater(this, () -> { guarisci(p); d.kit.dai(p, isA); try { p.setNoDamageTicks(0); } catch (Throwable ignored) { } }, 1L);
             return;
         }
         if (d != null && rinascitaBedwars.remove(p.getUniqueId()) && d.stato == Duello.Stato.COMBATTIMENTO) {
@@ -783,7 +1061,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
             e.setRespawnLocation(l != null && l.getWorld() != null ? l : spawnPrincipale());
             return;
         }
-        if (d != null) { e.setRespawnLocation(d.spawn(d.isA(p.getUniqueId()))); return; }
+        if (d != null) { e.setRespawnLocation(d.spawnPer(p)); return; }
         if (salvataggio.esiste(p.getUniqueId())) {
             Location l = salvataggio.posizione(p.getUniqueId());
             if (l != null && l.getWorld() != null) e.setRespawnLocation(l);
@@ -818,11 +1096,16 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         UUID u = p.getUniqueId();
         if (spettatori.containsKey(u)) esciSpec(p, false);
         sblocca(p);
+        normalizzaAttacco(p);
+        conScudo.remove(u);
+        invitiParty.remove(u);
+        invitiParty.values().removeIf(x -> x.equals(u));
+        if (gruppoDi.containsKey(u) && !inDuello.containsKey(u)) scioglyParty(p, "è uscito dal server");
         richieste.remove(u);
         for (Map<UUID, Richiesta> m : richieste.values()) m.remove(u);
         Duello d = inDuello.get(u);
         if (d != null) {
-            if (d.stato != Duello.Stato.FINE) finisci(d, d.avversario(u), p.getName() + " è uscito dal server");
+            if (d.stato != Duello.Stato.FINE) eliminato(d, p, p.getName() + " è uscito dal server", false);
             inDuello.remove(u);
             // l'inventario vero resta salvato su file e gli verrà ridato quando rientra
         }
@@ -845,6 +1128,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         }
         Duello d = inDuello.get(p.getUniqueId());
         if (d == null) return;
+        if (d.morti.contains(p.getUniqueId())) { if (!d.dentroBordo(a)) e.setTo(da); return; }
         if (d.stato == Duello.Stato.PREPARAZIONE) {
             // di solito non si muove (velocità a zero); se si muove lo stesso lo rimetto fermo, senza messaggi
             if (da.getX() != a.getX() || da.getZ() != a.getZ()) {
@@ -861,7 +1145,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
             int porta = portaBridge(d, a);
             if (porta != 0) {
                 boolean mia = (porta == 1) == d.isA(p.getUniqueId());
-                if (mia) { e.setTo(d.spawn(d.isA(p.getUniqueId()))); return; }
+                if (mia) { e.setTo(d.spawnPer(p)); return; }
                 if (d.kit.rush()) { finisci(d, p.getUniqueId(), p.getName() + " ha segnato nel portale!"); return; }
                 punto(d, p);
                 return;
@@ -872,25 +1156,30 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
             }
             if (a.getY() < d.y - 12) {
                 Player altro = d.giocatore(d.avversario(p.getUniqueId()));
-                for (Player o : new Player[]{d.pa, d.pb}) o.sendMessage(P + "§e" + p.getName() + " §7è caduto" + (altro != null ? " §8(§7spinto da §e" + altro.getName() + "§8)" : ""));
-                rinasciDopo(d, p);
+                for (Player o : d.tutti()) o.sendMessage(P + "§e" + p.getName() + " §7è caduto" + (altro != null ? " §8(§7spinto da §e" + altro.getName() + "§8)" : ""));
+                // Battle Rush: rinasci subito alla tua base, senza attese né protezioni
+                for (PotionEffect ef : new ArrayList<>(p.getActivePotionEffects())) p.removePotionEffect(ef.getType());
+                guarisci(p);
+                p.setFallDistance(0);
+                e.setTo(d.spawnPer(p));
+                Bukkit.getScheduler().runTask(this, () -> { d.kit.dai(p, d.isA(p.getUniqueId())); try { p.setNoDamageTicks(0); } catch (Throwable ignored) { } });
                 return;
             }
         }
-        double limite = d.kit.sumo() ? d.y - 1.5 : d.y - 30;
+        double limite = d.kit.sumo() ? d.y - 1.5 : (d.kit == Kit.CRYSTAL ? d.y - 58 : d.y - 30);
         if (a.getY() < limite) {
             if (d.stato == Duello.Stato.COMBATTIMENTO && !d.kit.combo()) {
                 // caduto nel vuoto (o giù dalla piattaforma a sumo): muore davvero
                 if (!p.isDead()) { p.setFallDistance(0); try { p.setHealth(0.0); } catch (Throwable ignored) { } }
                 return;
             }
-            e.setTo(d.stato == Duello.Stato.COMBATTIMENTO ? d.spawn(d.isA(p.getUniqueId())) : d.centro());
+            e.setTo(d.stato == Duello.Stato.COMBATTIMENTO ? d.spawnPer(p) : d.centro());
             p.setFallDistance(0);
             return;
         }
         if (!d.dentroBordo(a)) {
             if (d.dentroBordo(da)) e.setTo(da);
-            else Bukkit.getScheduler().runTask(this, () -> tp(p, d.spawn(d.isA(p.getUniqueId()))));
+            else Bukkit.getScheduler().runTask(this, () -> tp(p, d.spawnPer(p)));
         }
     }
 
@@ -945,6 +1234,11 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         if (d == null) { if (!p.hasPermission("duelli.admin")) e.setCancelled(true); return; }
         if (d.stato != Duello.Stato.COMBATTIMENTO || b.getY() > d.y + 55) { e.setCancelled(true); return; }
         if (d.kit.bridge() || d.kit.orbital()) { e.setCancelled(true); return; } // niente blocchi
+        if (d.kit.bedwars() && b.getY() > d.spawn(true).getBlockY() + 25) {
+            e.setCancelled(true);
+            p.sendMessage(P + "§cAltezza massima: §f25 blocchi §csopra lo spawn.");
+            return;
+        }
         if (d.kit.portali() && Math.abs(b.getX() - d.cx) <= 2 && b.getY() >= d.y - 2 && b.getY() <= d.y + 4
                 && (Math.abs(b.getZ() - (-Arena.BRIDGE_Z - 2)) <= 2 || Math.abs(b.getZ() - (Arena.BRIDGE_Z + 2)) <= 2)) {
             e.setCancelled(true); return; // non si può chiudere il portale
@@ -1025,8 +1319,21 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
             for (int s = 0; s < 36; s++) { ItemStack x = inv.getItem(s); if (x != null && x.getType() == t) resto++; }
             ItemStack o2 = inv.getItemInOffHand();
             if (o2 != null && o2.getType() == t) resto++;
-            for (Player q : new Player[]{d.pa, d.pb}) q.sendMessage(P + "§e" + p.getName() + " §7ha perso un totem §8(§f" + resto + " §7rimasti§8)");
+            for (Player q : d.tutti()) q.sendMessage(P + "§e" + p.getName() + " §7ha perso un totem §8(§f" + resto + " §7rimasti§8)");
         }, 1L);
+    }
+
+    @EventHandler
+    public void onEsplosioneBlocchi(org.bukkit.event.block.BlockExplodeEvent e) {
+        if (e.getBlock().getWorld() == null || !e.getBlock().getWorld().getName().equals(MONDO)) return;
+        // le ancore scavano il pavimento, ma non toccano muri, tribune e il fondo di bedrock
+        Duello d = null;
+        for (Duello x : new HashSet<>(inDuello.values())) if (Math.abs(e.getBlock().getX() - x.cx) < 500) { d = x; break; }
+        final Duello dd = d;
+        e.blockList().removeIf(b -> {
+            if (b.getType() == Material.matchMaterial("bedrock")) return true;
+            return dd == null || Math.abs(b.getX() - dd.cx) > dd.kit.raggio || Math.abs(b.getZ()) > dd.kit.raggio;
+        });
     }
 
     @EventHandler
@@ -1048,10 +1355,11 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
             if (mio) { e.setCancelled(true); p.sendMessage(P + "§cNon puoi rompere il tuo letto!"); return; }
             e.setDropItems(false);
             if (letto == 1) d.lettoA = false; else d.lettoB = false;
-            Player altro = d.giocatore(d.avversario(p.getUniqueId()));
-            titolo(altro, "§c§lLETTO DISTRUTTO!", "§7Se muori, hai perso");
-            suono(altro, "minecraft:entity.wither.death");
-            p.sendMessage(P + "§aHai distrutto il letto di §e" + altro.getName() + "§a! Ora uccidilo!");
+            for (Player q : d.squadra(letto == 1)) {
+                titolo(q, "§c§lLETTO DISTRUTTO!", "§7Se muori, hai perso");
+                suono(q, "minecraft:entity.wither.death");
+            }
+            p.sendMessage(P + "§aHai distrutto il letto di §e" + d.nomi(letto == 1) + "§a! Ora uccidilo!");
             return;
         }
         String k = Duello.chiave(b);
@@ -1094,9 +1402,10 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
             inRinascita.remove(p.getUniqueId());
             p.setGameMode(GameMode.SURVIVAL);
             guarisci(p);
-            tp(p, d.spawn(isA));
+            tp(p, d.spawnPer(p));
             d.kit.dai(p, isA);
             p.setFallDistance(0);
+            try { p.setNoDamageTicks(0); } catch (Throwable ignored) { }
             titolo(p, "§a§lVIA!", "§7" + d.kit.nome);
             suono(p, "minecraft:entity.player.levelup");
         }, 0L, 20L);
@@ -1108,21 +1417,21 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         int punti = isA ? ++d.puntiA : ++d.puntiB;
         String tab = "§c" + d.puntiA + " §8- §9" + d.puntiB;
         if (punti >= 3) { finisci(d, p.getUniqueId(), p.getName() + " ha segnato 3 punti (" + d.puntiA + "-" + d.puntiB + ")"); return; }
-        for (Player o : new Player[]{d.pa, d.pb}) {
+        for (Player o : d.tutti()) {
             titolo(o, (isA ? "§c" : "§9") + p.getName() + " ha segnato!", tab);
             suono(o, "minecraft:entity.firework_rocket.blast");
         }
         // nuovo round: tutti alla base, vita piena, kit nuovo, 3 secondi fermi
         d.stato = Duello.Stato.PREPARAZIONE;
         d.conto = 3;
-        for (Player o : new Player[]{d.pa, d.pb}) {
+        for (Player o : d.tutti()) {
             boolean oA = d.isA(o.getUniqueId());
             inRinascita.remove(o.getUniqueId());
             if (o.isDead()) continue;
             o.setGameMode(GameMode.SURVIVAL);
             for (PotionEffect ef : new ArrayList<>(o.getActivePotionEffects())) o.removePotionEffect(ef.getType());
             guarisci(o);
-            tp(o, d.spawn(oA));
+            tp(o, d.spawnPer(o));
             d.kit.dai(o, oA);
             blocca(o);
         }
@@ -1201,7 +1510,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
             wb.setWarningDistance(0);
             p.setWorldBorder(wb);
         } catch (Throwable ignored) { }
-        p.sendMessage(P + "Stai guardando §e" + d.pa.getName() + " §7vs §e" + d.pb.getName() + " §7(§f" + d.kit.nome + "§7). Scrivi §f/spec §7per uscire.");
+        p.sendMessage(P + "Stai guardando §e" + d.nomi(true) + " §7vs §e" + d.nomi(false) + " §7(§f" + d.kit.nome + "§7). Scrivi §f/spec §7per uscire.");
     }
 
     private void esciSpec(Player p, boolean messaggio) {

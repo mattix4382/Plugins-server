@@ -29,7 +29,7 @@ public enum Kit {
     BRIDGE("The Bridge", "blue_terracotta", "Corri sul ponte e segna 3 volte nel portale nemico", "grass_block", 26, 18, 900),
     ORBITAL("Orbital Fight", "fishing_rod", "Mira con la canna: 8 TNT! Hai 5 totem, vince chi uccide", "grass_block", 22, 14, 600),
     GAPPLE("Gapple", "golden_apple", "Tante mele d'oro e mele incantate", "grass_block", 26, 12, 600),
-    CRYSTAL("Crystal", "end_crystal", "Netherite, cristalli, ancore, totem e 2 ricariche", "grass_block", 24, 12, 600),
+    CRYSTAL("Crystal", "end_crystal", "Piazza gigante di un castello: cristalli, ancore (si scava fino a 50 blocchi), totem", "stone_bricks", 36, 16, 600),
     MACE("Mace", "mace", "Mazza, cariche di vento e netherite", "grass_block", 20, 12, 600),
     MACE_ELYTRA("Mace Elytra", "elytra", "Elytra, razzi e mazza", "grass_block", 30, 18, 600),
     MACE_SPEAR("Mace Spear", "netherite_spear", "Lancia, mazza e cariche di vento", "grass_block", 20, 12, 600),

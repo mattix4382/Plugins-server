@@ -113,7 +113,7 @@ final class Spawner implements Listener {
         return i;
     }
 
-    private Tipo tipoDi(ItemStack i) {
+    Tipo tipoDi(ItemStack i) {
         if (i == null || i.getType() != Material.SPAWNER) return null;
         ItemMeta m = i.getItemMeta();
         if (m == null) return null;

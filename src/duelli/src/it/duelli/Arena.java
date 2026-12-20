@@ -531,12 +531,80 @@ public class Arena {
     }
 
     // ---------- CRYSTAL: prato piatto, terra profonda (si può distruggere) ----------
+    /**
+     * CRYSTAL: una piazza gigante (cortile di un castello), tutta libera e senza ostacoli.
+     * Il pavimento è profondo 50 blocchi, così con le ancore si può scavare fino in fondo (bedrock).
+     * Intorno: muretto basso, tribune a gradoni con il "pubblico" che guarda dall'alto, mura alte e torri.
+     */
     private void crystal() {
-        if (rnd.nextBoolean()) { giappone(); return; }
-        isola((x, z, t) -> rnd.nextInt(16) == 0 ? "moss_block" : "grass_block", "dirt", "stone", 1.0, 8, true);
-        cinta("stone_bricks", "mossy_stone_bricks", "stone_brick_wall", 2, false, "lantern[hanging=false]");
-        for (int i = 0; i < 24; i++) { int[] p = puntoFuori(); albero(p[0], p[1], "spruce_log", "spruce_leaves", 6); }
-        fiori(200, "short_grass", "short_grass", "fern", "dandelion", "poppy", "cornflower");
+        final int prof = 50;
+        final String[] teste = {"zombie_head", "skeleton_skull", "creeper_head", "player_head", "piglin_head"};
+        final String[] corpi = {"red_wool", "blue_wool", "white_wool", "yellow_wool", "orange_wool", "lime_wool", "purple_wool", "light_gray_wool"};
+        for (int x = -R; x <= R; x++) for (int z = -R; z <= R; z++) {
+            int m = Math.max(Math.abs(x), Math.abs(z));
+            setH(x, z, y);
+            if (m <= r) {
+                // piazza: scacchiera di pietra, sotto roccia fino al bedrock
+                String top;
+                if (Math.abs(x) <= 1 && Math.abs(z) <= 1) top = "chiseled_stone_bricks";
+                else if (Math.abs(x) == 0 || Math.abs(z) == 0) top = "polished_andesite";
+                else top = ((x + z) & 1) == 0 ? "stone_bricks" : (rnd.nextInt(8) == 0 ? "cracked_stone_bricks" : "polished_andesite");
+                set(x, y, z, top);
+                for (int yy = y - 1; yy > y - prof; yy--) {
+                    String mat = yy < y - 25 && rnd.nextInt(3) == 0 ? "deepslate" : (rnd.nextInt(14) == 0 ? "andesite" : "stone");
+                    set(x, yy, z, mat);
+                }
+                set(x, y - prof, z, "bedrock");
+                continue;
+            }
+            // fuori dalla piazza: fondamenta (profonde vicino al bordo, così scavando non si vede il vuoto)
+            int fondo = m <= r + 3 ? y - prof : y - 6;
+            for (int yy = fondo; yy < y; yy++) set(x, yy, z, yy <= y - prof ? "bedrock" : "stone");
+            if (m == r + 1) {
+                // muretto basso intorno alla piazza, con la ringhiera
+                set(x, y, z, "stone_bricks");
+                set(x, y + 1, z, "stone_bricks");
+                set(x, y + 2, z, "stone_brick_wall");
+                if (Math.abs(x + z) % 6 == 0) setData(x, y + 3, z, "lantern[hanging=false]");
+            } else if (m <= r + 8) {
+                // tribune a gradoni che salgono verso l'esterno
+                int livello = m - (r + 2);                       // 0..6
+                int top = y + 2 + livello;
+                set(x, y, z, "stone_bricks");
+                for (int yy = y + 1; yy < top; yy++) set(x, yy, z, "stone_bricks");
+                setData(x, top, z, "stone_brick_stairs[facing=" + direzione(x, z) + "]");
+                setH(x, z, top);
+                // pubblico: una persona (corpo + testa) ogni tanto, rivolta verso il centro
+                if (livello % 2 == 1 && rnd.nextInt(4) == 0) {
+                    int rot = switch (direzione(x, z)) { case "east" -> 4; case "west" -> 12; case "south" -> 8; default -> 0; };
+                    set(x, top + 1, z, corpi[rnd.nextInt(corpi.length)]);
+                    setData(x, top + 2, z, teste[rnd.nextInt(teste.length)] + "[rotation=" + rot + "]");
+                } else if (livello == 6 && Math.abs(x + z) % 5 == 0) {
+                    setData(x, top + 1, z, "lantern[hanging=false]");
+                }
+            } else {
+                // mura alte del castello dietro le tribune, con merli e finestre
+                int top = y + 20;
+                for (int yy = y; yy <= top; yy++) {
+                    boolean finestra = m == r + 9 && yy >= y + 14 && yy <= y + 16 && (Math.abs(x) % 8 >= 3 && Math.abs(x) % 8 <= 4 || Math.abs(z) % 8 >= 3 && Math.abs(z) % 8 <= 4);
+                    if (finestra) { if (yy == y + 14 || yy == y + 16) set(x, yy, z, "stone_bricks"); else set(x, yy, z, "iron_bars"); continue; }
+                    set(x, yy, z, rnd.nextInt(6) == 0 ? "mossy_stone_bricks" : (rnd.nextInt(8) == 0 ? "cracked_stone_bricks" : "stone_bricks"));
+                }
+                if (m == r + 9 && ((x + z) & 1) == 0) set(x, top + 1, z, "stone_brick_wall");
+                if (m == R) set(x, top + 1, z, "stone_brick_wall");
+                if (m == r + 9 && Math.abs(x + z) % 7 == 0) setData(x, y + 12, z, "lantern[hanging=false]");
+                setH(x, z, top);
+            }
+        }
+        // torri agli angoli e al centro dei lati
+        int t = r + 10;
+        for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2) torre(sx * t, sz * t, 30, "stone_bricks", "mossy_stone_bricks", "lantern[hanging=false]");
+        torre(0, -t, 26, "stone_bricks", "mossy_stone_bricks", "lantern[hanging=false]");
+        torre(0, t, 26, "stone_bricks", "mossy_stone_bricks", "lantern[hanging=false]");
+        torre(-t, 0, 26, "stone_bricks", "mossy_stone_bricks", "lantern[hanging=false]");
+        torre(t, 0, 26, "stone_bricks", "mossy_stone_bricks", "lantern[hanging=false]");
+        // l'altezza per i punti di partenza è quella della piazza
+        for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) setH(x, z, y);
         partenze();
     }
 

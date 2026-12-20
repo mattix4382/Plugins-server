@@ -1,9 +1,9 @@
 name: Duelli
-version: 1.9.0
+version: 1.10.0
 main: it.duelli.DuelliPlugin
 api-version: '1.21'
 softdepend: [Vault, Essentials]
-description: Duel 1v1 con kit, scommesse e inventario salvato
+description: Duel 1v1, 2v2 e 2v1 con kit, party, scommesse e inventario salvato
 commands:
   duel:
     description: Sfida un giocatore a duel
@@ -14,6 +14,10 @@ commands:
     description: Guarda il duel di un giocatore
     usage: /spec <giocatore>
     aliases: [spectate]
+    permission: duelli.usa
+  party:
+    description: Party di 2 giocatori per i duel di squadra
+    usage: /party invite <giocatore> | accept | deny | leave
     permission: duelli.usa
 permissions:
   duelli.usa:

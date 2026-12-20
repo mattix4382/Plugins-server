@@ -29,6 +29,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     // Un oggetto del negozio
     private static final class Offerta {
         final Material material; final double compra; final double vendi; int slot;
+        double rimborso = -1; String libroId; int libroLv; // rimborso = soldi dati rivendendo 1 (40% di quanto hai pagato)
         String categoria = "varie"; Spawner.Tipo spawner;
         // solo per gli oggetti speciali (dati da un altro plugin con un comando)
         String nome, comando, permesso; boolean console; List<String> descrizione = new ArrayList<>();
@@ -136,6 +137,12 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
 
     /** prezzo spawner nel negozio rispetto a quello base (la resa all'ora resta quella di prima) */
     static final double MOLT_SPAWNER = 1.4;
+    /** v12: tutti i prodotti che non sono blocchi da costruzione costano il 40% in più (tasse escluse) */
+    static final double MOLT_ALTRI = 1.4;
+    /** v12: blocchi da costruzione, il triplo (tasse escluse) */
+    static final double MOLT_BLOCCHI = 3.0;
+    /** rivendendo nel negozio ricevi il 40% di quanto hai pagato (tasse comprese) */
+    static final double RIMBORSO = 0.4;
 
     private static final String PIETRE =
         "stone,30,sl;cobblestone,30,slw;mossy_cobblestone,40,slw;stone_bricks,40,slw;mossy_stone_bricks,50,slw;cracked_stone_bricks,45,;chiseled_stone_bricks,50,;smooth_stone,40,l;"
@@ -251,6 +258,34 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         getLogger().info("Negozio v11: " + nuovi11 + " oggetti nuovi (blocchi, cibo), spawner +40%.");
     }
 
+    // v12: blocchi da costruzione x3, tutto il resto +40% (tasse escluse). Una volta sola.
+    private void aggiornaConfig12() {
+        if (getConfig().getInt("versione-config") >= 12) return;
+        java.util.Set<String> edili = new java.util.HashSet<>(java.util.Arrays.asList("blocchi", "scale", "colori", "legno"));
+        int blocchi = 0, altri = 0;
+        ConfigurationSection sez = getConfig().getConfigurationSection("oggetti");
+        if (sez != null) for (String nome : sez.getKeys(false)) {
+            String k = "oggetti." + nome;
+            if (!getConfig().contains(k + ".compra")) continue;
+            String cat = getConfig().getString(k + ".categoria");
+            cat = cat != null ? cat.toLowerCase(java.util.Locale.ROOT) : catDefault(nome.toLowerCase(java.util.Locale.ROOT));
+            double c = getConfig().getDouble(k + ".compra");
+            if (edili.contains(cat)) { getConfig().set(k + ".compra", (long) Math.max(1, Math.round(c * MOLT_BLOCCHI))); blocchi++; }
+            else { getConfig().set(k + ".compra", (long) Math.max(1, Math.round(c * MOLT_ALTRI))); altri++; }
+        }
+        // oggetti speciali: +40% (gli spawner l'hanno gia avuto nella v11, i libri si calcolano da soli)
+        ConfigurationSection spec = getConfig().getConfigurationSection("speciali");
+        if (spec != null) for (String ch : spec.getKeys(false)) {
+            String k = "speciali." + ch + ".compra";
+            if (!getConfig().contains(k)) continue;
+            getConfig().set(k, (long) Math.max(1, Math.round(getConfig().getDouble(k) * MOLT_ALTRI)));
+            altri++;
+        }
+        getConfig().set("versione-config", 12);
+        saveConfig();
+        getLogger().info("Negozio v12: " + blocchi + " blocchi x3, " + altri + " altri prodotti +40%.");
+    }
+
     // Aggiorna da solo un config.yml vecchio (versione 1) aggiungendo il totem.
     // Lo fa una volta sola: se poi togli il totem a mano, non torna.
     private void aggiornaConfig() {
@@ -261,6 +296,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         aggiornaConfig9();
         aggiornaConfig10();
         aggiornaConfig11();
+        aggiornaConfig12();
     }
 
     /** tutti i libri incantati, ogni livello: {id, nome, livello max, prezzo del livello max, sacro} */
@@ -290,12 +326,14 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         for (Object[] l : LIBRI) {
             String id = (String) l[0], nome = (String) l[1];
             int max = (Integer) l[2]; boolean sacro = (Boolean) l[4];
-            double prezzoMax = getConfig().contains("prezzi-libri." + id) ? getConfig().getDouble("prezzi-libri." + id) : ((Integer) l[3]).doubleValue();
+            double prezzoMax = (getConfig().contains("prezzi-libri." + id) ? getConfig().getDouble("prezzi-libri." + id) : ((Integer) l[3]).doubleValue()) * MOLT_ALTRI;
             for (int lv = 1; lv <= max; lv++) {
                 double p = max == 1 ? prezzoMax : Math.max(3000, Math.round(prezzoMax * Math.pow((double) lv / max, 1.3) / 1000.0) * 1000.0);
                 Offerta o = new Offerta(Material.matchMaterial("enchanted_book"), conTassa(p), -1, i++);
                 o.comando = "minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={\"minecraft:" + id + "\":" + lv + "}] 1";
                 o.console = true;
+                o.libroId = id; o.libroLv = lv;
+                o.rimborso = Math.round(o.compra * RIMBORSO * 100) / 100.0;
                 o.nome = (sacro ? "§6§l" : "§d") + nome + (max > 1 ? " " + ROMANI[lv] : "");
                 if (sacro && lv == max) o.descrizione.add("§eLibro sacro");
                 o.descrizione.add("§7Libro incantato" + (max > 1 ? " §8(livello " + lv + " su " + max + ")" : ""));
@@ -467,6 +505,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             // menu compatto: 9 oggetti per riga, senza bordo
             int slot = i;
             Offerta o = new Offerta(m, conTassa(sez.getDouble(nome + ".compra")), sez.getDouble(nome + ".vendi"), slot);
+            o.rimborso = Math.round(o.compra * RIMBORSO * 100) / 100.0;
             String cat = sez.getString(nome + ".categoria");
             o.categoria = cat != null ? cat.toLowerCase(java.util.Locale.ROOT) : catDefault(m.name().toLowerCase(java.util.Locale.ROOT));
             offerte.add(o);
@@ -497,6 +536,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             double prezzo = getConfig().contains(k + ".compra") ? getConfig().getDouble(k + ".compra") : Math.round(tp.prezzo * MOLT_SPAWNER);
             Offerta o = new Offerta(Material.SPAWNER, conTassa(prezzo), -1, i++);
             o.spawner = tp; o.categoria = "spawner";
+            o.rimborso = Math.round(o.compra * RIMBORSO * 100) / 100.0;
             o.nome = "§d§lSpawner " + tp.nome;
             o.descrizione.add("§7Produce i drop da solo, anche se sei lontano.");
             o.descrizione.add("§7Si ripaga in circa §a2 ore§7 (tasse incluse).");
@@ -617,10 +657,10 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
                     lore.add("§aShift + Click sinistro: §fcompra " + max + " §7(" + soldi(o.compra * max) + ")");
                 }
             }
-            if (o.vendi >= 0) {
-                lore.add("§cClick destro: §fvendi 1 §7(" + soldi(netto(o.vendi)) + ")");
-                lore.add("§8  già tolto 20% tasse (" + soldi(o.vendi - netto(o.vendi)) + ")");
-                lore.add("§cShift + Click destro: §fvendi tutti");
+            if (o.rimborso > 0) {
+                lore.add("§cClick destro: §frivendi 1 §7(ricevi " + soldi(o.rimborso) + ")");
+                lore.add("§8  è il 40% di quanto l'hai pagato");
+                lore.add("§cShift + Click destro: §frivendi tutti");
             }
             meta.setLore(lore);
             icona.setItemMeta(meta);
@@ -918,32 +958,52 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         return n;
     }
 
+    /** vero se l'oggetto in mano e quello dell'offerta (normale, spawner o libro) */
+    private boolean corrisponde(ItemStack x, Offerta o) {
+        if (x == null) return false;
+        if (o.spawner != null) return spawnerMgr != null && spawnerMgr.tipoDi(x) == o.spawner;
+        if (o.libroId != null) return eLibro(x, o.libroId, o.libroLv);
+        if (o.comando != null) return false;
+        return eNormale(x, o.material);
+    }
+
+    private static boolean eLibro(ItemStack x, String id, int lv) {
+        if (x.getType() != Material.ENCHANTED_BOOK) return false;
+        ItemMeta m = x.getItemMeta();
+        if (!(m instanceof org.bukkit.inventory.meta.EnchantmentStorageMeta em)) return false;
+        java.util.Map<org.bukkit.enchantments.Enchantment, Integer> st = em.getStoredEnchants();
+        if (st.size() != 1) return false;
+        for (java.util.Map.Entry<org.bukkit.enchantments.Enchantment, Integer> e : st.entrySet())
+            return e.getKey().getKey().getKey().equals(id) && e.getValue() == lv;
+        return false;
+    }
+
+    /** click destro nel negozio: rivendi e ricevi il 40% di quanto hai pagato (nessuna altra tassa) */
     private void vendi(Player p, Offerta o, boolean tutti) {
-        if (o.vendi < 0) {
-            p.sendMessage("§cQuesto oggetto non si può vendere.");
+        if (o.rimborso <= 0) {
+            p.sendMessage("§cQuesto oggetto speciale non si può rivendere.");
             return;
         }
         ItemStack[] cont = p.getInventory().getContents();
         int posseduti = 0;
-        for (ItemStack x : cont) if (eNormale(x, o.material)) posseduti += x.getAmount();
+        for (ItemStack x : cont) if (corrisponde(x, o)) posseduti += x.getAmount();
         if (posseduti == 0) {
-            p.sendMessage("§cNon hai questo oggetto da vendere.");
+            p.sendMessage("§cNon hai questo oggetto da rivendere.");
             return;
         }
         int daVendere = tutti ? posseduti : 1;
         int venduti = 0;
         for (int i = 0; i < cont.length && venduti < daVendere; i++) {
             ItemStack x = cont[i];
-            if (!eNormale(x, o.material)) continue;
+            if (!corrisponde(x, o)) continue;
             int prendi = Math.min(x.getAmount(), daVendere - venduti);
             venduti += prendi;
             if (prendi == x.getAmount()) p.getInventory().setItem(i, null);
             else { x.setAmount(x.getAmount() - prendi); p.getInventory().setItem(i, x); }
         }
         if (venduti <= 0) return;
-        double guadagno = venduti * o.vendi;
-        economy.depositPlayer(p, netto(guadagno));
-        pagaTassa(guadagno - netto(guadagno));
-        p.sendMessage("§aHai venduto §f" + venduti + " §aoggetti per §f" + soldi(netto(guadagno)) + "§a. §7(tassa 20%)");
+        double guadagno = venduti * o.rimborso;
+        economy.depositPlayer(p, guadagno);
+        p.sendMessage("§aHai rivenduto §f" + venduti + " §aoggetti e ricevi §f" + soldi(guadagno) + "§a. §7(40% di quanto hai pagato)");
     }
 }

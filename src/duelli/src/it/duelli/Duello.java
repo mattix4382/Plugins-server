@@ -6,7 +6,9 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -15,8 +17,12 @@ public class Duello {
     public enum Stato { PREPARAZIONE, COMBATTIMENTO, FINE }
 
     public final int slot;
+    /** squadre: 1v1, 2v2 oppure 2v1. pa/pb = primo giocatore di ogni squadra */
+    public final List<Player> teamA, teamB;
     public final Player pa, pb;
     public final UUID a, b;
+    /** chi è stato eliminato (resta a guardare finché il duel non finisce) */
+    public final Set<UUID> morti = new HashSet<>();
     public final Kit kit;
     public final double scommessa;
     public final World mondo;
@@ -31,16 +37,52 @@ public class Duello {
     public BukkitTask task;
     public final Set<String> piazzati = new HashSet<>();
 
-    public Duello(int slot, Player pa, Player pb, Kit kit, double scommessa, World mondo) {
-        this.slot = slot; this.pa = pa; this.pb = pb;
+    public Duello(int slot, List<Player> teamA, List<Player> teamB, Kit kit, double scommessa, World mondo) {
+        this.slot = slot; this.teamA = new ArrayList<>(teamA); this.teamB = new ArrayList<>(teamB);
+        this.pa = teamA.get(0); this.pb = teamB.get(0);
         this.a = pa.getUniqueId(); this.b = pb.getUniqueId();
         this.kit = kit; this.scommessa = scommessa; this.mondo = mondo;
         this.cx = 1000 * (slot + 1);
     }
 
-    public boolean isA(UUID u) { return a.equals(u); }
-    public UUID avversario(UUID u) { return a.equals(u) ? b : a; }
-    public Player giocatore(UUID u) { return a.equals(u) ? pa : pb; }
+    public boolean isA(UUID u) { for (Player p : teamA) if (p.getUniqueId().equals(u)) return true; return false; }
+    public boolean isB(UUID u) { for (Player p : teamB) if (p.getUniqueId().equals(u)) return true; return false; }
+    public boolean membro(UUID u) { return isA(u) || isB(u); }
+    /** true se i due sono in squadre diverse dello stesso duel */
+    public boolean nemici(UUID x, UUID y) { return membro(x) && membro(y) && isA(x) != isA(y); }
+    public List<Player> squadra(boolean squadraA) { return squadraA ? teamA : teamB; }
+    public List<Player> tutti() { List<Player> l = new ArrayList<>(teamA); l.addAll(teamB); return l; }
+    public boolean eSquadre() { return teamA.size() > 1 || teamB.size() > 1; }
+    public boolean squadraViva(boolean squadraA) {
+        for (Player p : squadra(squadraA)) if (p.isOnline() && !morti.contains(p.getUniqueId())) return true;
+        return false;
+    }
+    /** un avversario di u (preferisce uno ancora vivo) */
+    public UUID avversario(UUID u) {
+        List<Player> altri = squadra(!isA(u));
+        for (Player p : altri) if (p.isOnline() && !morti.contains(p.getUniqueId())) return p.getUniqueId();
+        return altri.get(0).getUniqueId();
+    }
+    public Player giocatore(UUID u) {
+        for (Player p : teamA) if (p.getUniqueId().equals(u)) return p;
+        for (Player p : teamB) if (p.getUniqueId().equals(u)) return p;
+        return pa;
+    }
+    /** nomi di una squadra: "A" oppure "A e B" */
+    public String nomi(boolean squadraA) {
+        StringBuilder sb = new StringBuilder();
+        for (Player p : squadra(squadraA)) { if (sb.length() > 0) sb.append(" e "); sb.append(p.getName()); }
+        return sb.toString();
+    }
+
+    /** punto di partenza di un giocatore: il compagno di squadra parte un po' di lato */
+    public Location spawnPer(Player p) {
+        boolean sa = isA(p.getUniqueId());
+        Location l = spawn(sa);
+        int idx = squadra(sa).indexOf(p);
+        if (idx > 0) l.add(idx % 2 == 1 ? 2 : -2, 0, 0);
+        return l;
+    }
 
     public int raggioBordo() { return kit.raggio; }
 
