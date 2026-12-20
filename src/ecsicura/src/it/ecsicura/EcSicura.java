@@ -450,42 +450,64 @@ public final class EcSicura extends JavaPlugin implements Listener {
         File copiaDb = new File(copia, "enderchests.mv.db");
         // lavoro su una seconda copia, cosi anche la copia di sicurezza resta intatta
         File lavoro = new File(getDataFolder(), "import-temp");
+        cancella(lavoro.toPath());
         lavoro.mkdirs();
         File dbLavoro = new File(lavoro, "enderchests.mv.db");
         Files.copy(copiaDb.toPath(), dbLavoro.toPath(), StandardCopyOption.REPLACE_EXISTING);
 
         // 2) driver H2 (scaricato da Paper tramite "libraries" nel plugin.yml)
         Class.forName("org.h2.Driver", true, getClass().getClassLoader());
-        String url = "jdbc:h2:" + new File(lavoro, "enderchests").getAbsolutePath() + ";MODE=MySQL";
-
         Map<UUID, String> nomi = new LinkedHashMap<>();
         Map<UUID, List<ItemStack>> roba = new LinkedHashMap<>();
         List<String> falliti = new ArrayList<>();
-        int righe = 0, overflow = 0;
-        try (Connection con = DriverManager.getConnection(url, "sa", "")) {
-            try (Statement st = con.createStatement(); ResultSet rs = st.executeQuery("SELECT player_uuid, player_name, chest_data FROM " + tab)) {
-                while (rs.next()) {
-                    righe++;
-                    String u = rs.getString(1);
-                    try {
-                        UUID id = UUID.fromString(u);
-                        nomi.put(id, rs.getString(2));
-                        List<ItemStack> l = roba.computeIfAbsent(id, k -> new ArrayList<>());
-                        for (ItemStack i : decodifica(rs.getString(3))) l.add(i); // tiene anche i null = posizioni
-                    } catch (Throwable t) { falliti.add(u); getLogger().severe("Import: non leggo la cassa di " + u + ": " + t); }
+        int[] cont = new int[2]; // righe, overflow
+        List<String> fonti = new ArrayList<>();
+        // a) database attuale (se rovinato si prova il recupero)
+        try {
+            int n = leggiDb(dbLavoro, new File(lavoro, "attuale"), tab, nomi, roba, falliti, cont);
+            fonti.add("database attuale: " + n + " casse");
+        } catch (Throwable t) {
+            getLogger().warning("Database attuale non leggibile: " + t);
+            fonti.add("database attuale: illeggibile (" + t.getClass().getSimpleName() + ")");
+        }
+        // b) ultimo backup di CustomEnderChest che si apre: aggiunge solo chi manca
+        File[] zips = new File(cecDir, "backups").listFiles((d, f) -> f.startsWith("backup_") && f.endsWith(".zip"));
+        if (zips != null && zips.length > 0) {
+            Arrays.sort(zips, Comparator.comparing(File::getName).reversed());
+            int prove = 0;
+            for (File z : zips) {
+                if (prove++ >= 10) break;
+                try {
+                    File dir = new File(lavoro, "bk" + prove);
+                    File mv = estraiBackup(z, dir);
+                    if (mv == null) continue;
+                    Map<UUID, String> n2 = new LinkedHashMap<>();
+                    Map<UUID, List<ItemStack>> r2 = new LinkedHashMap<>();
+                    List<String> f2 = new ArrayList<>();
+                    int[] c2 = new int[2];
+                    int n = leggiDb(mv, new File(dir, "db"), tab, n2, r2, f2, c2);
+                    int aggiunti = 0;
+                    for (Map.Entry<UUID, List<ItemStack>> e : r2.entrySet()) {
+                        if (roba.containsKey(e.getKey())) continue;
+                        roba.put(e.getKey(), e.getValue());
+                        nomi.put(e.getKey(), n2.get(e.getKey()));
+                        falliti.remove(e.getKey().toString());
+                        aggiunti++;
+                    }
+                    fonti.add(z.getName() + ": " + n + " casse, aggiunte " + aggiunti);
+                    break;
+                } catch (Throwable t) {
+                    getLogger().warning("Backup " + z.getName() + " non leggibile: " + t);
+                    fonti.add(z.getName() + ": illeggibile");
                 }
             }
-            try (Statement st = con.createStatement(); ResultSet rs = st.executeQuery("SELECT player_uuid, overflow_data FROM " + tab + "_overflow")) {
-                while (rs.next()) {
-                    String u = rs.getString(1);
-                    try {
-                        UUID id = UUID.fromString(u);
-                        List<ItemStack> l = roba.computeIfAbsent(id, k -> new ArrayList<>());
-                        for (ItemStack i : decodifica(rs.getString(2))) if (i != null) { l.add(i); overflow++; }
-                    } catch (Throwable t) { falliti.add(u); getLogger().severe("Import: non leggo l'overflow di " + u + ": " + t); }
-                }
-            } catch (SQLException noTab) { getLogger().info("Import: nessuna tabella overflow."); }
         }
+        for (String f : fonti) getLogger().info("Import - " + f);
+        if (roba.isEmpty() && falliti.isEmpty()) {
+            blocca("nessun dato leggibile ne nel database ne nei backup di CustomEnderChest: " + fonti);
+            return;
+        }
+        int righe = cont[0], overflow = cont[1];
 
         // 3) scrive i file (mai sopra un file che esiste gia)
         int scritti = 0, oggetti = 0;
@@ -520,9 +542,112 @@ public final class EcSicura extends JavaPlugin implements Listener {
         y.set("risultato", ris);
         y.set("quando", quando);
         y.set("falliti", falliti);
+        y.set("fonti", fonti);
         y.save(marker);
         getLogger().info("Import da CustomEnderChest: " + ris);
-        try { for (File f : Objects.requireNonNull(lavoro.listFiles())) f.delete(); lavoro.delete(); } catch (Throwable ignored) { }
+        try { cancella(lavoro.toPath()); } catch (Throwable ignored) { }
+    }
+
+    /** apre un .mv.db (copia) e legge tutte le casse; se e rovinato usa lo strumento di recupero di H2 */
+    private int leggiDb(File mvDb, File dir, String tab, Map<UUID, String> nomi, Map<UUID, List<ItemStack>> roba,
+                        List<String> falliti, int[] cont) throws Exception {
+        dir.mkdirs();
+        File base = new File(dir, "enderchests.mv.db");
+        if (!base.getCanonicalPath().equals(mvDb.getCanonicalPath()))
+            Files.copy(mvDb.toPath(), base.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        String url = "jdbc:h2:" + new File(dir, "enderchests").getAbsolutePath() + ";MODE=MySQL";
+        try {
+            return leggiTabelle(url, tab, nomi, roba, falliti, cont);
+        } catch (Throwable primo) {
+            getLogger().warning("Database rovinato (" + primo.getMessage() + "), provo il recupero...");
+            Class<?> rec = Class.forName("org.h2.tools.Recover", true, getClass().getClassLoader());
+            rec.getMethod("execute", String.class, String.class).invoke(null, dir.getAbsolutePath(), "enderchests");
+            File sql = new File(dir, "enderchests.h2.sql");
+            if (!sql.exists()) throw new IOException("recupero senza risultato");
+            File rdir = new File(dir, "recuperato");
+            rdir.mkdirs();
+            String url2 = "jdbc:h2:" + new File(rdir, "rec").getAbsolutePath();
+            Class<?> rs = Class.forName("org.h2.tools.RunScript", true, getClass().getClassLoader());
+            rs.getMethod("execute", String.class, String.class, String.class, String.class, java.nio.charset.Charset.class, boolean.class)
+                    .invoke(null, url2, "sa", "", sql.getAbsolutePath(), StandardCharsets.UTF_8, true);
+            int n = leggiTabelle(url2, tab, nomi, roba, falliti, cont);
+            getLogger().info("Recupero riuscito: " + n + " casse.");
+            return n;
+        }
+    }
+
+    private int leggiTabelle(String url, String tab, Map<UUID, String> nomi, Map<UUID, List<ItemStack>> roba,
+                             List<String> falliti, int[] cont) throws Exception {
+        Map<UUID, String> n1 = new LinkedHashMap<>();
+        Map<UUID, List<ItemStack>> r1 = new LinkedHashMap<>();
+        List<String> f1 = new ArrayList<>();
+        int righe = 0, over = 0;
+        try (Connection con = DriverManager.getConnection(url, "sa", "")) {
+            try (Statement st = con.createStatement(); ResultSet rs = st.executeQuery("SELECT player_uuid, player_name, chest_data FROM " + tab)) {
+                while (rs.next()) {
+                    righe++;
+                    String u = rs.getString(1);
+                    try {
+                        UUID id = UUID.fromString(u);
+                        n1.put(id, rs.getString(2));
+                        List<ItemStack> l = r1.computeIfAbsent(id, k -> new ArrayList<>());
+                        for (ItemStack i : decodifica(rs.getString(3))) l.add(i);
+                    } catch (Throwable t) { f1.add(u); getLogger().severe("Import: non leggo la cassa di " + u + ": " + t); }
+                }
+            }
+            try (Statement st = con.createStatement(); ResultSet rs = st.executeQuery("SELECT player_uuid, overflow_data FROM " + tab + "_overflow")) {
+                while (rs.next()) {
+                    String u = rs.getString(1);
+                    try {
+                        UUID id = UUID.fromString(u);
+                        List<ItemStack> l = r1.computeIfAbsent(id, k -> new ArrayList<>());
+                        for (ItemStack i : decodifica(rs.getString(2))) if (i != null) { l.add(i); over++; }
+                    } catch (Throwable t) { f1.add(u); getLogger().severe("Import: non leggo l'overflow di " + u + ": " + t); }
+                }
+            } catch (SQLException noTab) { getLogger().info("Import: nessuna tabella overflow."); }
+        }
+        nomi.putAll(n1); roba.putAll(r1);
+        for (String f : f1) if (!falliti.contains(f)) falliti.add(f);
+        cont[0] += righe; cont[1] += over;
+        return r1.size();
+    }
+
+    /** backup_xxx.zip -> data/h2_database_backup.zip -> enderchests.mv.db */
+    private static File estraiBackup(File zip, File dir) throws IOException {
+        dir.mkdirs();
+        File interno = new File(dir, "interno.zip");
+        boolean trovato = false;
+        try (java.util.zip.ZipInputStream z = new java.util.zip.ZipInputStream(new FileInputStream(zip))) {
+            for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
+                if (e.getName().endsWith(".zip")) { Files.copy(z, interno.toPath(), StandardCopyOption.REPLACE_EXISTING); trovato = true; break; }
+                if (e.getName().endsWith(".mv.db")) {
+                    File out = new File(dir, "enderchests.mv.db");
+                    Files.copy(z, out.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                    return out;
+                }
+            }
+        }
+        if (!trovato) return null;
+        try (java.util.zip.ZipInputStream z = new java.util.zip.ZipInputStream(new FileInputStream(interno))) {
+            for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
+                if (e.getName().endsWith(".mv.db")) {
+                    File out = new File(dir, "enderchests.mv.db");
+                    Files.copy(z, out.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                    return out;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static void cancella(Path p) throws IOException {
+        if (!Files.exists(p)) return;
+        try (java.util.stream.Stream<Path> s = Files.walk(p)) {
+            List<Path> l = new ArrayList<>();
+            s.forEach(l::add);
+            Collections.reverse(l);
+            for (Path x : l) Files.deleteIfExists(x);
+        }
     }
 
     private static void copiaCartella(Path da, Path a) throws IOException {
