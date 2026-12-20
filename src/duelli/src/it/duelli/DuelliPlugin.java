@@ -539,7 +539,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
             if (kit.sumo()) p.sendMessage(P + "§eSpingi l'avversario giù dalla piattaforma! Chi cade perde.");
             if (kit.rush()) p.sendMessage(P + "§eFai il ponte ed entra nel §fportale §edell'avversario! La lana sparisce dopo 3 secondi. Se cadi rinasci subito.");
             if (kit.bridge()) p.sendMessage(P + "§eCorri sul ponte ed entra nel §fportale §edell'avversario! Chi segna §f3 punti §evince. Se muori rinasci subito alla base.");
-            if (kit.orbital()) p.sendMessage(P + "§eMira l'avversario e usa la canna: §f8 TNT §esubito! Hai §f5 totem§e: vince chi uccide.");
+            if (kit.orbital()) p.sendMessage(P + "§eMira l'avversario e usa la canna: §f8 TNT §esubito! Inventario pieno di totem, ricarica 1s: vince chi uccide.");
             if (!kit.sumo() && !kit.combo() && kit != Kit.CRYSTAL && kit != Kit.ORBITAL) p.sendMessage(P + "§7Con la spada in mano: §fclick destro §7= difesa (blocchi i colpi).");
         }
 
@@ -1270,8 +1270,8 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         if (d.stato != Duello.Stato.COMBATTIMENTO) return;
         long ora = System.currentTimeMillis();
         Long ult = ultimoOrbital.get(p.getUniqueId());
-        if (ult != null && ora - ult < 4000) {
-            p.sendMessage(P + "§cRicarica: §f" + ((4000 - (ora - ult)) / 1000 + 1) + "s");
+        if (ult != null && ora - ult < 1000) {
+            p.sendMessage(P + "§cRicarica: §f1s");
             return;
         }
         Location punto = null;

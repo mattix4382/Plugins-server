@@ -203,8 +203,20 @@ public final class BountyPlugin extends JavaPlugin implements Listener {
         try (OutputStream out = new FileOutputStream(file)) { pr.store(out, "Taglie"); } catch (Exception ignored) { }
     }
 
+    /** soldi corti: 1.5k, 2.3m, 1b */
     static String formato(double v) {
-        return new DecimalFormat("#,##0.##", new DecimalFormatSymbols(Locale.ITALY)).format(v) + "$";
+        double a = Math.abs(v);
+        String s;
+        if (a >= 999_995_000) s = corto(v / 1e9) + "b";
+        else if (a >= 999_995) s = corto(v / 1e6) + "m";
+        else if (a >= 1000) s = corto(v / 1e3) + "k";
+        else s = corto(v);
+        return s + "$";
+    }
+    private static String corto(double x) {
+        String s = String.format(Locale.ROOT, "%.2f", x);
+        if (s.contains(".")) s = s.replaceAll("0+$", "").replaceAll("\\.$", "");
+        return s;
     }
 
     /** "500", "10k", "1.5m" - ritorna -1 se non valido. */

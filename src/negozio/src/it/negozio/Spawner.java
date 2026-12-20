@@ -35,7 +35,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 /**
  * Spawner del server: non fanno uscire mob, producono direttamente i drop (anche se nessuno è vicino).
- * Ogni spawner ripaga il suo prezzo in circa 1 ora (se vendi tutto).
+ * Ogni spawner ripaga il suo prezzo in circa 2 settimane di attivita (se vendi tutto).
  * Click destro = menu con i drop, "Vendi tutto" e "Raccogli tutto". Si rompono con qualsiasi piccone.
  */
 final class Spawner implements Listener {
@@ -103,7 +103,7 @@ final class Spawner implements Listener {
         List<String> lore = new ArrayList<>();
         lore.add("§7Non fa uscire mob: produce §fdirettamente i drop§7.");
         lore.add("§7Lavora sempre, anche se sei lontano.");
-        lore.add("§7Rende circa §a" + NegozioPlugin.soldi(NegozioPlugin.netto(t.prezzo * RESA)) + "§7 all'ora.");
+        lore.add("§7Rende circa §a" + NegozioPlugin.soldi(NegozioPlugin.netto(orarioLordo(t))) + "§7 all'ora.");
         lore.add("");
         lore.add("§eClick destro sullo spawner: §fmenu dei drop");
         lore.add("§eSi rompe con qualsiasi piccone.");
@@ -140,8 +140,11 @@ final class Spawner implements Listener {
     }
 
     /** quanti pezzi al minuto di quel drop (per 1 spawner) */
-    static final double RESA = 1.35; // prezzo pagato (con tasse) / guadagno netto = 1,5 ore
-    private double alMinuto(Tipo t, int i) { return RESA * t.prezzo * t.parte[i] / prezzo(t.drop[i]) / 60.0; }
+    /** ore di attivita per ripagare lo spawner (2 settimane) */
+    static final double ORE_RIPAGA = 14 * 24;
+    /** valore lordo prodotto all'ora da 1 spawner: venduto (meno la tassa) ripaga il prezzo in ORE_RIPAGA */
+    private double orarioLordo(Tipo t) { return plugin.prezzoSpawnerPagato(t) / ORE_RIPAGA / (1 - NegozioPlugin.TASSA); }
+    private double alMinuto(Tipo t, int i) { return orarioLordo(t) * t.parte[i] / prezzo(t.drop[i]) / 60.0; }
 
     private void produci() {
         for (Dati d : spawner.values()) {
@@ -315,8 +318,8 @@ final class Spawner implements Listener {
         List<String> info = new ArrayList<>();
         info.add("§7Spawner: §f" + d.quanti);
         for (int i = 0; i < d.tipo.drop.length; i++)
-            info.add("§7" + Ordini.nome(Material.matchMaterial(d.tipo.drop[i])) + ": §f" + Math.round(alMinuto(d.tipo, i) * 60 * d.quanti) + "§7/ora");
-        info.add("§7Rende: §a" + NegozioPlugin.soldi(NegozioPlugin.netto(d.tipo.prezzo * RESA * d.quanti)) + "§7/ora");
+            info.add("§7" + Ordini.nome(Material.matchMaterial(d.tipo.drop[i])) + ": §f" + String.format(java.util.Locale.ROOT, "%.1f", alMinuto(d.tipo, i) * 60 * d.quanti) + "§7/ora");
+        info.add("§7Rende: §a" + NegozioPlugin.soldi(NegozioPlugin.netto(orarioLordo(d.tipo) * d.quanti)) + "§7/ora");
         info.add("§7Nessun limite: accumula per sempre.");
         inv.setItem(47, icona(Material.SPAWNER, "§d§lSpawner " + d.tipo.nome, info.toArray(new String[0])));
         inv.setItem(49, icona(Material.EMERALD, "§a§lVendi tutto", "§7Valore: §a" + NegozioPlugin.soldi(NegozioPlugin.netto(valore(d))) + " §7(tassa 20%)"));

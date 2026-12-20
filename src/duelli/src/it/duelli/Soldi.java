@@ -43,9 +43,20 @@ public class Soldi {
         try { e.depositPlayer(p, q); } catch (Throwable ignored) { }
     }
 
+    /** soldi corti: 1.5k, 2.3m, 1b */
     public static String formato(double v) {
-        DecimalFormat f = new DecimalFormat("#,##0.##", new DecimalFormatSymbols(Locale.ITALY));
-        return f.format(v) + "$";
+        double a = Math.abs(v);
+        String s;
+        if (a >= 999_995_000) s = corto(v / 1e9) + "b";
+        else if (a >= 999_995) s = corto(v / 1e6) + "m";
+        else if (a >= 1000) s = corto(v / 1e3) + "k";
+        else s = corto(v);
+        return s + "$";
+    }
+    private static String corto(double x) {
+        String s = String.format(Locale.ROOT, "%.2f", x);
+        if (s.contains(".")) s = s.replaceAll("0+$", "").replaceAll("\\.$", "");
+        return s;
     }
 
     /** Legge "500", "10k", "1.5m". Ritorna -1 se non valido. */

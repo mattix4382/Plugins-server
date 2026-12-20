@@ -286,6 +286,27 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         getLogger().info("Negozio v12: " + blocchi + " blocchi x3, " + altri + " altri prodotti +40%.");
     }
 
+    // v13: spawner x3, Orbital 100m, Mini Orbital 30m (prezzi senza tasse). Una volta sola.
+    private void aggiornaConfig13() {
+        if (getConfig().getInt("versione-config") >= 13) return;
+        for (Spawner.Tipo t : Spawner.Tipo.values()) {
+            String k = "spawner." + t.name().toLowerCase(java.util.Locale.ROOT) + ".compra";
+            double c = getConfig().contains(k) ? getConfig().getDouble(k) : Math.round(t.prezzo * MOLT_SPAWNER);
+            getConfig().set(k, (long) Math.round(c * 3));
+        }
+        if (getConfig().contains("speciali.orbital")) getConfig().set("speciali.orbital.compra", 100_000_000L);
+        if (getConfig().contains("speciali.orbital_mini")) getConfig().set("speciali.orbital_mini.compra", 30_000_000L);
+        getConfig().set("versione-config", 13);
+        saveConfig();
+        getLogger().info("Negozio v13: spawner x3, Orbital 100m, Mini Orbital 30m.");
+    }
+
+    /** quanto si paga davvero uno spawner nel negozio (tasse comprese) */
+    double prezzoSpawnerPagato(Spawner.Tipo t) {
+        String k = "spawner." + t.name().toLowerCase(java.util.Locale.ROOT) + ".compra";
+        return conTassa(getConfig().contains(k) ? getConfig().getDouble(k) : Math.round(t.prezzo * MOLT_SPAWNER));
+    }
+
     // Aggiorna da solo un config.yml vecchio (versione 1) aggiungendo il totem.
     // Lo fa una volta sola: se poi togli il totem a mano, non torna.
     private void aggiornaConfig() {
@@ -297,6 +318,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         aggiornaConfig10();
         aggiornaConfig11();
         aggiornaConfig12();
+        aggiornaConfig13();
     }
 
     /** tutti i libri incantati, ogni livello: {id, nome, livello max, prezzo del livello max, sacro} */
@@ -539,7 +561,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             o.rimborso = Math.round(o.compra * RIMBORSO * 100) / 100.0;
             o.nome = "§d§lSpawner " + tp.nome;
             o.descrizione.add("§7Produce i drop da solo, anche se sei lontano.");
-            o.descrizione.add("§7Si ripaga in circa §a2 ore§7 (tasse incluse).");
+            o.descrizione.add("§7Si ripaga in circa §a2 settimane§7 di attivita (tasse incluse).");
             offerte.add(o);
         }
         // posizione di ogni oggetto dentro la sua categoria
@@ -573,9 +595,20 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         getLogger().info("Prezzi di vendita caricati: " + prezziVendita.size() + " oggetti.");
     }
 
+    /** soldi corti: 1.5k, 2.3m, 1b */
     static String soldi(double v) {
-        if (v == Math.floor(v)) return String.format("%,d", (long) v).replace(',', '.') + "$";
-        return String.format("%.2f", v) + "$";
+        double a = Math.abs(v);
+        String s;
+        if (a >= 999_995_000) s = corto(v / 1e9) + "b";
+        else if (a >= 999_995) s = corto(v / 1e6) + "m";
+        else if (a >= 1000) s = corto(v / 1e3) + "k";
+        else s = v == Math.floor(v) ? String.valueOf((long) v) : String.format(java.util.Locale.ROOT, "%.2f", v);
+        return s + "$";
+    }
+    private static String corto(double x) {
+        String s = String.format(java.util.Locale.ROOT, "%.2f", x);
+        if (s.contains(".")) s = s.replaceAll("0+$", "").replaceAll("\\.$", "");
+        return s;
     }
 
     private static ItemStack bottone(Material m, String nome, List<String> lore) {

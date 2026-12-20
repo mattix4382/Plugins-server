@@ -27,7 +27,7 @@ public enum Kit {
     NODEBUFF("NoDebuff", "splash_potion", "Pozioni di cura splash, perle e spada", "grass_block", 26, 11, 600),
     BATTLE_RUSH("Battle Rush", "shears", "Spingi giu l'altro ed entra nel suo portale! Nessun danno, la lana sparisce", "grass_block", 26, 18, 600),
     BRIDGE("The Bridge", "blue_terracotta", "Corri sul ponte e segna 3 volte nel portale nemico", "grass_block", 26, 18, 900),
-    ORBITAL("Orbital Fight", "fishing_rod", "Mira con la canna: 8 TNT! Hai 5 totem, vince chi uccide", "grass_block", 22, 14, 600),
+    ORBITAL("Orbital Fight", "fishing_rod", "Mira con la canna: 8 TNT ogni secondo! Inventario pieno di totem", "grass_block", 22, 14, 600),
     GAPPLE("Gapple", "golden_apple", "Tante mele d'oro e mele incantate", "grass_block", 26, 12, 600),
     CRYSTAL("Crystal", "end_crystal", "Piazza gigante di un castello: cristalli, ancore (si scava fino a 50 blocchi), totem", "stone_bricks", 36, 16, 600),
     MACE("Mace", "mace", "Mazza, cariche di vento e netherite", "grass_block", 20, 12, 600),
@@ -269,7 +269,7 @@ public enum Kit {
                 }
                 metti(inv, 0, canna);
                 inv.setItemInOffHand(it("totem_of_undying", 1));
-                for (int s = 5; s <= 8; s++) metti(inv, s, it("totem_of_undying", 1));
+                for (int s = 1; s < 36; s++) metti(inv, s, it("totem_of_undying", 1)); // inventario pieno di totem
             }
             case BATTLE_RUSH -> {
                 int colore = squadraA ? 0xB02E26 : 0x3C44AA;
