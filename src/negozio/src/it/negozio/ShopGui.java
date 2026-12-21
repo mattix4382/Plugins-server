@@ -789,6 +789,16 @@ final class ShopGui implements Listener {
         if (k == null || it == null || it.getType() == Material.AIR) return;
         String n = it.getType().name().toLowerCase(Locale.ROOT);
         if (n.contains("potion") || n.equals("tipped_arrow") || n.equals("enchanted_book") || n.endsWith("shulker_box")) { p.sendMessage(K + "§cQuesto oggetto non si può copiare."); return; }
+        Stato x = daOggetto(it);
+        if (totale(x) <= 0) { p.sendMessage(K + "§cQuesto oggetto non è nello shop."); return; }
+        int libero = -1; for (int i = 0; i < 27; i++) if (k.slot[i] == null) { libero = i; break; }
+        if (libero < 0) { p.sendMessage(K + "§cIl kit è pieno."); return; }
+        k.slot[libero] = codifica(x);
+        apriKitEdit(p);
+    }
+
+    /** legge oggetto, quantita, incantesimi e trim da un item */
+    static Stato daOggetto(ItemStack it) {
         Stato x = new Stato();
         x.oggetto = it.getType();
         x.qta = Math.max(1, Math.min(it.getAmount(), it.getType().getMaxStackSize()));
@@ -810,11 +820,14 @@ final class ShopGui implements Listener {
                 } catch (NoSuchMethodException ignored) { }
             }
         } catch (Throwable ignored) { }
-        if (totale(x) <= 0) { p.sendMessage(K + "§cQuesto oggetto non è nello shop."); return; }
-        int libero = -1; for (int i = 0; i < 27; i++) if (k.slot[i] == null) { libero = i; break; }
-        if (libero < 0) { p.sendMessage(K + "§cIl kit è pieno."); return; }
-        k.slot[libero] = codifica(x);
-        apriKitEdit(p);
+        return x;
+    }
+
+    /** quanto vale 1 pezzo nello shop/shopgui (tassa compresa), -1 se non si compra */
+    double prezzoShop(ItemStack it) {
+        Stato x = daOggetto(it);
+        x.qta = 1;
+        return prezzoUno(x);
     }
 
     private static String chiave(Object o) throws Exception {

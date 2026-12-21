@@ -1,5 +1,5 @@
 name: Negozio
-version: 1.21.0
+version: 1.22.0
 main: it.negozio.NegozioPlugin
 api-version: '1.21'
 depend: [Vault]
@@ -27,6 +27,9 @@ commands:
     description: Dai uno spawner (admin)
     usage: /spawner give <giocatore> <tipo> [quanti]
     permission: negozio.admin
+  kit:
+    description: I tuoi kit
+    aliases: [kits]
   puff:
     description: Dai una Puff (admin)
     usage: /puff give <giocatore>

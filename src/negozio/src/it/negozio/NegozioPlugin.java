@@ -163,6 +163,18 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         Bukkit.getPluginManager().registerEvents(ordini, this);
         shopGui = new ShopGui(this);
         Bukkit.getPluginManager().registerEvents(shopGui, this);
+        // /kit nostro al posto di quello di Essentials, cosi non e' rosso in chat
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            try {
+                Object srv = Bukkit.class.getMethod("getServer").invoke(null);
+                Object cm = srv.getClass().getMethod("getCommandMap").invoke(srv);
+                @SuppressWarnings("unchecked")
+                Map<String, Object> known = (Map<String, Object>) cm.getClass().getMethod("getKnownCommands").invoke(cm);
+                Object mio = org.bukkit.plugin.java.JavaPlugin.class.getMethod("getCommand", String.class).invoke(this, "kit");
+                if (mio != null) { known.put("kit", mio); known.put("kits", mio); }
+                for (Player p : Bukkit.getOnlinePlayers()) try { p.getClass().getMethod("updateCommands").invoke(p); } catch (Throwable ignored) { }
+            } catch (Throwable ex) { getLogger().warning("Non riesco a prendere /kit: " + ex); }
+        }, 60L);
         spawnerMgr = new Spawner(this);
         Bukkit.getPluginManager().registerEvents(spawnerMgr, this);
         carica(); // ora ci sono anche gli spawner nel negozio
@@ -922,6 +934,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         }
         if (command.getName().equalsIgnoreCase("order")) return ordini.comando(p, args);
         if (command.getName().equalsIgnoreCase("shopgui")) { shopGui.apri(p); return true; }
+        if (command.getName().equalsIgnoreCase("kit")) { shopGui.apriKits(p); return true; }
         if (command.getName().equalsIgnoreCase("worth")) {
             ItemStack h = p.getInventory().getItemInMainHand();
             if (h == null || h.getType() == Material.AIR) { p.sendMessage("§7Tieni in mano un oggetto per vedere quanto vale."); return true; }
@@ -1015,8 +1028,14 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     }
 
     /** valore di 1 pezzo normale (lordo, prima della tassa) */
+    /** rivendendo prendi l'80% di quanto costa comprarlo (gia tolta la tassa) */
+    static final double RIVENDI = 0.80;
+    static double daCompra(double compra) { return compra * RIVENDI / (1 - TASSA); }
+
     double valoreBase(Material m) {
         if (m == null) return -1;
+        double c = compraNegozio(m);
+        if (c > 0) return daCompra(c);
         double v = vendiConfig(m);
         if (v > 0) return v;
         Double a = prezziAuto.get(m);
@@ -1077,11 +1096,21 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             if (!meta.getPersistentDataContainer().isEmpty()) return -1;
         } catch (Throwable t) { return -1; }
         double v = Math.max(0, valoreBase(m));
+        boolean daShop = false;
+        try {
+            boolean ench = !meta.getEnchants().isEmpty();
+            boolean trim = false;
+            try { trim = meta.getClass().getMethod("getTrim").invoke(meta) != null; } catch (Throwable ignored) { }
+            if ((ench || trim) && !(meta instanceof org.bukkit.inventory.meta.EnchantmentStorageMeta)) {
+                double ps = shopGui.prezzoShop(s);
+                if (ps > 0) { v = daCompra(ps); daShop = true; }
+            }
+        } catch (Throwable ignored) { }
         try {
             if (meta instanceof org.bukkit.inventory.meta.Damageable d && d.hasDamage() && m.getMaxDurability() > 0)
                 v *= Math.max(0.1, 1 - d.getDamage() / (double) m.getMaxDurability());
         } catch (Throwable ignored) { }
-        try {
+        if (!daShop) try {
             for (Map.Entry<org.bukkit.enchantments.Enchantment, Integer> e : meta.getEnchants().entrySet())
                 v += valoreIncantesimo(e.getKey().getKey().getKey(), e.getValue());
             if (meta instanceof org.bukkit.inventory.meta.EnchantmentStorageMeta em)
