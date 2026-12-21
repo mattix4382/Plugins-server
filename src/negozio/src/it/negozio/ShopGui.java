@@ -25,7 +25,7 @@ final class ShopGui implements Listener {
 
     static final String P = "§6Shop §8» §7";
     static final String K = "§6Kit §8» §7";
-    static final int SPAZI = 45, MAX_KIT = 9;
+    static final int SPAZI = 45, MAX_KIT = 18;
     private final NegozioPlugin plugin;
     /** oggetto che stai creando adesso */
     private final Map<UUID, Stato> stati = new HashMap<>();
@@ -155,6 +155,7 @@ final class ShopGui implements Listener {
         try { it.setAmount(Math.max(1, Math.min(s.qta, s.oggetto.getMaxStackSize()))); } catch (Throwable ignored) { }
         ItemMeta m = it.getItemMeta();
         if (m != null) {
+            if (!s.ench.isEmpty()) NegozioPlugin.luccica(m);
             List<String> lore = righe(s);
             lore.add("");
             lore.addAll(extra);
@@ -341,9 +342,9 @@ final class ShopGui implements Listener {
         memo.clear();
         Menu h = new Menu("main");
         boolean mod = modifica.contains(p.getUniqueId());
-        Inventory inv = Bukkit.createInventory(h, 54, mod ? "§8Clicca per togliere" : "§8I tuoi oggetti");
+        Inventory inv = Bukkit.createInventory(h, 54, mod ? "§c§lTOGLI OGGETTI" : "§8§lOGGETTI INCANTATI");
         h.inv = inv;
-        ItemStack vuoto = bottone("gray_stained_glass_pane", mod ? " " : "§7+ Aggiungi", null);
+        ItemStack vuoto = bottone("gray_stained_glass_pane", mod ? " " : "§a§l+ §aAggiungi", null);
         TreeMap<Integer, String> sp = spazi(p.getUniqueId());
         for (int i = 0; i < SPAZI; i++) {
             Stato x = sp.containsKey(i) ? decodifica(sp.get(i)) : null;
@@ -358,8 +359,8 @@ final class ShopGui implements Listener {
     }
 
     static final String[][] CATEGORIE = {
-        {"armature", "diamond_chestplate", "§fArmature"}, {"armi", "diamond_sword", "§fArmi"},
-        {"attrezzi", "diamond_pickaxe", "§fAttrezzi"}, {"altro", "totem_of_undying", "§fAltro"}};
+        {"armature", "diamond_chestplate", "§b§lArmature"}, {"armi", "diamond_sword", "§c§lArmi"},
+        {"attrezzi", "diamond_pickaxe", "§e§lAttrezzi"}, {"altro", "totem_of_undying", "§6§lAltro"}};
     static final int[] POS_CAT = {10, 12, 14, 16};
 
     void apriCategorie(Player p) {
@@ -367,11 +368,11 @@ final class ShopGui implements Listener {
         Menu h = new Menu("categorie");
         Inventory inv = Bukkit.createInventory(h, 27, s != null && s.perKit ? "§8Aggiungi al kit" : "§8Scegli");
         h.inv = inv;
-        ItemStack v = bottone("gray_stained_glass_pane", " ", null);
+        ItemStack v = bottone("black_stained_glass_pane", " ", null);
         for (int i = 0; i < 27; i++) inv.setItem(i, v);
         for (int i = 0; i < CATEGORIE.length; i++) inv.setItem(POS_CAT[i], bottone(CATEGORIE[i][1], CATEGORIE[i][2], null));
         inv.setItem(4, bottone("spyglass", "§fCerca", List.of("§8Scrivi il nome in chat")));
-        inv.setItem(22, bottone("oak_door", "§7« Indietro", null));
+        inv.setItem(22, bottone("oak_door", "§c« Indietro", null));
         p.openInventory(inv);
     }
 
@@ -441,7 +442,7 @@ final class ShopGui implements Listener {
         if (pagina > 0) inv.setItem(45, bottone("arrow", "§7«", null));
         if (pagina < pagine - 1) inv.setItem(53, bottone("arrow", "§7»", null));
         inv.setItem(47, bottone("spyglass", "§fCerca", null));
-        inv.setItem(49, bottone("oak_door", "§7« Indietro", null));
+        inv.setItem(49, bottone("oak_door", "§c« Indietro", null));
         p.openInventory(inv);
     }
 
@@ -486,11 +487,11 @@ final class ShopGui implements Listener {
             inv.setItem(40, q);
         } 
         riempiFondo(inv);
-        inv.setItem(45, bottone("oak_door", "§7« Indietro", null));
+        inv.setItem(45, bottone("oak_door", "§c« Indietro", null));
         if (armatura(s.oggetto)) inv.setItem(47, bottone("smithing_table", "§fTrim", List.of(s.modello != null && s.materiale != null ? "§7" + s.modello + " · " + s.materiale : "§8nessuno")));
         ItemStack ant = ItemStack.of(s.oggetto);
         ItemMeta am = ant.getItemMeta();
-        if (am != null) { am.setLore(righe(s)); ant.setItemMeta(am); }
+        if (am != null) { am.setLore(righe(s)); if (!s.ench.isEmpty()) NegozioPlugin.luccica(am); ant.setItemMeta(am); }
         inv.setItem(49, ant);
         inv.setItem(53, bottone("lime_concrete", s.perKit ? "§aMetti nel kit" : "§aSalva", List.of("§a" + NegozioPlugin.soldi(totale(s)))));
         p.openInventory(inv);
@@ -511,7 +512,7 @@ final class ShopGui implements Listener {
         }
         riempiFondo(inv);
         inv.setItem(45, bottone("barrier", "§cNiente trim", null));
-        inv.setItem(49, bottone("oak_door", "§7« Indietro", null));
+        inv.setItem(49, bottone("oak_door", "§c« Indietro", null));
         p.openInventory(inv);
     }
 
@@ -530,14 +531,15 @@ final class ShopGui implements Listener {
             inv.setItem(i++, bottone(icona, (t[0].equals(s.materiale) ? "§a" : "§f") + t[0], List.of("§a" + NegozioPlugin.soldi(pr))));
         }
         riempiFondo(inv);
-        inv.setItem(49, bottone("oak_door", "§7« Indietro", null));
+        inv.setItem(49, bottone("oak_door", "§c« Indietro", null));
         p.openInventory(inv);
     }
 
     // ===================== MENU KIT =====================
 
-    static final int[] POS_KIT = {10, 11, 12, 13, 14, 15, 16, 21, 23};
-    static final String[] COLORI = {"black", "gray", "red", "blue", "green", "brown", "cyan", "light_gray", "white"};
+    static final int[] POS_KIT = {9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26};
+    static final String[] COLORI = {"black", "red", "orange", "yellow", "lime", "green", "cyan", "light_blue", "blue", "purple", "brown", "gray", "light_gray", "white"};
+    static String colore(int i) { return COLORI[Math.floorMod(i, COLORI.length)]; }
 
     double prezzoKit(Kit k) {
         double t = 0;
@@ -549,19 +551,19 @@ final class ShopGui implements Listener {
     void apriKits(Player p) {
         memo.clear();
         Menu h = new Menu("kits");
-        Inventory inv = Bukkit.createInventory(h, 36, "§8I tuoi kit");
+        Inventory inv = Bukkit.createInventory(h, 45, "§8§lI TUOI KIT");
         h.inv = inv;
-        ItemStack v = bottone("gray_stained_glass_pane", " ", null);
-        for (int i = 0; i < 36; i++) inv.setItem(i, v);
+        ItemStack v = bottone("black_stained_glass_pane", " ", null);
+        for (int i = 0; i < 45; i++) inv.setItem(i, v);
         TreeMap<Integer, Kit> km = kitDi(p.getUniqueId());
         for (int i = 0; i < MAX_KIT; i++) {
             Kit k = km.get(i);
-            if (k == null) { inv.setItem(POS_KIT[i], bottone("light_gray_stained_glass_pane", "§7+ Nuovo kit", null)); continue; }
+            if (k == null) { inv.setItem(POS_KIT[i], bottone("gray_stained_glass_pane", "§a§l+ §aNuovo kit", null)); continue; }
             int n = 0; for (String c : k.slot) if (c != null) n++;
-            inv.setItem(POS_KIT[i], bottone(COLORI[i] + "_shulker_box", "§f" + k.nome,
+            inv.setItem(POS_KIT[i], bottone(colore(i) + "_shulker_box", "§6§l" + k.nome,
                 List.of("§a" + NegozioPlugin.soldi(prezzoKit(k)) + " §8· " + n + " oggetti", "§8Sinistro compra · Destro modifica")));
         }
-        inv.setItem(31, bottone("oak_door", "§7« Shop", null));
+        inv.setItem(40, bottone("oak_door", "§c« Shop", null));
         p.openInventory(inv);
     }
 
@@ -570,17 +572,17 @@ final class ShopGui implements Listener {
         if (k == null) { apriKits(p); return; }
         memo.clear();
         Menu h = new Menu("kitedit");
-        Inventory inv = Bukkit.createInventory(h, 45, "§8Kit: " + k.nome);
+        Inventory inv = Bukkit.createInventory(h, 45, "§8§lKIT §8» " + k.nome);
         h.inv = inv;
-        ItemStack vuoto = bottone("light_gray_stained_glass_pane", "§7+ Aggiungi", null);
+        ItemStack vuoto = bottone("gray_stained_glass_pane", "§a§l+ §aAggiungi", null);
         for (int i = 0; i < 27; i++) {
             Stato x = decodifica(k.slot[i]);
             inv.setItem(i, x != null ? icona(x, List.of("§cClick: togli")) : vuoto);
         }
-        ItemStack v = bottone("gray_stained_glass_pane", " ", null);
+        ItemStack v = bottone("black_stained_glass_pane", " ", null);
         for (int i = 27; i < 45; i++) inv.setItem(i, v);
         boolean esiste = kitDi(p.getUniqueId()).containsKey(k.idx);
-        inv.setItem(36, bottone("oak_door", "§7« Indietro", null));
+        inv.setItem(36, bottone("oak_door", "§c« Indietro", null));
         inv.setItem(38, bottone("name_tag", "§fNome", List.of("§7" + k.nome)));
         inv.setItem(40, bottone("gold_ingot", "§a" + NegozioPlugin.soldi(prezzoKit(k)), null));
         if (esiste) inv.setItem(42, bottone("lava_bucket", "§cElimina kit", null));
@@ -606,7 +608,7 @@ final class ShopGui implements Listener {
             cont.append("}}");
         }
         String nome = k.nome.replace("\\", "").replace("\"", "");
-        String cmd = "minecraft:give " + p.getName() + " minecraft:" + COLORI[Math.max(0, Math.min(8, k.idx))] + "_shulker_box[minecraft:custom_name={text:\"" + nome + "\",color:\"gold\",italic:false},minecraft:container=[" + cont + "]] 1";
+        String cmd = "minecraft:give " + p.getName() + " minecraft:" + colore(k.idx) + "_shulker_box[minecraft:custom_name={text:\"" + nome + "\",color:\"gold\",italic:false},minecraft:container=[" + cont + "]] 1";
         boolean ok;
         try { ok = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd); } catch (Throwable ex) { ok = false; }
         if (!ok) {
@@ -749,7 +751,7 @@ final class ShopGui implements Listener {
                     compraKit(p, k);
                     return;
                 }
-                if (raw == 31) plugin.apriShop(p);
+                if (raw == 40) plugin.apriShop(p);
             }
             case "kitedit" -> {
                 Kit k = bozze.get(u);
@@ -855,7 +857,7 @@ final class ShopGui implements Listener {
     // ===================== UTILI =====================
 
     private static void riempiFondo(Inventory inv) {
-        ItemStack v = bottone("gray_stained_glass_pane", " ", null);
+        ItemStack v = bottone("black_stained_glass_pane", " ", null);
         for (int i = 45; i < 54; i++) inv.setItem(i, v);
     }
     private static ItemStack bottone(String mat, String nome, List<String> lore) {

@@ -51,19 +51,19 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
 
     /** categorie del negozio: id -> {nome, icona} (in questo ordine nel menu) */
     private static final String[][] CATEGORIE = {
-        {"combattimento", "§fPvP", "netherite_sword"},
-        {"cibo", "§fCibo", "golden_carrot"},
-        {"materiali", "§fMateriali", "diamond"},
-        {"blocchi", "§fBlocchi", "grass_block"},
-        {"legno", "§fLegno", "oak_log"},
-        {"colori", "§fColori", "white_wool"},
-        {"scale", "§fScale e Lastre", "stone_brick_stairs"},
-        {"farm", "§fFarm", "wheat"},
-        {"redstone", "§fRedstone", "redstone"},
-        {"utilita", "§fUtilità", "crafting_table"},
-        {"libri", "§fLibri", "enchanted_book"},
-        {"spawner", "§fSpawner", "spawner"},
-        {"speciali", "§6Speciali", "nether_star"},
+        {"combattimento", "§c§lPvP", "netherite_sword"},
+        {"cibo", "§6§lCibo", "golden_carrot"},
+        {"materiali", "§b§lMateriali", "diamond"},
+        {"blocchi", "§a§lBlocchi", "grass_block"},
+        {"legno", "§6§lLegno", "oak_log"},
+        {"colori", "§e§lColori", "white_wool"},
+        {"scale", "§7§lScale e Lastre", "stone_brick_stairs"},
+        {"farm", "§2§lFarm", "wheat"},
+        {"redstone", "§4§lRedstone", "redstone"},
+        {"utilita", "§e§lUtilità", "crafting_table"},
+        {"libri", "§3§lLibri", "enchanted_book"},
+        {"spawner", "§9§lSpawner", "spawner"},
+        {"speciali", "§6§lSpeciali", "nether_star"},
     };
     private static final Map<String, String> CAT_DEFAULT = new HashMap<>();
     static {
@@ -812,24 +812,34 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     /** menu iniziale: le categorie */
     void apriShop(Player p) { apri(p); }
 
+    /** effetto incantato (luccichio) senza incantesimi veri */
+    static void luccica(ItemMeta m) {
+        if (m == null) return;
+        try { m.getClass().getMethod("setEnchantmentGlintOverride", Boolean.class).invoke(m, Boolean.TRUE); } catch (Throwable ignored) { }
+    }
+
     private void apri(Player p) {
         MenuNegozio holder = new MenuNegozio();
-        Inventory inv = Bukkit.createInventory(holder, 54, "§8Shop");
+        Inventory inv = Bukkit.createInventory(holder, 54, "§8§lSHOP");
         holder.inv = inv;
-        ItemStack vetro = bottone(Material.matchMaterial("gray_stained_glass_pane"), " ", null);
-        for (int k = 0; k < 54; k++) inv.setItem(k, vetro);
+        ItemStack vetro = bottone(Material.matchMaterial("black_stained_glass_pane"), " ", null);
+        ItemStack bordo = bottone(Material.matchMaterial("gray_stained_glass_pane"), " ", null);
+        for (int k = 0; k < 54; k++) inv.setItem(k, (k < 9 || k >= 45 || k % 9 == 0 || k % 9 == 8) ? bordo : vetro);
         double soldi = 0;
         try { soldi = economy.getBalance(p); } catch (Throwable ignored) { }
-        inv.setItem(4, bottone(Material.matchMaterial("gold_ingot"), "§a" + soldi(soldi), null));
+        inv.setItem(4, bottone(Material.matchMaterial("gold_ingot"), "§6§lSaldo: §a" + soldi(soldi), null));
         int n = 0;
         for (String[] c : categorieVisibili()) {
             Material m = Material.matchMaterial(c[2]);
-            inv.setItem(POSTI_CAT[n++], bottone(m == null ? Material.CHEST : m, c[1], null));
+            int q = 0; for (Offerta o : offerte) if (o.categoria.equals(c[0])) q++;
+            ItemStack ic = bottone(m == null ? Material.CHEST : m, c[1], java.util.List.of("§8" + q + " oggetti"));
+            if ("libri".equals(c[0]) || "speciali".equals(c[0])) { ItemMeta im = ic.getItemMeta(); luccica(im); ic.setItemMeta(im); }
+            inv.setItem(POSTI_CAT[n++], ic);
             if (n >= POSTI_CAT.length) break;
         }
-        inv.setItem(48, bottone(Material.matchMaterial("hopper"), "§fVendi", null));
-        inv.setItem(49, bottone(Material.matchMaterial("anvil"), "§fOggetti incantati", null));
-        inv.setItem(50, bottone(Material.matchMaterial("shulker_box"), "§fKit", null));
+        inv.setItem(48, bottone(Material.matchMaterial("hopper"), "§a§lVendi", null));
+        inv.setItem(49, bottone(Material.matchMaterial("anvil"), "§b§lOggetti incantati", null));
+        inv.setItem(50, bottone(Material.matchMaterial("shulker_box"), "§6§lKit", null));
         p.openInventory(inv);
     }
 
@@ -859,19 +869,20 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         for (String[] c : categorieVisibili()) if (c[0].equals(cat)) nomeCat = c[1];
         MenuNegozio holder = new MenuNegozio();
         holder.categoria = cat; holder.pagina = pagina;
-        Inventory inv = Bukkit.createInventory(holder, r * 9, "§8Shop » " + nomeCat.replaceAll("§.", "") + (pagine > 1 ? " (" + (pagina + 1) + "/" + pagine + ")" : ""));
+        Inventory inv = Bukkit.createInventory(holder, r * 9, "§8§lSHOP §8» " + nomeCat.replaceAll("§.", "") + (pagine > 1 ? " (" + (pagina + 1) + "/" + pagine + ")" : ""));
         holder.inv = inv;
-        ItemStack vetro = bottone(Material.matchMaterial("gray_stained_glass_pane"), " ", null);
+        ItemStack vetro = bottone(Material.matchMaterial("black_stained_glass_pane"), " ", null);
         for (int k = (r - 1) * 9; k < r * 9; k++) inv.setItem(k, vetro);
-        inv.setItem((r - 1) * 9 + 4, bottone(Material.matchMaterial("oak_door"), "§7« Indietro", null));
-        if (pagina > 0) inv.setItem((r - 1) * 9, bottone(Material.ARROW, "§7«", null));
-        if (pagina < pagine - 1) inv.setItem(r * 9 - 1, bottone(Material.ARROW, "§7»", null));
+        inv.setItem((r - 1) * 9 + 4, bottone(Material.matchMaterial("oak_door"), "§c« Indietro", null));
+        if (pagina > 0) inv.setItem((r - 1) * 9, bottone(Material.ARROW, "§e« Pagina prima", null));
+        if (pagina < pagine - 1) inv.setItem(r * 9 - 1, bottone(Material.ARROW, "§ePagina dopo »", null));
         for (Offerta o : offerte) {
             if (!o.categoria.equals(cat) || o.slot < base || o.slot - base >= (r - 1) * 9) continue;
             ItemStack icona = ItemStack.of(o.material);
             ItemMeta meta = icona.getItemMeta();
             List<String> lore = new ArrayList<>();
             if (o.nome != null) meta.setDisplayName(o.nome);
+            if (o.libroId != null || o.speciale() || o.material.name().equals("ENCHANTED_BOOK") || o.material.name().equals("ENCHANTED_GOLDEN_APPLE")) luccica(meta);
             lore.addAll(o.descrizione);
             if (o.compra >= 0) {
                 int max = quantiStack(o);
