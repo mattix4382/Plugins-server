@@ -51,19 +51,19 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
 
     /** categorie del negozio: id -> {nome, icona} (in questo ordine nel menu) */
     private static final String[][] CATEGORIE = {
-        {"combattimento", "§c§lPvP", "netherite_sword", "Totem, cristalli, perle, mace..."},
-        {"cibo", "§6§lCibo", "golden_carrot", "Mele d'oro, carote, carne..."},
-        {"materiali", "§b§lMateriali", "diamond", "Lingotti, gemme, drop dei mob"},
-        {"blocchi", "§a§lBlocchi", "grass_block", "Pietra, terra, sabbia, mattoni..."},
-        {"legno", "§6§lLegno", "cherry_log", "Tronchi e assi"},
-        {"colori", "§d§lColori", "magenta_glazed_terracotta", "Lana, cemento, vetro, tinte"},
-        {"scale", "§7§lScale e Lastre", "stone_brick_stairs", "Scale, lastre, muretti, staccionate"},
-        {"farm", "§2§lNatura e Farm", "wheat", "Semi, piante, fiori, farm"},
-        {"redstone", "§4§lRedstone", "comparator", "Pistoni, tramogge, binari..."},
-        {"utilita", "§e§lUtilità", "crafting_table", "Casse, letti, lanterne, attrezzi"},
-        {"libri", "§5§lLibri", "enchanted_book", "Libri incantati"},
-        {"spawner", "§d§lSpawner", "spawner", "Spawner dei mob"},
-        {"speciali", "§6§lSpeciali", "nether_star", "Oggetti unici del server"},
+        {"combattimento", "§fPvP", "netherite_sword"},
+        {"cibo", "§fCibo", "golden_carrot"},
+        {"materiali", "§fMateriali", "diamond"},
+        {"blocchi", "§fBlocchi", "grass_block"},
+        {"legno", "§fLegno", "oak_log"},
+        {"colori", "§fColori", "white_wool"},
+        {"scale", "§fScale e Lastre", "stone_brick_stairs"},
+        {"farm", "§fFarm", "wheat"},
+        {"redstone", "§fRedstone", "redstone"},
+        {"utilita", "§fUtilità", "crafting_table"},
+        {"libri", "§fLibri", "enchanted_book"},
+        {"spawner", "§fSpawner", "spawner"},
+        {"speciali", "§6Speciali", "nether_star"},
     };
     private static final Map<String, String> CAT_DEFAULT = new HashMap<>();
     static {
@@ -810,35 +810,26 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     private static final int[] POSTI_CAT = {19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
 
     /** menu iniziale: le categorie */
+    void apriShop(Player p) { apri(p); }
+
     private void apri(Player p) {
         MenuNegozio holder = new MenuNegozio();
-        Inventory inv = Bukkit.createInventory(holder, 54, "§8§l» " + titolo + " §8§l«");
+        Inventory inv = Bukkit.createInventory(holder, 54, "§8Shop");
         holder.inv = inv;
-        ItemStack nero = bottone(Material.matchMaterial("black_stained_glass_pane"), " ", null);
-        ItemStack oro = bottone(Material.matchMaterial("orange_stained_glass_pane"), " ", null);
-        for (int k = 0; k < 54; k++) inv.setItem(k, nero);
-        for (int k : new int[]{0, 8, 45, 53, 1, 7, 46, 52}) inv.setItem(k, oro);
+        ItemStack vetro = bottone(Material.matchMaterial("gray_stained_glass_pane"), " ", null);
+        for (int k = 0; k < 54; k++) inv.setItem(k, vetro);
         double soldi = 0;
         try { soldi = economy.getBalance(p); } catch (Throwable ignored) { }
-        inv.setItem(4, bottone(Material.matchMaterial("nether_star"), "§6§l✦ Negozio ✦", java.util.Arrays.asList(
-            "§7I tuoi soldi: §a" + soldi(soldi), "", "§aClick sinistro §7sugli oggetti: compra", "§cClick destro §7sugli oggetti: vendi",
-            "§8Shift = uno stack intero")));
+        inv.setItem(4, bottone(Material.matchMaterial("gold_ingot"), "§a" + soldi(soldi), null));
         int n = 0;
         for (String[] c : categorieVisibili()) {
             Material m = Material.matchMaterial(c[2]);
-            int quanti = 0;
-            for (Offerta o : offerte) if (o.categoria.equals(c[0])) quanti++;
-            List<String> lore = new ArrayList<>();
-            if (c.length > 3) lore.add("§7" + c[3]);
-            lore.add("§8" + quanti + " oggetti");
-            lore.add("");
-            lore.add("§e▶ Clicca per aprire");
-            inv.setItem(POSTI_CAT[n++], bottone(m == null ? Material.CHEST : m, c[1], lore));
+            inv.setItem(POSTI_CAT[n++], bottone(m == null ? Material.CHEST : m, c[1], null));
             if (n >= POSTI_CAT.length) break;
         }
-        inv.setItem(48, bottone(Material.matchMaterial("hopper"), "§2§lVendi", java.util.Arrays.asList("§7Apri /sell")));
-        inv.setItem(49, bottone(Material.matchMaterial("anvil"), "§6§lShopGUI", java.util.Arrays.asList("§7Crea oggetti incantati", "§7Apri /shopgui")));
-        inv.setItem(50, bottone(Material.matchMaterial("shulker_box"), "§d§lKit", java.util.Arrays.asList("§7I tuoi kit", "§7Apri /kit")));
+        inv.setItem(48, bottone(Material.matchMaterial("hopper"), "§fVendi", null));
+        inv.setItem(49, bottone(Material.matchMaterial("anvil"), "§fOggetti incantati", null));
+        inv.setItem(50, bottone(Material.matchMaterial("shulker_box"), "§fKit", null));
         p.openInventory(inv);
     }
 
@@ -850,7 +841,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             for (Offerta o : offerte) if (o.categoria.equals(c[0])) { out.add(c); break; }
         }
         // categorie nuove scritte a mano nel config
-        for (Offerta o : offerte) if (note.add(o.categoria)) out.add(new String[]{o.categoria, "§f§l" + o.categoria.substring(0, 1).toUpperCase() + o.categoria.substring(1), "chest"});
+        for (Offerta o : offerte) if (note.add(o.categoria)) out.add(new String[]{o.categoria, "§f" + o.categoria.substring(0, 1).toUpperCase() + o.categoria.substring(1), "chest"});
         return out;
     }
 
@@ -868,13 +859,13 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         for (String[] c : categorieVisibili()) if (c[0].equals(cat)) nomeCat = c[1];
         MenuNegozio holder = new MenuNegozio();
         holder.categoria = cat; holder.pagina = pagina;
-        Inventory inv = Bukkit.createInventory(holder, r * 9, titolo + " §8» " + nomeCat + (pagine > 1 ? " §8(" + (pagina + 1) + "/" + pagine + ")" : ""));
+        Inventory inv = Bukkit.createInventory(holder, r * 9, "§8Shop » " + nomeCat.replaceAll("§.", "") + (pagine > 1 ? " (" + (pagina + 1) + "/" + pagine + ")" : ""));
         holder.inv = inv;
-        ItemStack vetro = bottone(Material.matchMaterial("black_stained_glass_pane"), " ", null);
+        ItemStack vetro = bottone(Material.matchMaterial("gray_stained_glass_pane"), " ", null);
         for (int k = (r - 1) * 9; k < r * 9; k++) inv.setItem(k, vetro);
-        inv.setItem(r * 9 - 1, bottone(Material.matchMaterial("oak_door"), "§c« Indietro", java.util.Arrays.asList("§7Torna alle categorie")));
-        if (pagina > 0) inv.setItem((r - 1) * 9, bottone(Material.ARROW, "§e« Pagina precedente", null));
-        if (pagina < pagine - 1) inv.setItem((r - 1) * 9 + 4, bottone(Material.ARROW, "§ePagina successiva »", null));
+        inv.setItem((r - 1) * 9 + 4, bottone(Material.matchMaterial("oak_door"), "§7« Indietro", null));
+        if (pagina > 0) inv.setItem((r - 1) * 9, bottone(Material.ARROW, "§7«", null));
+        if (pagina < pagine - 1) inv.setItem(r * 9 - 1, bottone(Material.ARROW, "§7»", null));
         for (Offerta o : offerte) {
             if (!o.categoria.equals(cat) || o.slot < base || o.slot - base >= (r - 1) * 9) continue;
             ItemStack icona = ItemStack.of(o.material);
@@ -882,24 +873,12 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             List<String> lore = new ArrayList<>();
             if (o.nome != null) meta.setDisplayName(o.nome);
             lore.addAll(o.descrizione);
-            if (!lore.isEmpty()) lore.add("");
-            boolean stack = o.compra >= 0;
             if (o.compra >= 0) {
-                lore.add("§8▬▬▬▬▬▬▬▬▬▬▬▬▬▬");
-                lore.add("§7Prezzo: §a" + soldi(o.compra) + (stack && quantiStack(o) > 1 ? " §8(" + soldi(o.compra * quantiStack(o)) + " a stack)" : ""));
-                lore.add("");
-                lore.add("§aClick sinistro: §fcompra 1 §7(" + soldi(o.compra) + ")");
-                lore.add("§8  dentro c'è " + TASSA_TXT + " tasse (" + soldi(tassaDentro(o.compra)) + ")");
-                if (stack) {
-                    int max = quantiStack(o);
-                    lore.add("§aShift + Click sinistro: §fcompra " + max + " §7(" + soldi(o.compra * max) + ")");
-                }
+                int max = quantiStack(o);
+                lore.add("§a" + soldi(o.compra) + (max > 1 ? " §8· x" + max + " " + soldi(o.compra * max) : ""));
             }
-            if (o.rimborso > 0) {
-                lore.add("§cClick destro: §frivendi 1 §7(ricevi " + soldi(o.rimborso) + ")");
-                if (o.spawner != null || o.libroId != null) lore.add("§8  è il 40% di quanto l'hai pagato");
-                lore.add("§cShift + Click destro: §frivendi tutti");
-            }
+            if (o.rimborso > 0) lore.add("§7Vendi: §c" + soldi(o.rimborso));
+            lore.add("§8" + (o.compra >= 0 ? "Sinistro compra" : "") + (o.compra >= 0 && o.rimborso > 0 ? " · " : "") + (o.rimborso > 0 ? "Destro vendi" : "") + " · Shift x" + quantiStack(o));
             meta.setLore(lore);
             icona.setItemMeta(meta);
             inv.setItem(o.slot - base, icona);
@@ -947,7 +926,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
 
     void apriVendita(Player p) {
         MenuVendita h = new MenuVendita();
-        Inventory inv = Bukkit.createInventory(h, 54, "§2§lVendi oggetti");
+        Inventory inv = Bukkit.createInventory(h, 54, "§8Vendi");
         h.inv = inv;
         p.openInventory(inv);
         p.sendMessage("§7Metti gli oggetti e chiudi il menu per venderli.");
@@ -1211,10 +1190,10 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             return;
         }
         int fondo = event.getInventory().getSize() - 9;
-        if (raw == event.getInventory().getSize() - 1) { apri(p); return; }
+        if (raw == fondo + 4) { apri(p); return; }
         if (raw >= fondo) {
             if (raw == fondo && menu.pagina > 0) apriCategoria(p, menu.categoria, menu.pagina - 1);
-            else if (raw == fondo + 4) apriCategoria(p, menu.categoria, menu.pagina + 1);
+            else if (raw == fondo + 8) apriCategoria(p, menu.categoria, menu.pagina + 1);
             return;
         }
         int pos = raw + menu.pagina * 45;

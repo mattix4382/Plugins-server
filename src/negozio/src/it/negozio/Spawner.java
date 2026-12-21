@@ -310,7 +310,7 @@ final class Spawner implements Listener {
             salta = 0;
         }
         Menu h = new Menu(k, pagina);
-        Inventory inv = Bukkit.createInventory(h, 54, "§5Spawner " + d.tipo.nome + (d.quanti > 1 ? " §8x" + d.quanti : "") + " §8(" + (pagina + 1) + "/" + pagine + ")");
+        Inventory inv = Bukkit.createInventory(h, 54, "§8Spawner " + d.tipo.nome + (d.quanti > 1 ? " §8x" + d.quanti : "") + " §8(" + (pagina + 1) + "/" + pagine + ")");
         h.inv = inv;
         for (int i = 0; i < pile.size(); i++) inv.setItem(i, pile.get(i));
         ItemStack vetro = icona(Material.GRAY_STAINED_GLASS_PANE, " ");
