@@ -163,11 +163,8 @@ public final class EcSicura extends JavaPlugin implements Listener {
     private void apriAltro(Player p, String nome) {
         Player t = Bukkit.getPlayerExact(nome);
         if (t != null) {
-            restituisci(t);
-            p.openInventory(t.getEnderChest());
-            p.sendMessage(P + "§7Ender chest di §f" + t.getName() + "§7 (modifiche in tempo reale).");
-            Cassa r = casse.get(t.getUniqueId());
-            if (r != null && !vuota(r)) p.sendMessage(P + "§eHa ancora §f" + conta(r) + " §eoggetti in attesa (vecchia EC): §f/ec vecchia " + t.getName());
+            assorbi(t);
+            apri(p, t.getUniqueId(), t.getName());
             return;
         }
         UUID id = null; String n = nome;
@@ -181,7 +178,6 @@ public final class EcSicura extends JavaPlugin implements Listener {
             if (id == null) id = cercaNome(nome);
         }
         if (id == null) { p.sendMessage(P + "§cGiocatore non trovato."); return; }
-        p.sendMessage(P + "§7" + n + " e offline: la ender chest normale si vede solo online. Ti apro quello che resta della vecchia.");
         apri(p, id, n);
     }
 
@@ -227,20 +223,53 @@ public final class EcSicura extends JavaPlugin implements Listener {
 
     // ================== EVENTI ==================
 
-    // la ender chest ora e quella normale di Minecraft: al login (e quando chiudi la ender chest)
-    // gli oggetti salvati da EcSicura tornano dentro, finche c'e posto. Niente si cancella.
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onEntra(PlayerJoinEvent e) {
+    // ender chest grande (54 slot): il blocco apre la cassa di EcSicura.
+    // Gli oggetti finiti nella ender chest normale vengono spostati dentro (niente si perde).
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onBlocco(PlayerInteractEvent e) {
+        if (e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        Block b = e.getClickedBlock();
+        if (b == null || b.getType() != Material.ENDER_CHEST) return;
+        if (e.getPlayer().isSneaking() && e.getItem() != null) return; // per piazzare blocchi accanto
+        e.setCancelled(true);
         Player p = e.getPlayer();
-        Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline()) restituisci(p); }, 40L);
+        assorbi(p);
+        apri(p, p.getUniqueId(), p.getName());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
-    public void onChiudiVanilla(InventoryCloseEvent e) {
-        if (e.getInventory().getType() != InventoryType.ENDER_CHEST) return;
-        if (!(e.getPlayer() instanceof Player p)) return;
-        if (!e.getInventory().equals(p.getEnderChest())) return;
-        Bukkit.getScheduler().runTask(this, () -> { if (p.isOnline()) restituisci(p); });
+    public void onEntra(PlayerJoinEvent e) {
+        Player p = e.getPlayer();
+        Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline()) assorbi(p); }, 40L);
+    }
+
+    /** sposta tutto dalla ender chest normale alla cassa grande. Prima salva la cassa, poi svuota la normale. */
+    private void assorbi(Player p) {
+        if (bloccato) return;
+        Inventory ec = p.getEnderChest();
+        boolean qualcosa = false;
+        for (ItemStack x : ec.getContents()) if (x != null && !x.getType().isAir()) { qualcosa = true; break; }
+        if (!qualcosa) return;
+        Cassa c = prendi(p.getUniqueId(), p.getName());
+        if (c == null) return;
+        if (!c.inv.getViewers().isEmpty()) return;
+        int n = 0;
+        ItemStack[] cont = ec.getContents();
+        for (ItemStack x : cont) {
+            if (x == null || x.getType().isAir()) continue;
+            int libero = c.inv.firstEmpty();
+            if (libero >= 0) c.inv.setItem(libero, x); else c.extra.add(x);
+            n++;
+        }
+        String[] t = testo(c);
+        if (t == null) { // non riesco a salvare: annullo e lascio tutto nella ender chest normale
+            casse.remove(c.id);
+            return;
+        }
+        scrivi(c.id, t);           // salvataggio subito, prima di svuotare
+        ec.clear();
+        try { p.saveData(); } catch (Throwable ignored) { }
+        getLogger().info("Spostati " + n + " oggetti dalla ender chest normale alla grande per " + p.getName());
     }
 
     static boolean vuota(Cassa c) { return conta(c) == 0; }
@@ -248,39 +277,6 @@ public final class EcSicura extends JavaPlugin implements Listener {
         int n = c.extra.size();
         for (ItemStack i : c.inv.getContents()) if (i != null && !i.getType().isAir()) n++;
         return n;
-    }
-
-    /** sposta gli oggetti della vecchia EC dentro la ender chest vanilla. Prima salva il giocatore, poi la cassa: mai perdite. */
-    private void restituisci(Player p) {
-        if (bloccato) return;
-        UUID id = p.getUniqueId();
-        if (!casse.containsKey(id) && !file(id).exists() && !new File(dirDati, id + ".yml.bak").exists()) return;
-        Cassa c = prendi(id, p.getName());
-        if (c == null || vuota(c)) return;
-        if (c.inv != null && !c.inv.getViewers().isEmpty()) return; // qualcuno la sta guardando
-        Inventory ec = p.getEnderChest();
-        int spostati = 0;
-        for (int i = 0; i < c.inv.getSize(); i++) {
-            ItemStack x = c.inv.getItem(i);
-            if (x == null || x.getType().isAir()) continue;
-            int libero = ec.firstEmpty(); if (libero < 0) break;
-            ec.setItem(libero, x); c.inv.setItem(i, null); spostati++;
-        }
-        Iterator<ItemStack> it = c.extra.iterator();
-        while (it.hasNext()) {
-            int libero = ec.firstEmpty(); if (libero < 0) break;
-            ec.setItem(libero, it.next()); it.remove(); spostati++;
-        }
-        if (spostati == 0) {
-            p.sendMessage(P + "§eHai §f" + conta(c) + " §eoggetti della vecchia ender chest in attesa: libera spazio nella ender chest e chiudila.");
-            return;
-        }
-        try { p.saveData(); } catch (Throwable ignored) { }
-        salva(c);
-        int resto = conta(c);
-        p.sendMessage(P + "§a" + spostati + " oggetti della vecchia ender chest sono tornati nella tua ender chest.");
-        if (resto > 0) p.sendMessage(P + "§eNe restano §f" + resto + "§e: libera spazio nella ender chest e chiudila, arrivano da soli.");
-        getLogger().info("Restituiti " + spostati + " oggetti a " + p.getName() + " (restano " + resto + ")");
     }
 
     /** staff: apre quello che resta della vecchia EC (anche offline) */
