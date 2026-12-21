@@ -1,13 +1,13 @@
 name: EcSicura
-version: 1.0.3
+version: 1.1.0
 main: it.ecsicura.EcSicura
 api-version: '1.21'
 author: Mattix4382
-description: Ender chest sicura (54 slot), salvataggio atomico, backup, import da CustomEnderChest.
+description: Ender chest vanilla + ritorno oggetti dalla vecchia EC, /ec view per staff.
 softdepend: [Essentials]
 libraries:
   - com.h2database:h2:2.3.232
 commands:
   ec:
-    description: Apri la tua ender chest
+    description: Ender chest vanilla + ritorno oggetti dalla vecchia EC, /ec view per staff.
     aliases: [enderchest, echest, cec]

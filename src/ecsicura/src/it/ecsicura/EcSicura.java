@@ -18,6 +18,8 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
@@ -128,7 +130,7 @@ public final class EcSicura extends JavaPlugin implements Listener {
         boolean st = staff(p);
         if (!st || a.length == 0) {
             // niente /ec: la ender chest si apre solo dal blocco
-            p.sendMessage(P + "§7Il comando non c'e piu: apri un §5blocco Ender Chest§7 per usare la tua ender chest.");
+            p.sendMessage(P + "§7Apri un §5blocco Ender Chest§7 per usare la tua ender chest.");
             return;
         }
         String sub = a[0].toLowerCase(Locale.ROOT);
@@ -146,6 +148,10 @@ public final class EcSicura extends JavaPlugin implements Listener {
                 p.openInventory(t.getEnderChest());
                 p.sendMessage(P + "§7Ender chest §fvanilla §7di §f" + t.getName() + "§7.");
             }
+            case "vecchia" -> {
+                if (a.length < 2) { p.sendMessage(P + "§7Uso: §f/ec vecchia <giocatore>"); return; }
+                apriVecchia(p, a[1]);
+            }
             case "view", "open", "vedi" -> {
                 if (a.length < 2) { p.sendMessage(P + "§7Uso: §f/ec view <giocatore>"); return; }
                 apriAltro(p, a[1]);
@@ -156,6 +162,14 @@ public final class EcSicura extends JavaPlugin implements Listener {
 
     private void apriAltro(Player p, String nome) {
         Player t = Bukkit.getPlayerExact(nome);
+        if (t != null) {
+            restituisci(t);
+            p.openInventory(t.getEnderChest());
+            p.sendMessage(P + "§7Ender chest di §f" + t.getName() + "§7 (modifiche in tempo reale).");
+            Cassa r = casse.get(t.getUniqueId());
+            if (r != null && !vuota(r)) p.sendMessage(P + "§eHa ancora §f" + conta(r) + " §eoggetti in attesa (vecchia EC): §f/ec vecchia " + t.getName());
+            return;
+        }
         UUID id = null; String n = nome;
         if (t != null) { id = t.getUniqueId(); n = t.getName(); }
         else {
@@ -167,6 +181,7 @@ public final class EcSicura extends JavaPlugin implements Listener {
             if (id == null) id = cercaNome(nome);
         }
         if (id == null) { p.sendMessage(P + "§cGiocatore non trovato."); return; }
+        p.sendMessage(P + "§7" + n + " e offline: la ender chest normale si vede solo online. Ti apro quello che resta della vecchia.");
         apri(p, id, n);
     }
 
@@ -212,15 +227,72 @@ public final class EcSicura extends JavaPlugin implements Listener {
 
     // ================== EVENTI ==================
 
-    @EventHandler(priority = EventPriority.HIGH)
-    public void onBlocco(PlayerInteractEvent e) {
-        if (e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
-        Block b = e.getClickedBlock();
-        if (b == null || b.getType() != Material.ENDER_CHEST) return;
-        if (e.getPlayer().isSneaking() && e.getItem() != null) return; // per piazzare blocchi accanto
-        e.setCancelled(true);
+    // la ender chest ora e quella normale di Minecraft: al login (e quando chiudi la ender chest)
+    // gli oggetti salvati da EcSicura tornano dentro, finche c'e posto. Niente si cancella.
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onEntra(PlayerJoinEvent e) {
         Player p = e.getPlayer();
-        apri(p, p.getUniqueId(), p.getName());
+        Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline()) restituisci(p); }, 40L);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onChiudiVanilla(InventoryCloseEvent e) {
+        if (e.getInventory().getType() != InventoryType.ENDER_CHEST) return;
+        if (!(e.getPlayer() instanceof Player p)) return;
+        if (!e.getInventory().equals(p.getEnderChest())) return;
+        Bukkit.getScheduler().runTask(this, () -> { if (p.isOnline()) restituisci(p); });
+    }
+
+    static boolean vuota(Cassa c) { return conta(c) == 0; }
+    static int conta(Cassa c) {
+        int n = c.extra.size();
+        for (ItemStack i : c.inv.getContents()) if (i != null && !i.getType().isAir()) n++;
+        return n;
+    }
+
+    /** sposta gli oggetti della vecchia EC dentro la ender chest vanilla. Prima salva il giocatore, poi la cassa: mai perdite. */
+    private void restituisci(Player p) {
+        if (bloccato) return;
+        UUID id = p.getUniqueId();
+        if (!casse.containsKey(id) && !file(id).exists() && !new File(dirDati, id + ".yml.bak").exists()) return;
+        Cassa c = prendi(id, p.getName());
+        if (c == null || vuota(c)) return;
+        if (c.inv != null && !c.inv.getViewers().isEmpty()) return; // qualcuno la sta guardando
+        Inventory ec = p.getEnderChest();
+        int spostati = 0;
+        for (int i = 0; i < c.inv.getSize(); i++) {
+            ItemStack x = c.inv.getItem(i);
+            if (x == null || x.getType().isAir()) continue;
+            int libero = ec.firstEmpty(); if (libero < 0) break;
+            ec.setItem(libero, x); c.inv.setItem(i, null); spostati++;
+        }
+        Iterator<ItemStack> it = c.extra.iterator();
+        while (it.hasNext()) {
+            int libero = ec.firstEmpty(); if (libero < 0) break;
+            ec.setItem(libero, it.next()); it.remove(); spostati++;
+        }
+        if (spostati == 0) {
+            p.sendMessage(P + "§eHai §f" + conta(c) + " §eoggetti della vecchia ender chest in attesa: libera spazio nella ender chest e chiudila.");
+            return;
+        }
+        try { p.saveData(); } catch (Throwable ignored) { }
+        salva(c);
+        int resto = conta(c);
+        p.sendMessage(P + "§a" + spostati + " oggetti della vecchia ender chest sono tornati nella tua ender chest.");
+        if (resto > 0) p.sendMessage(P + "§eNe restano §f" + resto + "§e: libera spazio nella ender chest e chiudila, arrivano da soli.");
+        getLogger().info("Restituiti " + spostati + " oggetti a " + p.getName() + " (restano " + resto + ")");
+    }
+
+    /** staff: apre quello che resta della vecchia EC (anche offline) */
+    private void apriVecchia(Player p, String nome) {
+        Player t = Bukkit.getPlayerExact(nome);
+        UUID id = t != null ? t.getUniqueId() : null; String n = t != null ? t.getName() : nome;
+        if (id == null) {
+            for (Cassa c : casse.values()) if (c.nome != null && c.nome.equalsIgnoreCase(nome)) { id = c.id; n = c.nome; }
+            if (id == null) id = cercaNome(nome);
+        }
+        if (id == null) { p.sendMessage(P + "§cNessuna vecchia ender chest per " + nome + "."); return; }
+        apri(p, id, n);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

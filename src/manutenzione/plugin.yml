@@ -1,0 +1,10 @@
+name: Manutenzione
+version: 1.0.0
+main: it.manutenzione.Manutenzione
+api-version: '1.21'
+author: Mattix4382
+description: /manutenzione on|off e salvataggio giocatori ogni minuto.
+commands:
+  manutenzione:
+    description: Manutenzione on/off
+    aliases: [maintenance]
