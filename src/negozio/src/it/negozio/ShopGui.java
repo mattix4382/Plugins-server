@@ -25,7 +25,89 @@ final class ShopGui implements Listener {
     private final NegozioPlugin plugin;
     private final Map<UUID, Stato> stati = new HashMap<>();
 
-    ShopGui(NegozioPlugin plugin) { this.plugin = plugin; }
+    /** oggetti creati e salvati da ogni giocatore (restano anche dopo il riavvio) */
+    private final Map<UUID, List<String>> salvati = new HashMap<>();
+    private final Set<UUID> modifica = new HashSet<>();
+    static final int MAX_SALVATI = 9;
+
+    ShopGui(NegozioPlugin plugin) { this.plugin = plugin; carica(); }
+
+    // ===================== SALVATAGGIO =====================
+
+    private java.io.File file() { return new java.io.File(plugin.getDataFolder(), "shopgui-salvati.txt"); }
+
+    static String codifica(Stato s) {
+        StringBuilder b = new StringBuilder(s.oggetto.name()).append('|');
+        boolean primo = true;
+        for (Map.Entry<String, Integer> e : s.ench.entrySet()) { if (!primo) b.append(','); b.append(e.getKey()).append(':').append(e.getValue()); primo = false; }
+        b.append('|').append(s.modello == null ? "" : s.modello).append('|').append(s.materiale == null ? "" : s.materiale);
+        return b.toString();
+    }
+
+    static Stato decodifica(String t) {
+        String[] p = t.split("\\|", -1);
+        if (p.length < 4) return null;
+        Material m = Material.matchMaterial(p[0]);
+        if (m == null) return null;
+        Stato s = new Stato(); s.oggetto = m;
+        if (!p[1].isEmpty()) for (String e : p[1].split(",")) {
+            String[] kv = e.split(":"); if (kv.length != 2) continue;
+            try { s.ench.put(kv[0], Integer.parseInt(kv[1])); } catch (NumberFormatException ignored) { }
+        }
+        s.modello = p[2].isEmpty() ? null : p[2];
+        s.materiale = p[3].isEmpty() ? null : p[3];
+        return s;
+    }
+
+    private void carica() {
+        try {
+            java.io.File f = file();
+            if (!f.exists()) return;
+            for (String riga : java.nio.file.Files.readAllLines(f.toPath())) {
+                String[] p = riga.split("\t");
+                if (p.length != 3) continue;
+                UUID u; try { u = UUID.fromString(p[0]); } catch (IllegalArgumentException ex) { continue; }
+                if (p[1].equals("C")) { Stato s = decodifica(p[2]); if (s != null) stati.put(u, s); }
+                else if (p[1].equals("S")) salvati.computeIfAbsent(u, k -> new ArrayList<>()).add(p[2]);
+            }
+        } catch (Exception ex) { plugin.getLogger().warning("ShopGUI: non riesco a leggere i salvati: " + ex); }
+    }
+
+    private void salva() {
+        try {
+            List<String> righe = new ArrayList<>();
+            for (Map.Entry<UUID, Stato> e : stati.entrySet()) if (e.getValue().oggetto != null) righe.add(e.getKey() + "\tC\t" + codifica(e.getValue()));
+            for (Map.Entry<UUID, List<String>> e : salvati.entrySet()) for (String x : e.getValue()) righe.add(e.getKey() + "\tS\t" + x);
+            plugin.getDataFolder().mkdirs();
+            java.nio.file.Files.write(file().toPath(), righe);
+        } catch (Exception ex) { plugin.getLogger().warning("ShopGUI: non riesco a salvare: " + ex); }
+    }
+
+    private void ricorda(UUID u, Stato s) {
+        if (s.oggetto == null) return;
+        List<String> l = salvati.computeIfAbsent(u, k -> new ArrayList<>());
+        String c = codifica(s);
+        l.remove(c);
+        l.add(0, c);
+        while (l.size() > MAX_SALVATI) l.remove(l.size() - 1);
+    }
+
+    private ItemStack icona(Stato s, boolean mod) {
+        ItemStack it = ItemStack.of(s.oggetto);
+        ItemMeta m = it.getItemMeta();
+        if (m != null) {
+            List<String> lore = new ArrayList<>();
+            for (Map.Entry<String, Integer> e : s.ench.entrySet())
+                lore.add("§d" + nomeEnch(e.getKey()) + (maxEnch(e.getKey()) > 1 && e.getValue() < ROMANI.length ? " " + ROMANI[e.getValue()] : ""));
+            if (s.modello != null && s.materiale != null) lore.add("§bTrim " + s.modello + " (" + s.materiale + ")");
+            lore.add("§6Prezzo: §e" + NegozioPlugin.soldi(totale(s)));
+            lore.add("");
+            lore.add(mod ? "§cClick: togli dalla lista" : "§aClick: usa questo");
+            m.setLore(lore);
+            it.setItemMeta(m);
+        }
+        return it;
+    }
 
     static final class Stato {
         Material oggetto; final LinkedHashMap<String, Integer> ench = new LinkedHashMap<>();
@@ -192,6 +274,7 @@ final class ShopGui implements Listener {
     void apri(Player p) {
         memo.clear();
         Stato s = stati.computeIfAbsent(p.getUniqueId(), k -> new Stato());
+        salva();
         Menu h = new Menu("main");
         Inventory inv = Bukkit.createInventory(h, 54, "§6§lCrea il tuo oggetto");
         h.inv = inv;
@@ -218,7 +301,17 @@ final class ShopGui implements Listener {
         inv.setItem(31, bottone(puoEnch ? "enchanted_book" : "book", "§d§lIncantesimi", List.of(puoEnch ? "§7Scegli incantesimi e livelli" : "§8Prima scegli un oggetto incantabile", "§7Prezzo = libri del negozio")));
         boolean puoTrim = s.oggetto != null && armatura(s.oggetto);
         inv.setItem(33, bottone("smithing_table", "§b§lTrim", List.of(puoTrim ? "§7Modello + materiale" : "§8Solo per le armature", "§7Modello: " + NegozioPlugin.soldi(PREZZO_MODELLO) + " + materiale")));
-        inv.setItem(45, bottone("barrier", "§c§lSvuota", List.of("§7Ricomincia da capo")));
+        boolean mod = modifica.contains(p.getUniqueId());
+        List<String> sv = salvati.getOrDefault(p.getUniqueId(), List.of());
+        for (int i = 0; i < Math.min(MAX_SALVATI, sv.size()); i++) {
+            Stato x = decodifica(sv.get(i));
+            if (x != null) inv.setItem(i, icona(x, mod));
+        }
+        inv.setItem(45, bottone("barrier", "§c§lSvuota", List.of("§7Ricomincia da capo", "§8(gli oggetti salvati restano)")));
+        inv.setItem(47, bottone(mod ? "lime_dye" : "writable_book", mod ? "§a§lFine modifica" : "§e§lModifica salvati",
+            List.of("§7In alto ci sono i tuoi oggetti salvati", mod ? "§7Clicca un oggetto per toglierlo" : "§7Clicca qui per toglierli")));
+        if (mod) inv.setItem(51, bottone("lava_bucket", "§4§lTogli tutti", List.of("§7Toglie tutti gli oggetti salvati")));
+        else if (s.oggetto != null) inv.setItem(51, bottone("name_tag", "§b§lSalva", List.of("§7Salva questo oggetto in alto", "§7(si salva anche quando lo compri)")));
         double t = totale(s);
         inv.setItem(49, bottone("emerald_block", "§a§lCompra", List.of(t > 0 ? "§7Totale: §e" + NegozioPlugin.soldi(t) : "§8Scegli prima un oggetto", "§8dentro c'è " + NegozioPlugin.TASSA_TXT + " tasse")));
         inv.setItem(53, bottone("arrow", "§7Chiudi", null));
@@ -338,10 +431,24 @@ final class ShopGui implements Listener {
         Stato s = stati.computeIfAbsent(p.getUniqueId(), k -> new Stato());
         switch (h.tipo) {
             case "main" -> {
+                boolean mod = modifica.contains(p.getUniqueId());
+                List<String> sv = salvati.getOrDefault(p.getUniqueId(), new ArrayList<>());
+                if (raw < MAX_SALVATI) {
+                    if (raw >= sv.size()) return;
+                    if (mod) { sv.remove(raw); p.sendMessage(P + "§7Oggetto tolto dai salvati."); }
+                    else { Stato x = decodifica(sv.get(raw)); if (x != null) stati.put(p.getUniqueId(), x); }
+                    salva(); apri(p); return;
+                }
+                if (raw == 47) { if (mod) modifica.remove(p.getUniqueId()); else modifica.add(p.getUniqueId()); apri(p); return; }
+                if (raw == 51) {
+                    if (mod) { salvati.remove(p.getUniqueId()); modifica.remove(p.getUniqueId()); p.sendMessage(P + "§7Tolti tutti gli oggetti salvati."); }
+                    else if (s.oggetto != null) { ricorda(p.getUniqueId(), s); p.sendMessage(P + "§aOggetto salvato."); }
+                    salva(); apri(p); return;
+                }
                 if (raw == 29) apriScelta(p, 0);
                 else if (raw == 31 && s.oggetto != null && !incantesimi(s.oggetto).isEmpty()) apriEnch(p);
                 else if (raw == 33 && s.oggetto != null && armatura(s.oggetto)) apriModelli(p);
-                else if (raw == 45) { stati.remove(p.getUniqueId()); apri(p); }
+                else if (raw == 45) { stati.remove(p.getUniqueId()); salva(); apri(p); }
                 else if (raw == 49) compra(p, s);
                 else if (raw == 53) p.closeInventory();
             }
@@ -410,8 +517,9 @@ final class ShopGui implements Listener {
         }
         plugin.pagaTassa(NegozioPlugin.tassaDentro(t));
         p.sendMessage(P + "§aFatto! Hai pagato §f" + NegozioPlugin.soldi(t) + "§a.");
-        stati.remove(p.getUniqueId());
-        p.closeInventory();
+        ricorda(p.getUniqueId(), s);
+        salva();
+        apri(p);
     }
 
     // ===================== UTILI =====================
