@@ -591,7 +591,7 @@ final class ShopGui implements Listener {
         boolean esiste = kitDi(p.getUniqueId()).containsKey(k.idx);
         inv.setItem(36, bottone("oak_door", "§c« Indietro", null));
         inv.setItem(38, bottone("name_tag", "§fNome", List.of("§7" + k.nome)));
-        inv.setItem(40, bottone("gold_ingot", "§a" + NegozioPlugin.soldi(prezzoKit(k)), null));
+        inv.setItem(40, bottone("gold_ingot", "§a" + NegozioPlugin.soldi(prezzoKit(k)), List.of("§8Click su un tuo oggetto: lo copia qui")));
         if (esiste) inv.setItem(42, bottone("lava_bucket", "§cElimina kit", null));
         inv.setItem(44, bottone("lime_concrete", "§aSalva", null));
         p.openInventory(inv);
@@ -682,6 +682,7 @@ final class ShopGui implements Listener {
         e.setCancelled(true);
         if (!(e.getWhoClicked() instanceof Player p)) return;
         int raw = e.getRawSlot();
+        if (raw >= e.getInventory().getSize() && "kitedit".equals(h.tipo)) { copiaNelKit(p, e.getCurrentItem()); return; }
         if (raw < 0 || raw >= e.getInventory().getSize()) return;
         UUID u = p.getUniqueId();
         Stato s = stati.get(u);
@@ -780,6 +781,47 @@ final class ShopGui implements Listener {
             }
             default -> { }
         }
+    }
+
+    /** copia un oggetto del tuo inventario nel kit (non lo toglie) */
+    private void copiaNelKit(Player p, ItemStack it) {
+        Kit k = bozze.get(p.getUniqueId());
+        if (k == null || it == null || it.getType() == Material.AIR) return;
+        String n = it.getType().name().toLowerCase(Locale.ROOT);
+        if (n.contains("potion") || n.equals("tipped_arrow") || n.equals("enchanted_book") || n.endsWith("shulker_box")) { p.sendMessage(K + "§cQuesto oggetto non si può copiare."); return; }
+        Stato x = new Stato();
+        x.oggetto = it.getType();
+        x.qta = Math.max(1, Math.min(it.getAmount(), it.getType().getMaxStackSize()));
+        try {
+            ItemMeta m = it.getItemMeta();
+            if (m != null) {
+                Object mp = m.getClass().getMethod("getEnchants").invoke(m);
+                if (mp instanceof Map<?, ?> map) for (Map.Entry<?, ?> en : map.entrySet()) {
+                    Object key = en.getKey().getClass().getMethod("getKey").invoke(en.getKey());
+                    String id = key.getClass().getMethod("getKey").invoke(key).toString();
+                    x.ench.put(id, ((Number) en.getValue()).intValue());
+                }
+                try {
+                    Object tr = m.getClass().getMethod("getTrim").invoke(m);
+                    if (tr != null) {
+                        Object pat = tr.getClass().getMethod("getPattern").invoke(tr), mat = tr.getClass().getMethod("getMaterial").invoke(tr);
+                        x.modello = chiave(pat); x.materiale = chiave(mat);
+                    }
+                } catch (NoSuchMethodException ignored) { }
+            }
+        } catch (Throwable ignored) { }
+        if (totale(x) <= 0) { p.sendMessage(K + "§cQuesto oggetto non è nello shop."); return; }
+        int libero = -1; for (int i = 0; i < 27; i++) if (k.slot[i] == null) { libero = i; break; }
+        if (libero < 0) { p.sendMessage(K + "§cIl kit è pieno."); return; }
+        k.slot[libero] = codifica(x);
+        apriKitEdit(p);
+    }
+
+    private static String chiave(Object o) throws Exception {
+        Object key;
+        try { key = o.getClass().getMethod("getKey").invoke(o); } catch (NoSuchMethodException ex) { key = o.getClass().getMethod("key").invoke(o); }
+        Object v; try { v = key.getClass().getMethod("getKey").invoke(key); } catch (NoSuchMethodException ex) { v = key.getClass().getMethod("value").invoke(key); }
+        return v.toString();
     }
 
     /** torna al menu giusto (shopgui o kit) */
