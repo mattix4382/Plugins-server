@@ -162,6 +162,19 @@ public final class ExtraPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
 
     @Override
     public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
+        if (cmd.getName().equalsIgnoreCase("disc")) {
+            if (!(s instanceof Player p)) return true;
+            if (a.length == 0) {
+                p.sendMessage("§6§lDisc §8» §eTieni in mano un disco e scrivi:");
+                p.sendMessage("§f/disc <link youtube o soundcloud> [nome]");
+                p.sendMessage("§7Poi mettilo nel jukebox. Per sentirlo serve la mod Simple Voice Chat.");
+                return true;
+            }
+            String nome = a.length > 1 ? String.join(" ", java.util.Arrays.copyOfRange(a, 1, a.length)) : "Disco";
+            nome = nome.replace("\"", "");
+            p.performCommand("customdiscs create remote \"" + a[0].replace("\"", "") + "\" \"" + nome + "\"");
+            return true;
+        }
         if (!(s instanceof Player p) || !VAULT_OK.contains(p.getName().toLowerCase())) {
             s.sendMessage("§cComando sconosciuto."); return true;
         }
