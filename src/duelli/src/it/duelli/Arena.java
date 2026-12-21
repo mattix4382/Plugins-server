@@ -40,8 +40,60 @@ public class Arena {
 
     // ================== BLOCCHI ==================
 
+    /** variante di colori della mappa (null = normale): cambia i blocchi con quelli del tema */
+    private Map<String, String> tinta;
+
+    private String tinto(String n) {
+        if (tinta == null) return n;
+        String t = tinta.get(n);
+        return t != null ? t : n;
+    }
+
     private Material m(String n) {
-        return cache.computeIfAbsent(n, k -> { Material x = Material.matchMaterial(k); return x != null ? x : Material.matchMaterial("stone"); });
+        String k0 = tinto(n);
+        return cache.computeIfAbsent(k0, k -> { Material x = Material.matchMaterial(k); return x != null ? x : Material.matchMaterial("stone"); });
+    }
+
+    private static Map<String, String> mappa(String... coppie) {
+        Map<String, String> mp = new HashMap<>();
+        for (int i = 0; i + 1 < coppie.length; i += 2) mp.put(coppie[i], coppie[i + 1]);
+        return mp;
+    }
+
+    static final Map<String, String> NETHER = mappa(
+        "stone_bricks", "nether_bricks", "mossy_stone_bricks", "red_nether_bricks", "cracked_stone_bricks", "cracked_nether_bricks",
+        "chiseled_stone_bricks", "chiseled_nether_bricks", "stone_brick_wall", "nether_brick_wall", "stone_brick_stairs", "nether_brick_stairs",
+        "stone_brick_slab", "nether_brick_slab", "polished_andesite", "polished_blackstone", "smooth_stone", "polished_blackstone_bricks",
+        "stone", "blackstone", "andesite", "basalt", "cobblestone", "blackstone", "grass_block", "crimson_nylium", "moss_block", "warped_nylium",
+        "podzol", "soul_soil", "dirt", "netherrack", "oak_log", "crimson_stem", "birch_log", "warped_stem", "spruce_log", "crimson_stem",
+        "cherry_log", "crimson_stem", "oak_leaves", "nether_wart_block", "birch_leaves", "warped_wart_block", "spruce_leaves", "nether_wart_block",
+        "cherry_leaves", "nether_wart_block", "lantern", "soul_lantern", "short_grass", "crimson_roots", "fern", "warped_roots",
+        "dandelion", "crimson_fungus", "poppy", "crimson_fungus", "cornflower", "warped_fungus", "oxeye_daisy", "crimson_roots", "azure_bluet", "warped_roots",
+        "quartz_block", "quartz_block", "sand", "soul_sand", "water", "lava", "smooth_quartz", "polished_blackstone", "quartz_bricks", "chiseled_polished_blackstone",
+        "quartz_pillar", "basalt", "sea_lantern", "shroomlight");
+    static final Map<String, String> INVERNO = mappa(
+        "grass_block", "snow_block", "moss_block", "powder_snow", "podzol", "snow_block", "dirt", "dirt", "oak_log", "spruce_log", "birch_log", "spruce_log",
+        "cherry_log", "spruce_log", "oak_leaves", "spruce_leaves", "birch_leaves", "spruce_leaves", "cherry_leaves", "spruce_leaves",
+        "short_grass", "snow", "fern", "snow", "dandelion", "snow", "poppy", "sweet_berry_bush", "cornflower", "snow", "oxeye_daisy", "snow", "azure_bluet", "snow",
+        "stone_bricks", "deepslate_bricks", "mossy_stone_bricks", "deepslate_tiles", "cracked_stone_bricks", "cracked_deepslate_bricks",
+        "chiseled_stone_bricks", "chiseled_deepslate", "stone_brick_wall", "deepslate_brick_wall", "stone_brick_stairs", "deepslate_brick_stairs",
+        "stone_brick_slab", "deepslate_brick_slab", "polished_andesite", "polished_diorite", "water", "ice", "sand", "snow_block", "red_concrete", "red_concrete");
+    static final Map<String, String> END = mappa(
+        "grass_block", "end_stone", "moss_block", "end_stone", "podzol", "end_stone", "dirt", "end_stone", "stone", "end_stone", "andesite", "end_stone",
+        "cobblestone", "end_stone", "stone_bricks", "end_stone_bricks", "mossy_stone_bricks", "end_stone_bricks", "cracked_stone_bricks", "end_stone_bricks",
+        "chiseled_stone_bricks", "purpur_pillar", "stone_brick_wall", "end_stone_brick_wall", "stone_brick_stairs", "end_stone_brick_stairs",
+        "stone_brick_slab", "end_stone_brick_slab", "polished_andesite", "purpur_block", "smooth_stone", "purpur_block",
+        "oak_log", "purpur_pillar", "birch_log", "purpur_pillar", "spruce_log", "purpur_pillar", "cherry_log", "purpur_pillar",
+        "oak_leaves", "chorus_flower", "birch_leaves", "purple_stained_glass", "spruce_leaves", "chorus_flower", "cherry_leaves", "purple_stained_glass",
+        "lantern", "end_rod", "short_grass", "air", "fern", "air", "dandelion", "air", "poppy", "air", "cornflower", "air", "oxeye_daisy", "air", "azure_bluet", "air",
+        "sand", "end_stone", "quartz_block", "purpur_block", "quartz_pillar", "purpur_pillar");
+
+    /** sceglie a caso una delle 3 varianti: normale, nether, inverno o end (senza = esclusa) */
+    private void variante(Map<String, String> senza) {
+        java.util.List<Map<String, String>> l = new java.util.ArrayList<>();
+        l.add(null); l.add(NETHER); l.add(INVERNO); l.add(END);
+        l.remove(senza);
+        tinta = l.get(rnd.nextInt(l.size()));
     }
 
     private void set(int x, int yy, int z, String mat) {
@@ -50,6 +102,12 @@ public class Arena {
 
     /** blocco con proprietà, es. "oak_stairs[facing=north]" */
     private void setData(int x, int yy, int z, String data) {
+        if (tinta != null) {
+            int q = data.indexOf('[');
+            String base = q < 0 ? data : data.substring(0, q);
+            String t = tinta.get(base);
+            if (t != null) data = t + (q < 0 ? "" : data.substring(q));
+        }
         String full = data.startsWith("minecraft:") ? data : "minecraft:" + data;
         BlockData bd = cacheData.get(full);
         if (bd == null && !cacheData.containsKey(full)) {
@@ -299,22 +357,24 @@ public class Arena {
 
     public void costruisci() {
         switch (d.kit) {
-            case SUMO -> sumo();
-            case COMBO -> { if (rnd.nextBoolean()) colosseo(false); else end(false, true); }
+            case SUMO -> { variante(null); sumo(); }
+            case COMBO -> tema(Tema.COLOSSEO, Tema.END, Tema.GIAPPONE);
+            case COMBO18 -> tema(Tema.COLOSSEO, Tema.GIAPPONE, Tema.ROVINE, Tema.NETHER);
+            case ASCIA_SCUDO -> tema(Tema.COLOSSEO, Tema.ROVINE, Tema.GIAPPONE, Tema.DESERTO);
             case SPADA -> tema(Tema.COLOSSEO, Tema.NETHER, Tema.END, Tema.GIAPPONE);
             case SOUP -> tema(Tema.COLOSSEO, Tema.ROVINE, Tema.DESERTO);
             case NODEBUFF -> tema(Tema.COLOSSEO, Tema.NETHER, Tema.END, Tema.GIAPPONE);
-            case BRIDGE, BATTLE_RUSH -> bridge();
+            case BRIDGE, BATTLE_RUSH -> { variante(INVERNO); bridge(); }
             case ORBITAL -> tema(Tema.COLOSSEO, Tema.ROVINE, Tema.DESERTO, Tema.NETHER);
             case CLASSICO -> tema(Tema.ROVINE, Tema.GIAPPONE, Tema.COLOSSEO, Tema.DESERTO, Tema.NETHER);
             case GAPPLE -> tema(Tema.NETHER, Tema.END, Tema.COLOSSEO, Tema.GIAPPONE);
-            case COBWEB -> tema(Tema.ROVINE, Tema.NETHER);
-            case ARCO -> tema(Tema.ROVINE, Tema.DESERTO);
+            case COBWEB -> tema(Tema.ROVINE, Tema.NETHER, Tema.DESERTO);
+            case ARCO -> tema(Tema.ROVINE, Tema.DESERTO, Tema.GIAPPONE);
             case MACE, MACE_SPEAR -> tema(Tema.END, Tema.ROVINE, Tema.NETHER);
-            case CRYSTAL -> crystal();
-            case MACE_ELYTRA -> cielo();
-            case UHC -> uhc();
-            case BEDWARS -> bedwars();
+            case CRYSTAL -> { variante(null); crystal(); }
+            case MACE_ELYTRA -> { variante(null); cielo(); }
+            case UHC -> { variante(NETHER); uhc(); }
+            case BEDWARS -> { variante(null); bedwars(); }
         }
     }
 
@@ -759,41 +819,51 @@ public class Arena {
     private void bridgeClassico() {
         baseClassica(-BRIDGE_Z, "red", -1);
         baseClassica(BRIDGE_Z, "blue", 1);
-        // isola centrale 9x9 arrotondata, in quarzo
-        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
-            if (Math.abs(dx) + Math.abs(dz) > 6) continue;
-            int dist = Math.max(Math.abs(dx), Math.abs(dz));
-            String pav = (dx == 0 && dz == 0) ? "sea_lantern" : (dist == 4 || Math.abs(dx) + Math.abs(dz) == 6) ? "quartz_bricks"
-                    : (((dx + dz) & 1) == 0 ? "smooth_quartz" : "white_concrete");
-            set(dx, y, dz, pav);
-            for (int k = 1; k <= 6 - dist; k++) set(dx, y - k, dz, k == 1 ? "quartz_block" : (k < 4 ? "stone" : "andesite"));
-            setH(dx, dz, y);
-        }
-        // lanterne sui 4 lati dell'isola centrale (basse, non danno fastidio)
-        for (int[] q : new int[][]{{-4, 0}, {4, 0}}) {
-            set(q[0], y + 1, q[1], "quartz_pillar");
-            setData(q[0], y + 2, q[1], "lantern[hanging=false]");
-        }
-        // isolette decorative ai lati, lontane dal percorso
-        for (int sx = -1; sx <= 1; sx += 2) {
-            isolaVolante(sx * 15, -9, -3, 3, "grass_block");
-            isolaVolante(sx * 15, 9, -3, 3, "grass_block");
-            setH(sx * 15, -9, y - 3); setH(sx * 15, 9, y - 3);
-            albero(sx * 15, -9, "oak_log", "oak_leaves", 4);
-            albero(sx * 15, 9, "birch_log", "birch_leaves", 4);
-        }
-        // ponti gia fatti: dalla base all'isola centrale e dall'isola alla base nemica (larghi 5, si corre dritti)
+        // moli: dalla base fino all'inizio del ponte (davanti alle basi, z da 15 a 11)
         for (int lato = -1; lato <= 1; lato += 2) {
             String col = lato < 0 ? "red" : "blue";
-            for (int az = 5; az <= 14; az++) {
+            for (int az = 11; az <= 14; az++) {
                 int z = lato * az;
-                for (int dx = -2; dx <= 2; dx++) {
-                    boolean bordo = Math.abs(dx) == 2;
+                for (int dx = -3; dx <= 3; dx++) {
+                    boolean bordo = Math.abs(dx) == 3;
                     set(dx, y, z, bordo ? col + "_concrete" : (((az + dx) & 1) == 0 ? "stone_bricks" : "polished_andesite"));
                     set(dx, y - 1, z, bordo ? col + "_terracotta" : "stone");
+                    set(dx, y - 2, z, "stone");
                     setH(dx, z, y);
                 }
             }
+            for (int sx = -1; sx <= 1; sx += 2) {
+                set(sx * 3, y + 1, lato * 11, "stone_brick_wall");
+                setData(sx * 3, y + 2, lato * 11, "lantern[hanging=false]");
+            }
+        }
+        // il ponte: largo 1, lungo 21 (da z -10 a 10), in mezzo al vuoto
+        for (int z = -10; z <= 10; z++) {
+            set(0, y, z, z == 0 ? "sea_lantern" : (z < 0 ? "red_concrete" : "blue_concrete"));
+            set(0, y - 1, z, "stone_brick_slab");
+            setH(0, z, y);
+        }
+        // decorazioni lontane dal ponte: colonne con lanterne appese ai lati, archi, isolette
+        for (int z = -8; z <= 8; z += 8) {
+            for (int sx = -1; sx <= 1; sx += 2) {
+                int x = sx * 6;
+                for (int k = -8; k <= 6; k++) set(x, y + k, z, k == 6 ? "chiseled_stone_bricks" : "stone_bricks");
+                setData(x, y + 7, z, "lantern[hanging=false]");
+                set(x, y - 9, z, "mossy_stone_bricks");
+            }
+            // arco sopra il ponte (alto, non dà fastidio)
+            for (int x = -6; x <= 6; x++) set(x, y + 7, z, Math.abs(x) == 6 ? "chiseled_stone_bricks" : (x == 0 ? "sea_lantern" : "stone_brick_slab"));
+            setData(0, y + 6, z, "chain");
+            setData(0, y + 5, z, "lantern[hanging=true]");
+        }
+        for (int sx = -1; sx <= 1; sx += 2) {
+            isolaVolante(sx * 16, -6, -4, 3, "grass_block");
+            isolaVolante(sx * 16, 6, -4, 3, "grass_block");
+            isolaVolante(sx * 12, 0, 6, 2, "grass_block");
+            setH(sx * 16, -6, y - 4); setH(sx * 16, 6, y - 4); setH(sx * 12, 0, y + 6);
+            albero(sx * 16, -6, "oak_log", "oak_leaves", 4);
+            albero(sx * 16, 6, "birch_log", "birch_leaves", 4);
+            albero(sx * 12, 0, "cherry_log", "cherry_leaves", 3);
         }
         d.spawnA = new Location(w, cx + 0.5, y + 1, -BRIDGE_Z + 3.5, 0f, 0f);
         d.spawnB = new Location(w, cx + 0.5, y + 1, BRIDGE_Z - 2.5, 180f, 0f);

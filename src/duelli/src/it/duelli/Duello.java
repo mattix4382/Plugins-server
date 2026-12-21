@@ -36,6 +36,9 @@ public class Duello {
     public int secondi;
     public BukkitTask task;
     public final Set<String> piazzati = new HashSet<>();
+    /** /train: allenamento da solo con un manichino */
+    public boolean allenamento;
+    public org.bukkit.entity.Entity manichino;
 
     public Duello(int slot, List<Player> teamA, List<Player> teamB, Kit kit, double scommessa, World mondo) {
         this.slot = slot; this.teamA = new ArrayList<>(teamA); this.teamB = new ArrayList<>(teamB);

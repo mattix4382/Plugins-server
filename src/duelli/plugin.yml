@@ -1,5 +1,5 @@
 name: Duelli
-version: 1.11.0
+version: 1.12.0
 main: it.duelli.DuelliPlugin
 api-version: '1.21'
 softdepend: [Vault, Essentials]
@@ -14,6 +14,11 @@ commands:
     description: Guarda il duel di un giocatore
     usage: /spec <giocatore>
     aliases: [spectate]
+    permission: duelli.usa
+  train:
+    description: Allenamento da solo con un manichino
+    usage: /train [leave]
+    aliases: [allenamento]
     permission: duelli.usa
   party:
     description: Party di 2 giocatori per i duel di squadra

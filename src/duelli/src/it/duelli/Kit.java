@@ -26,7 +26,7 @@ public enum Kit {
     SUMO("Sumo", "slime_ball", "Spingi l'altro giu dalla piattaforma!", "quartz_block", 7, 2, 180),
     NODEBUFF("NoDebuff", "splash_potion", "Pozioni di cura splash, perle e spada", "grass_block", 26, 11, 600),
     BATTLE_RUSH("Battle Rush", "shears", "Spingi giu l'altro ed entra nel suo portale! Nessun danno, la lana sparisce", "grass_block", 26, 18, 600),
-    BRIDGE("The Bridge", "blue_terracotta", "Corri sul ponte e segna 3 volte nel portale nemico", "grass_block", 26, 18, 900),
+    BRIDGE("The Bridge", "blue_terracotta", "Ponte 1x20 nel vuoto: attraversa e segna 3 volte nel portale nemico", "grass_block", 26, 18, 900),
     ORBITAL("Orbital Fight", "fishing_rod", "Mira con la canna: 8 TNT ogni secondo! Inventario pieno di totem", "grass_block", 22, 14, 600),
     GAPPLE("Gapple", "golden_apple", "Tante mele d'oro e mele incantate", "grass_block", 26, 12, 600),
     CRYSTAL("Crystal", "end_crystal", "Piazza gigante di un castello: cristalli, ancore (si scava fino a 50 blocchi), totem", "stone_bricks", 36, 16, 600),
@@ -37,7 +37,9 @@ public enum Kit {
     COBWEB("Cobweb", "cobweb", "Ragnatele, spada e secchio d'acqua", "grass_block", 18, 10, 600),
     UHC("UHC", "lava_bucket", "Niente rigenerazione naturale! Lava, acqua e blocchi", "grass_block", 24, 14, 600),
     ARCO("Arco", "bow", "Solo arco infinito", "grass_block", 24, 16, 600),
-    COMBO("Combo", "stick", "Pugni e vita infinita: vince chi fa 100 colpi", "quartz_block", 10, 4, 300);
+    COMBO("Boxe PK", "stick", "Pugni e vita infinita: vince chi fa 100 colpi", "quartz_block", 10, 4, 300),
+    COMBO18("Combo", "diamond_sword", "Combo stile 1.8: niente ricarica dei colpi! Vince chi rompe l'armatura e uccide", "grass_block", 24, 10, 600),
+    ASCIA_SCUDO("Ascia e Scudo", "shield", "Ascia, spada e scudo: rompi lo scudo con l'ascia!", "grass_block", 24, 10, 600);
 
     public final String nome, icona, descrizione, pavimento;
     public final int raggio, distanza, durataSecondi;
@@ -49,6 +51,8 @@ public enum Kit {
 
     public boolean bedwars() { return this == BEDWARS; }
     public boolean combo() { return this == COMBO; }
+    /** combo stile 1.8: niente ricarica, colpi velocissimi, l'armatura si consuma */
+    public boolean combo18() { return this == COMBO18; }
     public boolean senzaRigenerazione() { return this == UHC || this == SOUP; }
     public boolean sumo() { return this == SUMO; }
     public boolean soup() { return this == SOUP; }
@@ -251,10 +255,10 @@ public enum Kit {
                 inv.setChestplate(pelle("leather_chestplate", colore));
                 inv.setLeggings(pelle("leather_leggings", colore));
                 inv.setBoots(pelle("leather_boots", colore));
-                metti(inv, 0, u(it("iron_sword", 1)));
-                metti(inv, 1, u(it("bow", 1)));
-                metti(inv, 5, it("golden_apple", 8));
-                metti(inv, 8, it("arrow", 8));
+                metti(inv, 0, u(it("wooden_sword", 1)));
+                metti(inv, 1, u(it("bow", 1, "infinity:1")));
+                metti(inv, 2, it("golden_apple", 3));
+                metti(inv, 8, it("arrow", 1));
             }
             case ORBITAL -> {
                 armatura(inv, "diamond", "unbreaking:3");
@@ -285,6 +289,30 @@ public enum Kit {
                 metti(inv, 4, it(lana, 64));
             }
             case COMBO -> { /* solo pugni */ }
+            case COMBO18 -> {
+                armatura(inv, "diamond", "protection:3");
+                inv.setHelmet(it("diamond_helmet", 1, "protection:3", "unbreaking:1"));
+                inv.setChestplate(it("diamond_chestplate", 1, "protection:3", "unbreaking:1"));
+                inv.setLeggings(it("diamond_leggings", 1, "protection:3", "unbreaking:1"));
+                inv.setBoots(it("diamond_boots", 1, "protection:3", "unbreaking:1"));
+                metti(inv, 0, u(it("diamond_sword", 1)));
+                metti(inv, 1, it("ender_pearl", 5));
+                metti(inv, 2, it("golden_apple", 10));
+                metti(inv, 3, pozione("potion", "STRONG_SWIFTNESS"));
+                metti(inv, 4, pozione("potion", "STRONG_SWIFTNESS"));
+                metti(inv, 5, pozione("potion", "STRONG_STRENGTH"));
+                metti(inv, 6, pozione("potion", "STRONG_STRENGTH"));
+            }
+            case ASCIA_SCUDO -> {
+                armatura(inv, "diamond", "protection:2");
+                metti(inv, 0, u(it("diamond_axe", 1, "sharpness:1")));
+                metti(inv, 1, u(it("diamond_sword", 1, "sharpness:1")));
+                metti(inv, 2, it("golden_apple", 8));
+                metti(inv, 3, u(it("bow", 1, "power:1")));
+                metti(inv, 8, it("cooked_beef", 32));
+                metti(inv, 9, it("arrow", 16));
+                inv.setItemInOffHand(u(it("shield", 1)));
+            }
         }
         p.updateInventory();
     }
