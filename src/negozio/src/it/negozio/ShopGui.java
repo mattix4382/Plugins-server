@@ -827,7 +827,13 @@ final class ShopGui implements Listener {
     double prezzoShop(ItemStack it) {
         Stato x = daOggetto(it);
         x.qta = 1;
-        return prezzoUno(x);
+        double pre = prezzoUno(x);
+        if (pre <= 0) return -1;
+        // valore dei pezzi (base + libri + trim) x2, mai sopra il prezzo del prefatto
+        double t = prezzoOggetto(x.oggetto);
+        for (Map.Entry<String, Integer> e : x.ench.entrySet()) t += Math.max(0, plugin.prezzoLibro(e.getKey(), e.getValue()));
+        if (x.modello != null && x.materiale != null) t += PREZZO_MODELLO + Math.max(0, prezzoTrimMat(x.materiale));
+        return Math.min(pre, t * 2);
     }
 
     private static String chiave(Object o) throws Exception {
