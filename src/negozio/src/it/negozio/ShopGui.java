@@ -327,7 +327,14 @@ final class ShopGui implements Listener {
         boolean trim = s.modello != null && s.materiale != null;
         if (trim) t += PREZZO_MODELLO + Math.max(0, prezzoTrimMat(s.materiale));
         int n = s.ench.size() + (trim ? 1 : 0);
-        if (n > 0) t *= 1 + 12 * Math.min(1.0, n / 5.0); // prefatto: fino a 13 volte
+        if (n > 0) {
+            // prefatto: un po' piu caro, prezzi tipo DonutSMP (netherite maxato ~7m)
+            double base = t;
+            t *= 1 + 5 * Math.min(1.0, n / 5.0);
+            String nm = s.oggetto.name().toLowerCase(Locale.ROOT);
+            double cap = nm.startsWith("netherite_") || nm.equals("mace") || nm.equals("elytra") ? 7_000_000 : nm.startsWith("diamond_") || nm.equals("trident") ? 3_500_000 : 1_500_000;
+            t = Math.max(base, Math.min(t, cap));
+        }
         return Math.round(t);
     }
 
