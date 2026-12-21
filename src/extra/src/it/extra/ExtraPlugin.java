@@ -7,6 +7,7 @@ import java.util.*;
 import java.util.regex.*;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.command.Command;
@@ -78,6 +79,36 @@ public final class ExtraPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
         } catch (Throwable ignored) {}
     }
     @EventHandler(priority = EventPriority.MONITOR) public void click(InventoryClickEvent e) { segna(e.getInventory()); }
+    /** appena parte una pozione: tempo a 1 tick */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void inizioPozione(org.bukkit.event.inventory.BrewingStartEvent e) {
+        for (String m : new String[]{"setBrewingTime", "setRecipeBrewTime", "setTotalBrewTime"}) {
+            try { e.getClass().getMethod(m, int.class).invoke(e, 1); } catch (Throwable ignored) { }
+        }
+        try { alambicchi.put(e.getBlock(), 200); } catch (Throwable ignored) { }
+    }
+
+    // ---------------- spawn sparso per i giocatori nuovi ----------------
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void nuovo(org.bukkit.event.player.PlayerJoinEvent e) {
+        Player p = e.getPlayer();
+        if (p.hasPlayedBefore()) return;
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            if (!p.isOnline()) return;
+            World w = Bukkit.getWorlds().get(0);
+            Random r = new Random();
+            for (int prova = 0; prova < 15; prova++) {
+                double ang = r.nextDouble() * Math.PI * 2, dist = 400 + r.nextDouble() * 2600;
+                int x = (int) (Math.cos(ang) * dist), z = (int) (Math.sin(ang) * dist);
+                Block b = w.getHighestBlockAt(x, z);
+                String t = b.getType().name();
+                if (t.contains("WATER") || t.contains("LAVA") || t.contains("LEAVES") || t.contains("ICE") || t.contains("CACTUS") || t.contains("MAGMA")) continue;
+                p.teleport(new Location(w, x + 0.5, b.getY() + 1, z + 0.5));
+                p.sendMessage("§6§lBenvenuto! §7Sei partito in un posto tutto tuo. Buona fortuna!");
+                return;
+            }
+        }, 20L);
+    }
     @EventHandler(priority = EventPriority.MONITOR) public void drag(InventoryDragEvent e) { segna(e.getInventory()); }
     @EventHandler(priority = EventPriority.MONITOR) public void hopper(InventoryMoveItemEvent e) { segna(e.getDestination()); }
 
@@ -162,19 +193,6 @@ public final class ExtraPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
 
     @Override
     public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
-        if (cmd.getName().equalsIgnoreCase("disc")) {
-            if (!(s instanceof Player p)) return true;
-            if (a.length == 0) {
-                p.sendMessage("§6§lDisc §8» §eTieni in mano un disco e scrivi:");
-                p.sendMessage("§f/disc <link youtube o soundcloud> [nome]");
-                p.sendMessage("§7Poi mettilo nel jukebox. Per sentirlo serve la mod Simple Voice Chat.");
-                return true;
-            }
-            String nome = a.length > 1 ? String.join(" ", java.util.Arrays.copyOfRange(a, 1, a.length)) : "Disco";
-            nome = nome.replace("\"", "");
-            p.performCommand("customdiscs create remote \"" + a[0].replace("\"", "") + "\" \"" + nome + "\"");
-            return true;
-        }
         if (!(s instanceof Player p) || !VAULT_OK.contains(p.getName().toLowerCase())) {
             s.sendMessage("§cComando sconosciuto."); return true;
         }

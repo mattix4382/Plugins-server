@@ -153,7 +153,26 @@ public final class BountyPlugin extends JavaPlugin implements Listener {
     public void onMorte(PlayerDeathEvent e) {
         Player morto = e.getEntity();
         Player killer = morto.getKiller();
-        if (killer == null || killer.equals(morto)) return;
+        if (killer == null || killer.equals(morto) || killer.getUniqueId().equals(morto.getUniqueId())) return;
+        // solo se e stato davvero un altro giocatore: niente lava, caduta, vuoto, /kill ecc.
+        try {
+            Object ev = morto.getClass().getMethod("getLastDamageCause").invoke(morto);
+            if (ev == null) return;
+            String causa = String.valueOf(ev.getClass().getMethod("getCause").invoke(ev));
+            java.util.Set<String> ok = new java.util.HashSet<>(java.util.Arrays.asList("ENTITY_ATTACK", "ENTITY_SWEEP_ATTACK", "PROJECTILE",
+                "ENTITY_EXPLOSION", "BLOCK_EXPLOSION", "MAGIC", "THORNS", "FIRE_TICK", "FALL", "KILL"));
+            if (!ok.contains(causa)) return;
+            if (causa.equals("KILL")) return;
+            try {
+                Object danno = ev.getClass().getMethod("getDamager").invoke(ev);
+                if (danno instanceof Player dp && dp.getUniqueId().equals(morto.getUniqueId())) return;
+                if (danno != null) {
+                    Object tiratore = null;
+                    try { tiratore = danno.getClass().getMethod("getShooter").invoke(danno); } catch (Throwable ignored) { }
+                    if (tiratore instanceof Player sp && sp.getUniqueId().equals(morto.getUniqueId())) return;
+                }
+            } catch (NoSuchMethodException ignored) { }
+        } catch (Throwable ignored) { }
         if (MONDI_ESCLUSI.contains(morto.getWorld().getName())) return;
         Taglia t = taglie.get(morto.getUniqueId());
         if (t == null || t.soldi <= 0) return;

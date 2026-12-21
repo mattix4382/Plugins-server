@@ -21,7 +21,9 @@ import java.util.*;
 public final class Manutenzione extends JavaPlugin implements Listener {
 
     static final Set<String> STAFF = new HashSet<>(Arrays.asList("mattix4382", "_d4nyy_"));
-    static final String MSG = "§c§lIl server è in manutenzione\n§7Riprova più tardi.";
+    static final String MSG = "§c§lIl server è in manutenzione\n§7Riprova tra poco.";
+    /** possono entrare anche durante la manutenzione */
+    static final Set<String> ENTRANO = new HashSet<>(Arrays.asList("mattix4382", "_d4nyy_", "zynx_mc122"));
     static final String P = "§6§lManutenzione §8» §r";
     private boolean attiva;
 
@@ -53,11 +55,24 @@ public final class Manutenzione extends JavaPlugin implements Listener {
         }
     }
 
+    static boolean entra(String nome) {
+        String n = nome.toLowerCase(Locale.ROOT);
+        if (n.startsWith(".")) n = n.substring(1);
+        return ENTRANO.contains(n);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPreLogin(org.bukkit.event.player.AsyncPlayerPreLoginEvent e) {
+        if (!attiva || entra(e.getName())) return;
+        try { if (Bukkit.getOfflinePlayer(e.getUniqueId()).isOp()) return; } catch (Throwable ignored) { }
+        e.disallow(org.bukkit.event.player.AsyncPlayerPreLoginEvent.Result.KICK_OTHER, MSG);
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onLogin(PlayerLoginEvent e) {
         if (!attiva) return;
         Player p = e.getPlayer();
-        if (staff(p.getName()) || p.isOp()) return;
+        if (entra(p.getName()) || p.isOp()) return;
         e.disallow(PlayerLoginEvent.Result.KICK_OTHER, MSG);
     }
 
@@ -71,7 +86,7 @@ public final class Manutenzione extends JavaPlugin implements Listener {
                 salvaGiocatori();
                 int n = 0;
                 for (Player p : new ArrayList<Player>(Bukkit.getOnlinePlayers())) {
-                    if (staff(p.getName()) || p.isOp()) continue;
+                    if (entra(p.getName()) || p.isOp()) continue;
                     p.kickPlayer(MSG); n++;
                 }
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "save-all");

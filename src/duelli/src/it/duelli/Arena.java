@@ -390,10 +390,10 @@ public class Arena {
     }
 
     /** ostacoli in base al kit: l'arco vuole coperture, la mazza pilastri alti */
-    private boolean vuolePilastri() { return d.kit == Kit.MACE || d.kit == Kit.MACE_SPEAR; }
+    private boolean vuolePilastri() { return false; } // mace: arena pulita, niente sopra la testa
     private boolean vuoleCoperture() { return d.kit == Kit.ARCO; }
     /** kit da pvp pulito: arena grande e piatta, niente ostacoli dentro (le decorazioni restano fuori) */
-    private boolean pulito() { return d.kit == Kit.SPADA || d.kit == Kit.NODEBUFF || d.kit == Kit.SOUP || d.kit == Kit.GAPPLE || d.kit == Kit.CLASSICO; }
+    private boolean pulito() { return d.kit == Kit.MACE || d.kit == Kit.MACE_SPEAR || d.kit == Kit.SPADA || d.kit == Kit.NODEBUFF || d.kit == Kit.SOUP || d.kit == Kit.GAPPLE || d.kit == Kit.CLASSICO; }
 
     // ---------- COLOSSEO ----------
     private void colosseo(boolean ostacoli) {

@@ -8,7 +8,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.AsyncPlayerChatEvent;
+
 import org.bukkit.event.player.PlayerJoinEvent;
 
 public final class RuoliPlugin extends org.bukkit.plugin.java.JavaPlugin implements Listener {
@@ -19,7 +19,10 @@ public final class RuoliPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
     public void onEnable() {
         saveDefaultConfig();
         migra();
+        migra2();
         load();
+        // il tab a volte viene riscritto da altri plugin: lo rimetto ogni 5 secondi
+        Bukkit.getScheduler().runTaskTimer(this, () -> { for (Player p : Bukkit.getOnlinePlayers()) apply(p); }, 100L, 100L);
         Bukkit.getPluginManager().registerEvents(this, this);
         for (Player p : Bukkit.getOnlinePlayers()) apply(p);
     }
@@ -47,6 +50,22 @@ public final class RuoliPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
         saveConfig();
     }
 
+    // v2: rank solo nel tab -> FOUNDER, DEV, MOD
+    private void migra2() {
+        var c = getConfig();
+        if (c.getInt("versione") >= 2) return;
+        c.set("gradi", null);
+        c.set("gradi.founder.tag", "FOUNDER"); c.set("gradi.founder.colore", "&4&l");
+        c.set("gradi.dev.tag", "DEV"); c.set("gradi.dev.colore", "&5&l");
+        c.set("gradi.mod.tag", "MOD"); c.set("gradi.mod.colore", "&1&l");
+        c.set("giocatori", null);
+        c.set("giocatori._D4NYY_", "founder");
+        c.set("giocatori.Mattix4382", "dev");
+        c.set("giocatori.Zynx_mc122", "mod");
+        c.set("versione", 2);
+        saveConfig();
+    }
+
     private void load() {
         tags.clear();
         var c = getConfig();
@@ -63,23 +82,19 @@ public final class RuoliPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
         String testo = c.getString("gradi." + g + ".tag");
         if (testo == null) return null;
         String col = c.getString("gradi." + g + ".colore"); if (col == null) col = "&8";
-        return col.replace('&', '§') + "[" + testo + "] §f";
+        return col.replace('&', '§') + testo;
     }
 
     private void apply(Player p) {
         String t = tags.get(p.getName().toLowerCase());
-        String n = t == null ? p.getName() : t + p.getName();
-        p.setDisplayName(n + "§r");
+        // solo nel tab: nome normale e di fianco il rank colorato
+        String n = t == null ? p.getName() : p.getName() + " " + t;
+        try { if (!p.getName().equals(p.getDisplayName()) && p.getDisplayName().contains("[")) p.setDisplayName(p.getName()); } catch (Throwable ignored) { }
         p.setPlayerListName(n);
     }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) { apply(event.getPlayer()); }
-
-    @EventHandler
-    public void onChat(AsyncPlayerChatEvent event) {
-        if (tags.containsKey(event.getPlayer().getName().toLowerCase())) event.setFormat("%1$s§7: §f%2$s");
-    }
 
     private boolean staff(CommandSender s) {
         String n = s.getName().toLowerCase();

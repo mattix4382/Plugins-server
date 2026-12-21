@@ -1,5 +1,5 @@
 name: Ruoli
-version: 1.1.0
+version: 1.2.0
 main: it.ruoli.RuoliPlugin
 api-version: '1.21'
 description: Colori e ruoli dei giocatori in chat e nella lista TAB
