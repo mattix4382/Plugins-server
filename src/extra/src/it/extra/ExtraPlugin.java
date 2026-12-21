@@ -1,0 +1,189 @@
+package it.extra;
+
+import java.io.File;
+import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.util.*;
+import java.util.regex.*;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryMoveItemEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
+
+public final class ExtraPlugin extends org.bukkit.plugin.java.JavaPlugin implements Listener {
+
+    private static final Set<String> VAULT_OK = Set.of("mattix4382", "_d4nyy_");
+    private final Map<Block, Integer> alambicchi = new HashMap<>(); // alambicco -> tick rimasti da controllare
+    private boolean esplosioneNostra = false;
+
+    @Override
+    public void onEnable() {
+        getDataFolder().mkdirs();
+        Bukkit.getPluginManager().registerEvents(this, this);
+        // pozioni istantanee: ogni 2 tick porta a 1 il tempo degli alambicchi toccati di recente
+        Bukkit.getScheduler().runTaskTimer(this, this::tickAlambicchi, 2L, 2L);
+        Bukkit.getScheduler().runTaskLater(this, this::unbanTutti, 60L);
+    }
+
+    // ---------------- unban di tutti (una volta sola) ----------------
+    private void unbanTutti() {
+        File flag = new File(getDataFolder(), "unban-fatto.txt");
+        if (flag.exists()) return;
+        int n = 0, ip = 0;
+        try {
+            File f = new File("banned-players.json");
+            if (f.exists()) {
+                Matcher m = Pattern.compile("\"name\"\\s*:\\s*\"([^\"]+)\"").matcher(Files.readString(f.toPath()));
+                List<String> nomi = new ArrayList<>(); while (m.find()) nomi.add(m.group(1));
+                for (String s : nomi) { Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "minecraft:pardon " + s); n++; }
+            }
+            File g = new File("banned-ips.json");
+            if (g.exists()) {
+                Matcher m = Pattern.compile("\"ip\"\\s*:\\s*\"([^\"]+)\"").matcher(Files.readString(g.toPath()));
+                List<String> ips = new ArrayList<>(); while (m.find()) ips.add(m.group(1));
+                for (String s : ips) { Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "minecraft:pardon-ip " + s); ip++; }
+            }
+            Files.writeString(flag.toPath(), "sbannati " + n + " giocatori e " + ip + " ip\n");
+            getLogger().info("Unban fatto: " + n + " giocatori, " + ip + " IP");
+        } catch (Exception e) { getLogger().warning("Unban fallito: " + e); }
+    }
+
+    // ---------------- pozioni istantanee ----------------
+    private void segna(Inventory inv) {
+        if (inv == null) return;
+        try {
+            String tipo = String.valueOf(inv.getType());
+            if (!tipo.equals("BREWING")) return;
+            Location l = inv.getLocation(); if (l == null) return;
+            alambicchi.put(l.getBlock(), 200);
+        } catch (Throwable ignored) {}
+    }
+    @EventHandler(priority = EventPriority.MONITOR) public void click(InventoryClickEvent e) { segna(e.getInventory()); }
+    @EventHandler(priority = EventPriority.MONITOR) public void drag(InventoryDragEvent e) { segna(e.getInventory()); }
+    @EventHandler(priority = EventPriority.MONITOR) public void hopper(InventoryMoveItemEvent e) { segna(e.getDestination()); }
+
+    private void tickAlambicchi() {
+        if (alambicchi.isEmpty()) return;
+        Iterator<Map.Entry<Block, Integer>> it = alambicchi.entrySet().iterator();
+        while (it.hasNext()) {
+            var en = it.next();
+            int t = en.getValue() - 2;
+            if (t <= 0) { it.remove(); continue; }
+            en.setValue(t);
+            try {
+                Object st = en.getKey().getState();
+                Method gt = st.getClass().getMethod("getBrewingTime");
+                int tempo = (int) gt.invoke(st);
+                if (tempo > 1) {
+                    st.getClass().getMethod("setBrewingTime", int.class).invoke(st, 1);
+                    st.getClass().getMethod("update").invoke(st);
+                    en.setValue(200);
+                }
+            } catch (Throwable ex) { it.remove(); }
+        }
+    }
+
+    // ---------------- ancore che esplodono nel mondo normale + tnt minecart con leva/bottone ----------------
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void interazione(PlayerInteractEvent e) {
+        if (e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        Block b = e.getClickedBlock(); if (b == null) return;
+        String tipo = b.getType().name();
+        if (tipo.equals("LEVER") || tipo.endsWith("_BUTTON")) {
+            Bukkit.getScheduler().runTaskLater(this, () -> accendiCarrelli(b), 2L);
+            return;
+        }
+        if (!tipo.equals("RESPAWN_ANCHOR")) return;
+        World w = b.getWorld();
+        if (w.getName().equalsIgnoreCase("duelli")) return;
+        if (String.valueOf(w.getEnvironment()).equals("NETHER")) return;
+        if (e.getHand() != null && e.getHand().name().equals("OFF_HAND")) return;
+        int cariche;
+        try { Object d = b.getBlockData(); cariche = (int) d.getClass().getMethod("getCharges").invoke(d); }
+        catch (Throwable ex) { return; }
+        ItemStack in = e.getItem();
+        String mano = in == null ? "AIR" : in.getType().name();
+        if (cariche == 0) return;                          // scarica: la carica il gioco normale
+        if (mano.equals("GLOWSTONE") && cariche < 4) return; // la sta caricando
+        if (e.getPlayer().isSneaking() && in != null && in.getType().isBlock()) return; // sta piazzando un blocco
+        e.setCancelled(true);
+        Location c = b.getLocation().add(0.5, 0.5, 0.5);
+        b.setType(org.bukkit.Material.AIR, false);
+        esplosioneNostra = true;
+        try { w.createExplosion(c, 5f, true, true); } finally { esplosioneNostra = false; }
+    }
+
+    // se un altro plugin blocca l'esplosione dell'ancora, la riattiviamo
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void esplodi(BlockExplodeEvent e) { if (esplosioneNostra) e.setCancelled(false); }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void danno(EntityDamageEvent e) { if (esplosioneNostra) e.setCancelled(false); }
+
+    private void accendiCarrelli(Block b) {
+        Location c = b.getLocation().add(0.5, 0.5, 0.5);
+        for (Entity en : b.getWorld().getNearbyEntities(c, 2.5, 2.5, 2.5)) {
+            if (!en.getType().name().equals("TNT_MINECART")) continue;
+            try { en.getClass().getMethod("ignite").invoke(en); }
+            catch (Throwable ex) {
+                Location l = en.getLocation(); en.remove();
+                b.getWorld().createExplosion(l, 4f, false, true);
+            }
+        }
+    }
+
+    // ---------------- /vault ----------------
+    public static final class Pagina implements InventoryHolder {
+        final UUID uuid; final int n; Inventory inv;
+        Pagina(UUID u, int n) { this.uuid = u; this.n = n; }
+        public Inventory getInventory() { return inv; }
+    }
+
+    private File file(UUID u) { File d = new File(getDataFolder(), "vault"); d.mkdirs(); return new File(d, u + ".yml"); }
+
+    @Override
+    public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
+        if (!(s instanceof Player p) || !VAULT_OK.contains(p.getName().toLowerCase())) {
+            s.sendMessage("§cComando sconosciuto."); return true;
+        }
+        int n = 1;
+        if (a.length > 0) try { n = Math.max(1, Integer.parseInt(a[0])); } catch (NumberFormatException ex) { p.sendMessage("§eUso: /vault <numero>"); return true; }
+        Pagina pg = new Pagina(p.getUniqueId(), n);
+        Inventory inv = Bukkit.createInventory(pg, 54, net.kyori.adventure.text.Component.text("Vault " + n));
+        pg.inv = inv;
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(file(p.getUniqueId()));
+        List<?> l = y.getList("p" + n);
+        if (l != null) for (int i = 0; i < Math.min(54, l.size()); i++) if (l.get(i) instanceof ItemStack it) inv.setItem(i, it);
+        p.openInventory(inv);
+        p.sendMessage("§7Vault " + n + " §8(/vault <numero> per le altre pagine)");
+        return true;
+    }
+
+    @EventHandler
+    public void chiudi(InventoryCloseEvent e) {
+        if (!(e.getInventory().getHolder() instanceof Pagina pg)) return;
+        File f = file(pg.uuid);
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
+        y.set("p" + pg.n, Arrays.asList(e.getInventory().getContents()));
+        try { y.save(f); } catch (Exception ex) { getLogger().warning("Vault non salvato: " + ex); }
+    }
+}

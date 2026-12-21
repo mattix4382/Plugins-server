@@ -1,0 +1,21 @@
+# Gradi: il tag e il suo colore. Solo il tag è colorato, il nome resta bianco.
+# Colori scuri: &4 rosso scuro  &1 blu scuro  &5 viola  &2 verde scuro  &3 azzurro scuro  &8 grigio scuro  &0 nero
+# Aggiungi &l dopo il colore per il grassetto. Esempio: "&4&l"
+# In gioco: /ruoli set <giocatore> <grado>   /ruoli togli <giocatore>
+#           /ruoli grado <nome> <colore> <tag>   /ruoli lista   /ruoli reload
+gradi:
+  owner:
+    tag: "Owner"
+    colore: "&4&l"
+  admin:
+    tag: "Admin"
+    colore: "&5&l"
+  dev:
+    tag: "Dev"
+    colore: "&1&l"
+  consiglio:
+    tag: "Consiglio"
+    colore: "&3&l"
+giocatori:
+  Mattix4382: dev
+  _D4NYY_: owner

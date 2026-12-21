@@ -1,0 +1,14 @@
+name: Ruoli
+version: 1.1.0
+main: it.ruoli.RuoliPlugin
+api-version: '1.21'
+description: Colori e ruoli dei giocatori in chat e nella lista TAB
+commands:
+  ruoli:
+    description: Ricarica i ruoli dal config
+    usage: /ruoli <set|togli|grado|lista|reload>
+    permission: ruoli.admin
+permissions:
+  ruoli.admin:
+    description: Permette di usare /ruoli reload
+    default: op

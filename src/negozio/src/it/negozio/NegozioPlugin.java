@@ -381,6 +381,14 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         getLogger().info("Negozio v14: " + x10 + " oggetti x10, " + mat + " materiali x6, spawner 6 settimane, prezzi nuovi.");
     }
 
+    // v15: jukebox a 100k
+    private void aggiornaConfig15() {
+        if (getConfig().getInt("versione-config") >= 15) return;
+        metti("jukebox", 100_000, 5_000.0, "varie");
+        getConfig().set("versione-config", 15);
+        saveConfig();
+    }
+
     /** quanto si paga davvero uno spawner nel negozio (tasse comprese) */
     double prezzoSpawnerPagato(Spawner.Tipo t) {
         String k = "spawner." + t.name().toLowerCase(java.util.Locale.ROOT) + ".compra";
@@ -400,6 +408,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         aggiornaConfig12();
         aggiornaConfig13();
         aggiornaConfig14();
+        aggiornaConfig15();
     }
 
     /** tutti i libri incantati, ogni livello: {id, nome, livello max, prezzo del livello max, sacro} */
