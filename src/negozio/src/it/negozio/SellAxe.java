@@ -128,7 +128,7 @@ final class SellAxe implements Listener {
         double netto = NegozioPlugin.netto(lordo);
         plugin.economiaPay().depositPlayer(p, netto);
         plugin.pagaTassa(lordo - netto);
-        p.sendMessage("§6✦ §fVenduti §e" + pezzi + " §foggetti per §a" + NegozioPlugin.soldi(netto) + " §7(tassa 20%)");
+        p.sendMessage("§6✦ §fVenduti §e" + pezzi + " §foggetti per §a" + NegozioPlugin.soldi(netto) + " §7(tassa " + NegozioPlugin.TASSA_TXT + ")");
         try { p.playSound(p.getLocation(), "minecraft:entity.experience_orb.pickup", 1f, 1.2f); } catch (Throwable ignored) { }
     }
 }

@@ -35,7 +35,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 /**
  * Spawner del server: non fanno uscire mob, producono direttamente i drop (anche se nessuno è vicino).
- * Ogni spawner ripaga il suo prezzo in circa 2 settimane di attivita (se vendi tutto).
+ * Ogni spawner ripaga il suo prezzo in circa 6 settimane di attivita (se vendi tutto).
  * Click destro = menu con i drop, "Vendi tutto" e "Raccogli tutto". Si rompono con qualsiasi piccone.
  */
 final class Spawner implements Listener {
@@ -134,14 +134,16 @@ final class Spawner implements Listener {
     private double prezzo(String mat) {
         Material m = Material.matchMaterial(mat);
         double v = m == null ? -1 : plugin.prezzoVenditaMateriale(m);
+        // il ferro vale di piu se lo trasformi in secchi: conto quello, cosi lo spawner resta a 6 settimane
+        if (mat.equals("iron_ingot")) return Math.max(v, 3086);
         if (v > 0) return v;
         return switch (mat) { case "rotten_flesh" -> 6; case "string" -> 15; case "spider_eye" -> 18; case "gunpowder" -> 40;
             case "bone" -> 30; case "arrow" -> 3; case "iron_ingot" -> 100; default -> 1; };
     }
 
     /** quanti pezzi al minuto di quel drop (per 1 spawner) */
-    /** ore di attivita per ripagare lo spawner (2 settimane) */
-    static final double ORE_RIPAGA = 14 * 24;
+    /** ore di attivita per ripagare lo spawner (6 settimane) */
+    static final double ORE_RIPAGA = 42 * 24;
     /** valore lordo prodotto all'ora da 1 spawner: venduto (meno la tassa) ripaga il prezzo in ORE_RIPAGA */
     private double orarioLordo(Tipo t) { return plugin.prezzoSpawnerPagato(t) / ORE_RIPAGA / (1 - NegozioPlugin.TASSA); }
     private double alMinuto(Tipo t, int i) { return orarioLordo(t) * t.parte[i] / prezzo(t.drop[i]) / 60.0; }
@@ -322,7 +324,7 @@ final class Spawner implements Listener {
         info.add("§7Rende: §a" + NegozioPlugin.soldi(NegozioPlugin.netto(orarioLordo(d.tipo) * d.quanti)) + "§7/ora");
         info.add("§7Nessun limite: accumula per sempre.");
         inv.setItem(47, icona(Material.SPAWNER, "§d§lSpawner " + d.tipo.nome, info.toArray(new String[0])));
-        inv.setItem(49, icona(Material.EMERALD, "§a§lVendi tutto", "§7Valore: §a" + NegozioPlugin.soldi(NegozioPlugin.netto(valore(d))) + " §7(tassa 20%)"));
+        inv.setItem(49, icona(Material.EMERALD, "§a§lVendi tutto", "§7Valore: §a" + NegozioPlugin.soldi(NegozioPlugin.netto(valore(d))) + " §7(tassa " + NegozioPlugin.TASSA_TXT + ")"));
         inv.setItem(51, icona(Material.CHEST, "§6§lRaccogli tutto", "§7Mette i drop nel tuo inventario"));
         p.openInventory(inv);
     }
@@ -346,7 +348,7 @@ final class Spawner implements Listener {
             plugin.economia().depositPlayer(p, NegozioPlugin.netto(v));
             plugin.pagaTassa(v - NegozioPlugin.netto(v));
             salva();
-            p.sendMessage("§aHai venduto i drop dello spawner per §f" + NegozioPlugin.soldi(NegozioPlugin.netto(v)) + "§a. §7(tassa 20%)");
+            p.sendMessage("§aHai venduto i drop dello spawner per §f" + NegozioPlugin.soldi(NegozioPlugin.netto(v)) + "§a. §7(tassa " + NegozioPlugin.TASSA_TXT + ")");
             apri(p, h.chiave, 0);
             return;
         }
@@ -401,7 +403,7 @@ final class Spawner implements Listener {
                 if (v > 0) {
                     plugin.economia().depositPlayer(p, NegozioPlugin.netto(v));
                     plugin.pagaTassa(v - NegozioPlugin.netto(v));
-                    p.sendMessage("§eInventario pieno: il resto dei drop è stato venduto per §f" + NegozioPlugin.soldi(NegozioPlugin.netto(v)) + " §7(tassa 20%)");
+                    p.sendMessage("§eInventario pieno: il resto dei drop è stato venduto per §f" + NegozioPlugin.soldi(NegozioPlugin.netto(v)) + " §7(tassa " + NegozioPlugin.TASSA_TXT + ")");
                 }
             } else if (!spawner.containsValue(d)) {
                 for (Map.Entry<String, Long> e : d.roba.entrySet()) {
