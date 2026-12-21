@@ -88,6 +88,18 @@ public final class ExtraPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
         try { alambicchi.put(e.getBlock(), 200); } catch (Throwable ignored) { }
     }
 
+    // ---------------- oggetti a terra: durano 15 minuti invece di 5 (per le farm) ----------------
+    private final Map<UUID, Integer> rinvii = new HashMap<>();
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void despawn(org.bukkit.event.entity.ItemDespawnEvent e) {
+        UUID u = e.getEntity().getUniqueId();
+        int n = rinvii.getOrDefault(u, 0);
+        if (n >= 2) { rinvii.remove(u); return; }
+        rinvii.put(u, n + 1);
+        e.setCancelled(true);
+        if (rinvii.size() > 20000) rinvii.clear();
+    }
+
     // ---------------- spawn sparso per i giocatori nuovi ----------------
     @EventHandler(priority = EventPriority.HIGHEST)
     public void nuovo(org.bukkit.event.player.PlayerJoinEvent e) {
