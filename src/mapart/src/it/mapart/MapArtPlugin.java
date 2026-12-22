@@ -82,11 +82,22 @@ public class MapArtPlugin extends JavaPlugin implements Listener {
         if (!(s instanceof Player)) { s.sendMessage("Solo in gioco."); return true; }
         Player p = (Player) s;
         if (a.length < 1) {
-            p.sendMessage(P + "§f/img <link foto>");
-            p.sendMessage("§7Funziona con jpg, png, gif, bmp. Ti do la mappa con la foto.");
+            p.sendMessage(P + "§f/img <link foto> §7[1x1|2x2|3x3]");
+            p.sendMessage("§7Prezzi: §f1x1 §a10k §8· §f2x2 §a40k §8· §f3x3 §a80k");
+            p.sendMessage("§7Funziona con jpg, png, gif, bmp.");
             return true;
         }
         String link = a[0];
+        int n = 1;
+        if (a.length >= 2) {
+            String d = a[1].toLowerCase();
+            if (d.equals("1x1") || d.equals("1")) n = 1;
+            else if (d.equals("2x2") || d.equals("2")) n = 2;
+            else if (d.equals("3x3") || d.equals("3")) n = 3;
+            else { p.sendMessage(P + "§cGrandezza: 1x1, 2x2 o 3x3."); return true; }
+        }
+        final int lato = n;
+        final double prezzo = PREZZI[n];
         if (!link.startsWith("http://") && !link.startsWith("https://")) {
             p.sendMessage(P + "§cIl link deve iniziare con https://");
             return true;
@@ -97,8 +108,12 @@ public class MapArtPlugin extends JavaPlugin implements Listener {
             p.sendMessage(P + "§cAspetta " + ((COOLDOWN - (ora - u)) / 1000 + 1) + "s.");
             return true;
         }
-        if (p.getInventory().firstEmpty() < 0) {
-            p.sendMessage(P + "§cInventario pieno, libera uno slot.");
+        if (liberi(p) < n * n) {
+            p.sendMessage(P + "§cTi servono " + (n * n) + " slot liberi nell'inventario.");
+            return true;
+        }
+        if (!haSoldi(p, prezzo)) {
+            p.sendMessage(P + "§cTi servono §f" + soldi(prezzo) + "§c.");
             return true;
         }
         ultimo.put(p.getUniqueId(), ora);
@@ -106,7 +121,7 @@ public class MapArtPlugin extends JavaPlugin implements Listener {
         Bukkit.getScheduler().runTaskAsynchronously(this, () -> {
             BufferedImage img;
             try {
-                img = scarica(link);
+                img = scarica(link, 128 * lato);
             } catch (Throwable t) {
                 img = null;
             }
@@ -118,36 +133,93 @@ public class MapArtPlugin extends JavaPlugin implements Listener {
                     p.sendMessage(P + "§cNon riesco a leggere la foto. Usa un link diretto a jpg/png (webp non va).");
                     return;
                 }
-                dai(p, fin);
+                if (liberi(p) < lato * lato) { p.sendMessage(P + "§cTi servono " + (lato * lato) + " slot liberi."); return; }
+                if (!prendiSoldi(p, prezzo)) { p.sendMessage(P + "§cNon hai abbastanza soldi (§f" + soldi(prezzo) + "§c)."); return; }
+                if (!dai(p, fin, lato)) daiSoldi(p, prezzo);
+                else p.sendMessage(P + "§7Pagato §a" + soldi(prezzo) + "§7.");
             });
         });
         return true;
     }
 
-    private void dai(Player p, BufferedImage img) {
+    private boolean dai(Player p, BufferedImage img, int n) {
         try {
-            MapView v = Bukkit.createMap(p.getWorld());
-            File f = new File(cartella, v.getId() + ".png");
-            ImageIO.write(img, "png", f);
-            for (MapRenderer r : new java.util.ArrayList<>(v.getRenderers())) v.removeRenderer(r);
-            v.addRenderer(new Foto(img));
-            try { v.setTrackingPosition(false); } catch (Throwable ignored) { }
-            try { v.setLocked(true); } catch (Throwable ignored) { }
-            ItemStack it = ItemStack.of(Material.matchMaterial("filled_map"), 1);
-            MapMeta m = (MapMeta) it.getItemMeta();
-            m.setMapView(v);
-            try { m.displayName(Component.text("Foto di " + p.getName(), NamedTextColor.AQUA)); } catch (Throwable ignored) { }
-            it.setItemMeta(m);
-            p.getInventory().addItem(it);
-            p.sendMessage(P + "§aEcco la tua mappa! Mettila in una cornice.");
+            java.util.List<ItemStack> mappe = new java.util.ArrayList<>();
+            for (int r = 0; r < n; r++) for (int c = 0; c < n; c++) {
+                BufferedImage pezzo = copia(img.getSubimage(c * 128, r * 128, 128, 128));
+                MapView v = Bukkit.createMap(p.getWorld());
+                ImageIO.write(pezzo, "png", new File(cartella, v.getId() + ".png"));
+                for (MapRenderer x : new java.util.ArrayList<>(v.getRenderers())) v.removeRenderer(x);
+                v.addRenderer(new Foto(pezzo));
+                try { v.setTrackingPosition(false); } catch (Throwable ignored) { }
+                try { v.setLocked(true); } catch (Throwable ignored) { }
+                ItemStack it = ItemStack.of(Material.matchMaterial("filled_map"), 1);
+                MapMeta m = (MapMeta) it.getItemMeta();
+                m.setMapView(v);
+                String nome = n == 1 ? "Foto di " + p.getName()
+                        : "Foto " + (r * n + c + 1) + "/" + (n * n) + " (riga " + (r + 1) + ", colonna " + (c + 1) + ")";
+                try { m.displayName(Component.text(nome, NamedTextColor.AQUA)); } catch (Throwable ignored) { }
+                it.setItemMeta(m);
+                mappe.add(it);
+            }
+            for (ItemStack it : mappe) p.getInventory().addItem(it);
+            if (n == 1) p.sendMessage(P + "§aEcco la tua mappa! Mettila in una cornice.");
+            else p.sendMessage(P + "§aEcco " + (n * n) + " mappe! Fai un muro " + n + "x" + n + " di cornici e mettile in ordine (da sinistra a destra, dall'alto in basso).");
+            return true;
         } catch (Throwable t) {
-            p.sendMessage(P + "§cErrore nel creare la mappa.");
+            p.sendMessage(P + "§cErrore nel creare la mappa. Soldi restituiti.");
             getLogger().warning("img: " + t);
+            return false;
         }
     }
 
-    /** scarica e ritaglia a 128x128 */
-    private static BufferedImage scarica(String link) throws Exception {
+    private static BufferedImage copia(BufferedImage s) {
+        BufferedImage d = new BufferedImage(s.getWidth(), s.getHeight(), BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = d.createGraphics(); g.drawImage(s, 0, 0, null); g.dispose();
+        return d;
+    }
+
+    private static int liberi(Player p) {
+        ItemStack[] c = p.getInventory().getContents();
+        int n = 0;
+        for (int i = 0; i < Math.min(36, c.length); i++) if (c[i] == null || c[i].getType() == null || c[i].getType().isAir()) n++;
+        return n;
+    }
+
+    // ---- soldi (Vault, via reflection) ----
+    private static final double[] PREZZI = {0, 10_000, 40_000, 80_000};
+    private Object eco() {
+        try {
+            Class<?> k = Class.forName("net.milkbowl.vault.economy.Economy");
+            Object reg = Bukkit.getServicesManager().getClass().getMethod("getRegistration", Class.class).invoke(Bukkit.getServicesManager(), k);
+            return reg == null ? null : reg.getClass().getMethod("getProvider").invoke(reg);
+        } catch (Throwable t) { return null; }
+    }
+    private Object chiama(String m, Player p, double x) throws Exception {
+        Object e = eco();
+        if (e == null) throw new IllegalStateException("no eco");
+        Class<?> k = Class.forName("net.milkbowl.vault.economy.Economy");
+        return k.getMethod(m, org.bukkit.OfflinePlayer.class, double.class).invoke(e, p, x);
+    }
+    private boolean haSoldi(Player p, double x) {
+        try { return (Boolean) chiama("has", p, x); } catch (Throwable t) { return false; }
+    }
+    private boolean prendiSoldi(Player p, double x) {
+        try {
+            if (!haSoldi(p, x)) return false;
+            Object r = chiama("withdrawPlayer", p, x);
+            return (Boolean) r.getClass().getMethod("transactionSuccess").invoke(r);
+        } catch (Throwable t) { return false; }
+    }
+    private void daiSoldi(Player p, double x) {
+        try { chiama("depositPlayer", p, x); } catch (Throwable ignored) { }
+    }
+    private static String soldi(double x) {
+        return x >= 1000 ? ((long) x / 1000) + "k" : String.valueOf((long) x);
+    }
+
+    /** scarica e ritaglia a quadrato fin x fin */
+    private static BufferedImage scarica(String link, int fin) throws Exception {
         HttpURLConnection con = null;
         URI uri = URI.create(link);
         for (int i = 0; i < 5; i++) {
@@ -184,11 +256,11 @@ public class MapArtPlugin extends JavaPlugin implements Listener {
         BufferedImage cur = src.getSubimage((w - lato) / 2, (h - lato) / 2, lato, lato);
         // rimpicciolisce a passi per una foto piu' pulita
         int size = lato;
-        while (size / 2 >= 128) {
+        while (size / 2 >= fin) {
             size /= 2;
             cur = scala(cur, size);
         }
-        return scala(cur, 128);
+        return scala(cur, fin);
     }
 
     private static BufferedImage scala(BufferedImage src, int size) {
