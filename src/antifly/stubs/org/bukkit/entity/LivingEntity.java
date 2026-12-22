@@ -1,0 +1,1 @@
+package org.bukkit.entity; public interface LivingEntity extends Entity{boolean isGliding();boolean isRiptiding();boolean isClimbing();boolean isSwimming();boolean isSleeping();boolean hasPotionEffect(org.bukkit.potion.PotionEffectType t);}

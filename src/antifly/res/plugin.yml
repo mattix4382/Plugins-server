@@ -1,0 +1,9 @@
+name: AntiFly
+version: 1.0.0
+main: it.antifly.AntiFlyPlugin
+api-version: '1.21'
+description: Anti fly leggero
+commands:
+  antifly:
+    description: Accende o spegne l'anti fly (staff)
+    usage: /antifly on|off
