@@ -1,0 +1,7 @@
+name: Cuscini
+version: 1.0.0
+main: it.cuscini.CusciniPlugin
+api-version: '1.21'
+description: Cuscini giusti (forma, colore e seduta) per chi entra con versioni piu vecchie
+depend: [packetevents, ViaVersion]
+softdepend: [ViaBackwards]
