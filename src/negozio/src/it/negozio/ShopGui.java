@@ -274,7 +274,7 @@ final class ShopGui implements Listener {
             for (String[] b : blocchi) if (b[0].equals(n)) { double bl = plugin.compraNegozio(Material.matchMaterial(b[1])); if (bl > 0) v = bl / 9; }
         }
         if (v <= 0) v = daRicetta(m);
-        if (v <= 0) { double s = plugin.valoreBase(m); if (s > 0) v = s * 4; }
+        if (v <= 0) { double s = plugin.valoreVecchio(m); if (s > 0) v = s * 4; }
         memo.put(m, v);
         return v;
     }

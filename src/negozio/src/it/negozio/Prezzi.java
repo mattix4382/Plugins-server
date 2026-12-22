@@ -135,7 +135,7 @@ final class Prezzi {
         return best;
     }
 
-    private static List<List<Material>> slot(Recipe r) {
+    static List<List<Material>> slot(Recipe r) {
         List<List<Material>> out = new ArrayList<>();
         if (r instanceof ShapedRecipe sr) {
             Map<Character, RecipeChoice> mp = sr.getChoiceMap();

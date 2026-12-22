@@ -131,9 +131,12 @@ final class Spawner implements Listener {
 
     // ================== PRODUZIONE ==================
 
-    private double prezzo(String mat) {
+    /** quanto vale 1 drop: 50 volte meno di prima, perche ne escono 50 volte di piu (profitto uguale) */
+    private double prezzo(String mat) { return valoreDrop(plugin, mat) / CalcoloDrop.MOLT; }
+
+    static double valoreDrop(NegozioPlugin plugin, String mat) {
         Material m = Material.matchMaterial(mat);
-        double v = m == null ? -1 : plugin.prezzoVenditaMateriale(m);
+        double v = m == null ? -1 : plugin.valoreVecchio(m);
         // il ferro vale di piu se lo trasformi in secchi: conto quello, cosi lo spawner resta a 6 settimane
         if (mat.equals("iron_ingot")) return Math.max(v, 3086);
         if (v > 0) return v;
@@ -443,6 +446,12 @@ final class Spawner implements Listener {
         YamlConfiguration y = YamlConfiguration.loadConfiguration(file);
         ConfigurationSection sez = y.getConfigurationSection("spawner");
         if (sez == null) return;
+        // la prima volta con i drop x50: moltiplico anche quelli gia dentro, cosi valgono gli stessi soldi
+        boolean vecchio = y.getInt("versione") < 2;
+        if (vecchio) {
+            try { java.nio.file.Files.copy(file.toPath(), new File(plugin.getDataFolder(), "spawner-prima-x50.yml").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
+            catch (Exception ex) { plugin.getLogger().warning("Copia di spawner.yml non riuscita: " + ex); }
+        }
         for (String id : sez.getKeys(false)) {
             ConfigurationSection c = sez.getConfigurationSection(id);
             if (c == null) continue;
@@ -454,16 +463,18 @@ final class Spawner implements Listener {
                 d.nomePadrone = c.getString("nome");
                 d.quanti = Math.max(1, c.getInt("quanti"));
                 ConfigurationSection r = c.getConfigurationSection("roba");
-                if (r != null) for (String m : r.getKeys(false)) d.roba.put(m, (long) r.getDouble(m));
+                if (r != null) for (String m : r.getKeys(false)) d.roba.put(m, (long) (r.getDouble(m) * (vecchio ? CalcoloDrop.MOLT : 1)));
                 spawner.put(c.getString("posto"), d);
             } catch (Exception ex) { plugin.getLogger().warning("Spawner non valido: " + id); }
         }
+        if (vecchio) salva();
         plugin.getLogger().info("Spawner caricati: " + spawner.size());
     }
 
     void salva() {
         sporco = false;
         YamlConfiguration y = new YamlConfiguration();
+        y.set("versione", 2);
         int i = 0;
         for (Map.Entry<String, Dati> e : spawner.entrySet()) {
             String b = "spawner.s" + (i++);

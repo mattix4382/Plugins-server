@@ -779,6 +779,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         normali.clear();
         for (Offerta o : offerte) if (!o.speciale() && o.libroId == null) normali.putIfAbsent(o.material, o);
         prezziAuto = new Prezzi(this).calcola();
+        prezziDrop = calcolaDrop();
         // click destro nel negozio: stesso prezzo di /sell (tassa tolta)
         for (Offerta o : offerte) if (!o.speciale() && o.libroId == null) {
             double v = valoreBase(o.material);
@@ -1050,6 +1051,45 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     static double daCompra(double compra) { return compra * RIVENDI / (1 - TASSA); }
 
     double valoreBase(Material m) {
+        Double d = m == null ? null : prezziDrop.get(m);
+        return d != null ? d : valoreVecchio(m);
+    }
+
+    /** drop degli spawner (e cose craftate con quelli): prezzo abbassato perche ne escono 50 volte di piu */
+    private Map<Material, Double> prezziDrop = new HashMap<>();
+
+    private Map<Material, Double> calcolaDrop() {
+        Map<Material, Double> out = new HashMap<>();
+        try {
+            Map<String, Double> drop = new HashMap<>();
+            for (Spawner.Tipo t : Spawner.Tipo.values()) for (String d : t.drop) drop.put(d, Spawner.valoreDrop(this, d));
+            Map<String, List<CalcoloDrop.Ricetta>> ric = new HashMap<>();
+            java.util.Iterator<org.bukkit.inventory.Recipe> it = Bukkit.recipeIterator();
+            while (it.hasNext()) {
+                org.bukkit.inventory.Recipe r = it.next();
+                if (!(r instanceof org.bukkit.inventory.ShapedRecipe) && !(r instanceof org.bukkit.inventory.ShapelessRecipe)) continue;
+                if (r.getResult() == null || r.getResult().getType().isAir()) continue;
+                List<List<String>> slot = new ArrayList<>();
+                for (List<Material> l : Prezzi.slot(r)) {
+                    List<String> n = new ArrayList<>();
+                    for (Material x : l) n.add(x.name().toLowerCase(java.util.Locale.ROOT));
+                    slot.add(n);
+                }
+                ric.computeIfAbsent(r.getResult().getType().name().toLowerCase(java.util.Locale.ROOT), k -> new ArrayList<>())
+                    .add(new CalcoloDrop.Ricetta(r.getResult().getAmount(), slot));
+            }
+            Map<String, Double> nuovi = new CalcoloDrop(drop, ric, n -> valoreVecchio(Material.matchMaterial(n))).calcola();
+            for (Map.Entry<String, Double> e : nuovi.entrySet()) {
+                Material m = Material.matchMaterial(e.getKey());
+                if (m != null && e.getValue() < valoreVecchio(m)) out.put(m, e.getValue());
+            }
+            getLogger().info("Drop degli spawner x" + (int) CalcoloDrop.MOLT + ": prezzo di vendita abbassato per " + out.size() + " oggetti.");
+        } catch (Throwable t) { getLogger().warning("Prezzi dei drop non calcolati: " + t); }
+        return out;
+    }
+
+    /** prezzo di vendita senza lo sconto dei drop */
+    double valoreVecchio(Material m) {
         if (m == null) return -1;
         double fissa = getConfig().getDouble("vendita-fissa." + m.name().toLowerCase(java.util.Locale.ROOT));
         if (fissa > 0) return fissa / (1 - TASSA);
