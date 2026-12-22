@@ -825,24 +825,57 @@ final class ShopGui implements Listener {
         return x;
     }
 
-    /** quanto vale 1 pezzo nello shop/shopgui (tassa compresa), -1 se non si compra */
-    double prezzoShop(ItemStack it) { return prezzoShop(it, false); }
+    /** chi incanta con i libri e rivende incassa al massimo il 10% in piu di quanto e costato (tasse gia tolte) */
+    static final double GUADAGNO_INCANTATI = 1.10;
 
-    /** comprato = preso da shopgui/kit: vale il prezzo pagato; fatto a mano: pezzi x2 */
-    double prezzoShop(ItemStack it, boolean comprato) {
+    /**
+     * Prezzo pieno di 1 pezzo incantato o con trim: chi vende incassa l'80% di questo numero. -1 se non si compra.
+     * pagato = com'era quando e stato comprato da shopgui/kit (null se fatto a mano o comprato prima della 1.26).
+     */
+    double prezzoShop(ItemStack it, boolean comprato, String pagato) {
         Stato x = daOggetto(it);
         x.qta = 1;
         double pre = prezzoUno(x);
         if (pre <= 0) return -1;
-        if (comprato) return pre;
-        // valore dei pezzi (base + libri + trim) x2, mai sopra il prezzo del prefatto
-        double t = prezzoOggetto(x.oggetto);
-        for (Map.Entry<String, Integer> e : x.ench.entrySet()) t += Math.max(0, plugin.prezzoLibro(e.getKey(), e.getValue()));
-        if (x.modello != null && x.materiale != null) t += PREZZO_MODELLO + Math.max(0, prezzoTrimMat(x.materiale));
-        if ("elytra".equals(x.oggetto)) return Math.min(pre, t); // ely: prezzo shop + incantesimi
-        // netherite: x1, altrimenti comprando lingotto + pezzo e rivendendo si farebbero soldi infiniti
-        if (x.oggetto.name().toLowerCase(Locale.ROOT).startsWith("netherite_")) return Math.min(pre, t);
-        return Math.min(pre, t * 2);
+        Stato y = comprato ? decodifica(pagato) : null;
+        if (comprato && y == null) return pre; // comprato prima: non si sa com'era
+        String n = x.oggetto.name().toLowerCase(Locale.ROOT);
+        // netherite ed elytra: 80% del costo, senza guadagno
+        double f = n.startsWith("netherite_") || n.equals("elytra") ? 1 : GUADAGNO_INCANTATI / NegozioPlugin.RIVENDI;
+        if (y != null && contiene(x, y)) {
+            y.qta = 1;
+            double t = prezzoUno(y);
+            if (x.oggetto != y.oggetto) t += Math.max(0, prezzoOggetto(x.oggetto) - prezzoOggetto(y.oggetto));
+            for (Map.Entry<String, Integer> e : x.ench.entrySet())
+                t += f * Math.max(0, plugin.costoLibro(e.getKey(), e.getValue()) - plugin.costoLibro(e.getKey(), y.ench.getOrDefault(e.getKey(), 0)));
+            if (x.modello != null && x.materiale != null && !(x.modello.equals(y.modello) && x.materiale.equals(y.materiale))) t += f * costoTrim(x);
+            return Math.min(pre, t);
+        }
+        double t = costoBase(x.oggetto);
+        for (Map.Entry<String, Integer> e : x.ench.entrySet()) t += plugin.costoLibro(e.getKey(), e.getValue());
+        if (x.modello != null && x.materiale != null) t += costoTrim(x);
+        return Math.min(pre, t * f);
+    }
+
+    /** x e' ancora il pezzo comprato y, con al massimo qualcosa in piu (o passato da diamante a netherite) */
+    private static boolean contiene(Stato x, Stato y) {
+        String a = x.oggetto.name(), b = y.oggetto.name();
+        if (!a.equals(b) && !(a.startsWith("NETHERITE_") && b.startsWith("DIAMOND_") && a.substring(10).equals(b.substring(8)))) return false;
+        for (Map.Entry<String, Integer> e : y.ench.entrySet()) if (x.ench.getOrDefault(e.getKey(), 0) < e.getValue()) return false;
+        return y.modello == null || x.modello != null;
+    }
+
+    /** costo del pezzo senza incantesimi; se si fa con i drop degli spawner vale il prezzo abbassato */
+    private double costoBase(Material m) {
+        double c = Math.max(0, prezzoOggetto(m)), v = plugin.valoreBase(m);
+        if (v > 0 && v < plugin.valoreVecchio(m)) c = Math.min(c, NegozioPlugin.netto(v) / NegozioPlugin.RIVENDI);
+        return c;
+    }
+
+    /** i modelli si copiano con 7 diamanti: costano quello, non 250k */
+    private double costoTrim(Stato s) {
+        double d = prezzoOggetto(Material.matchMaterial("diamond"));
+        return (d > 0 ? Math.min(PREZZO_MODELLO, 7 * d) : PREZZO_MODELLO) + Math.max(0, prezzoTrimMat(s.materiale));
     }
 
     private static String chiave(Object o) throws Exception {
@@ -899,7 +932,7 @@ final class ShopGui implements Listener {
             comp.append(sep.equals("=") ? "minecraft:trim=" : "\"minecraft:trim\":").append("{pattern:\"minecraft:").append(s.modello).append("\",material:\"minecraft:").append(s.materiale).append("\"}");
         }
         if (comp.length() > 0) // segno "comprato dallo shop": rivendendo torna l'80% del prezzo pagato
-            comp.append(',').append(sep.equals("=") ? "minecraft:custom_data=" : "\"minecraft:custom_data\":").append("{PublicBukkitValues:{\"negozio:shop\":1b}}");
+            comp.append(',').append(sep.equals("=") ? "minecraft:custom_data=" : "\"minecraft:custom_data\":").append("{PublicBukkitValues:{\"negozio:shop\":1b,\"negozio:pagato\":\"").append(codifica(s)).append("\"}}");
         return comp.toString();
     }
 

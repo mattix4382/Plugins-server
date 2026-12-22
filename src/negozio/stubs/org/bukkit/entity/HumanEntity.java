@@ -1,0 +1,1 @@
+package org.bukkit.entity; public interface HumanEntity extends Entity { org.bukkit.inventory.PlayerInventory getInventory(); org.bukkit.inventory.InventoryView openInventory(org.bukkit.inventory.Inventory inv); void closeInventory(); }

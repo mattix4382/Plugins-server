@@ -1,0 +1,1 @@
+package org.bukkit.inventory; public class ShapedRecipe implements Recipe { public ItemStack getResult(){return null;} public String[] getShape(){return null;} public java.util.Map<Character, RecipeChoice> getChoiceMap(){return null;} }

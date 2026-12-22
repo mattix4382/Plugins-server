@@ -1161,7 +1161,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             boolean trim = false;
             try { trim = meta.getClass().getMethod("getTrim").invoke(meta) != null; } catch (Throwable ignored) { }
             if ((ench || trim) && !(meta instanceof org.bukkit.inventory.meta.EnchantmentStorageMeta)) {
-                double ps = shopGui.prezzoShop(s, comprato(meta));
+                double ps = shopGui.prezzoShop(s, comprato(meta), pagato(meta));
                 if (ps > 0) { v = daCompra(ps); daShop = true; }
             }
         } catch (Throwable ignored) { }
@@ -1183,6 +1183,19 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     boolean comprato(ItemMeta meta) {
         try { return meta.getPersistentDataContainer().has(new org.bukkit.NamespacedKey(this, "shop"), org.bukkit.persistence.PersistentDataType.BYTE); }
         catch (Throwable t) { return false; }
+    }
+
+    /** com'era il pezzo quando e' stato comprato (null se non si sa) */
+    String pagato(ItemMeta meta) {
+        try { return meta.getPersistentDataContainer().get(new org.bukkit.NamespacedKey(this, "pagato"), org.bukkit.persistence.PersistentDataType.STRING); }
+        catch (Throwable t) { return null; }
+    }
+
+    /** modo piu economico di avere un libro: comprarlo, oppure unirne due del livello sotto */
+    double costoLibro(String id, int lv) {
+        if (lv < 1) return 0;
+        double p = Math.max(0, prezzoLibro(id, lv));
+        return lv == 1 ? p : Math.min(p, 2 * costoLibro(id, lv - 1));
     }
 
     static boolean eShulker(ItemStack s) { return s != null && s.getType().name().endsWith("SHULKER_BOX"); }
