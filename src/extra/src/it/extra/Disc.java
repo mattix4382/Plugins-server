@@ -20,6 +20,7 @@ import org.bukkit.inventory.ItemStack;
 final class Disc {
 
     private static final String P = "§6§lDisc §8» ";
+    private static final java.util.logging.Logger LOG = java.util.logging.Logger.getLogger("Extra-Disc");
     private final ExtraPlugin plugin;
     private final Map<UUID, Long> ultimo = new HashMap<>();
 
@@ -50,7 +51,8 @@ final class Disc {
         p.sendMessage(P + "§7Preparo il disco...");
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             String url;
-            try { url = risolvi(fLink); } catch (Throwable t) { url = null; }
+            try { url = risolvi(fLink); } catch (Throwable t) { url = null; LOG.warning("[Disc] errore " + fLink + " -> " + t); }
+            LOG.info("[Disc] " + fLink + " -> " + url);
             final String fin = url;
             Bukkit.getScheduler().runTask(plugin, () -> crea(p, fin, fNome));
         });
@@ -93,7 +95,15 @@ final class Disc {
     private static String titoloSpotify(String link) throws Exception {
         if (link.contains("spotify.link")) link = segui(link);              // link corto
         Matcher idm = Pattern.compile("/track/([A-Za-z0-9]+)").matcher(link);
-        if (!idm.find()) return null;
+        if (!idm.find()) {
+            // album o playlist: prendo il primo brano
+            Matcher al = Pattern.compile("/(album|playlist)/([A-Za-z0-9]+)").matcher(link);
+            if (!al.find()) return null;
+            String pg = scarica("https://open.spotify.com/embed/" + al.group(1) + "/" + al.group(2));
+            if (pg == null) return null;
+            idm = Pattern.compile("spotify:track:([A-Za-z0-9]{22})").matcher(pg);
+            if (!idm.find()) return null;
+        }
         String id = idm.group(1);
         // titolo dal servizio oembed di Spotify
         String titolo = null;
@@ -175,7 +185,8 @@ final class Disc {
         c.setConnectTimeout(8000); c.setReadTimeout(10000);
         c.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36");
         c.setRequestProperty("Accept-Language", "it-IT,it;q=0.9,en;q=0.8");
-        if (c.getResponseCode() != 200) return null;
+        int rc = c.getResponseCode();
+        if (rc != 200) { LOG.warning("[Disc] HTTP " + rc + " da " + link); return null; }
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         try (InputStream in = c.getInputStream()) {
             byte[] b = new byte[8192]; int n, tot = 0;
@@ -210,7 +221,8 @@ final class Disc {
         String args = " create remote \"" + url + "\" \"" + nome + "\"";
         boolean ok = false;
         try { ok = p.performCommand("cd" + args); } catch (Throwable ignored) { }
-        if (!ok) try { p.performCommand("customdiscs" + args); } catch (Throwable ignored) { }
+        if (!ok) try { ok = p.performCommand("customdiscs" + args); } catch (Throwable ignored) { }
+        LOG.info("[Disc] comando CustomDiscs: " + ok);
         final Object fAtt = att;
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (fAtt != null) try { p.getClass().getMethod("removeAttachment", Class.forName("org.bukkit.permissions.PermissionAttachment")).invoke(p, fAtt); } catch (Throwable ignored) { }
