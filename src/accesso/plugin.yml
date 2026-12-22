@@ -1,0 +1,22 @@
+name: Accesso
+version: 1.0.0
+main: it.accesso.AccessoPlugin
+api-version: '1.21'
+author: Mattix4382
+softdepend: [floodgate]
+commands:
+  register:
+    description: Registrati con una password
+    aliases: [reg]
+  login:
+    description: Entra con la tua password
+    aliases: [l]
+  cambiapassword:
+    description: Cambia la tua password
+    aliases: [changepassword]
+  resetpassword:
+    description: Staff - cancella la password di un giocatore
+    permission: accesso.staff
+permissions:
+  accesso.staff:
+    default: op
