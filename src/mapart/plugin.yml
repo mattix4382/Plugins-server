@@ -1,0 +1,12 @@
+name: MapArt
+version: 1.0.0
+main: it.mapart.MapArtPlugin
+api-version: '1.21'
+description: Foto su mappa con /img
+commands:
+  img:
+    description: Crea una mappa con la foto di un link
+    usage: /img <link>
+permissions:
+  mapart.bypass:
+    default: op
