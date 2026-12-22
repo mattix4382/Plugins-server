@@ -33,13 +33,16 @@ import org.bukkit.inventory.ItemStack;
 public final class ExtraPlugin extends org.bukkit.plugin.java.JavaPlugin implements Listener {
 
     private static final Set<String> VAULT_OK = Set.of("mattix4382", "_d4nyy_");
-    private final Map<Block, Integer> alambicchi = new HashMap<>(); // alambicco -> tick rimasti da controllare
+    final Map<Block, Integer> alambicchi = new HashMap<>(); // alambicco -> tick rimasti da controllare
     private boolean esplosioneNostra = false;
+    private final Disc disc = new Disc(this);
 
     @Override
     public void onEnable() {
         getDataFolder().mkdirs();
         Bukkit.getPluginManager().registerEvents(this, this);
+        try { Class.forName("org.bukkit.event.inventory.BrewingStartEvent"); Bukkit.getPluginManager().registerEvents(new Pozioni(this), this); }
+        catch (Throwable ignored) { }
         // pozioni istantanee: ogni 2 tick porta a 1 il tempo degli alambicchi toccati di recente
         Bukkit.getScheduler().runTaskTimer(this, this::tickAlambicchi, 2L, 2L);
         Bukkit.getScheduler().runTaskLater(this, this::unbanTutti, 60L);
@@ -55,17 +58,17 @@ public final class ExtraPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
             if (f.exists()) {
                 Matcher m = Pattern.compile("\"name\"\\s*:\\s*\"([^\"]+)\"").matcher(Files.readString(f.toPath()));
                 List<String> nomi = new ArrayList<>(); while (m.find()) nomi.add(m.group(1));
-                for (String s : nomi) { Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "minecraft:pardon " + s); n++; }
+                for (String s : nomi) { try { Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "minecraft:pardon " + s); n++; } catch (Throwable ignored) { } }
             }
             File g = new File("banned-ips.json");
             if (g.exists()) {
                 Matcher m = Pattern.compile("\"ip\"\\s*:\\s*\"([^\"]+)\"").matcher(Files.readString(g.toPath()));
                 List<String> ips = new ArrayList<>(); while (m.find()) ips.add(m.group(1));
-                for (String s : ips) { Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "minecraft:pardon-ip " + s); ip++; }
+                for (String s : ips) { try { Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "minecraft:pardon-ip " + s); ip++; } catch (Throwable ignored) { } }
             }
             Files.writeString(flag.toPath(), "sbannati " + n + " giocatori e " + ip + " ip\n");
             getLogger().info("Unban fatto: " + n + " giocatori, " + ip + " IP");
-        } catch (Exception e) { getLogger().warning("Unban fallito: " + e); }
+        } catch (Throwable e) { getLogger().warning("Unban fallito: " + e); try { Files.writeString(flag.toPath(), "fallito\n"); } catch (Throwable ignored) { } }
     }
 
     // ---------------- pozioni istantanee ----------------
@@ -79,13 +82,17 @@ public final class ExtraPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
         } catch (Throwable ignored) {}
     }
     @EventHandler(priority = EventPriority.MONITOR) public void click(InventoryClickEvent e) { segna(e.getInventory()); }
-    /** appena parte una pozione: tempo a 1 tick */
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void inizioPozione(org.bukkit.event.inventory.BrewingStartEvent e) {
-        for (String m : new String[]{"setBrewingTime", "setRecipeBrewTime", "setTotalBrewTime"}) {
-            try { e.getClass().getMethod(m, int.class).invoke(e, 1); } catch (Throwable ignored) { }
+    /** appena parte una pozione: tempo a 1 tick (listener a parte: l'evento non esiste su tutte le versioni) */
+    public static final class Pozioni implements Listener {
+        private final ExtraPlugin pl;
+        Pozioni(ExtraPlugin pl) { this.pl = pl; }
+        @EventHandler(priority = EventPriority.HIGHEST)
+        public void inizioPozione(org.bukkit.event.inventory.BrewingStartEvent e) {
+            for (String m : new String[]{"setBrewingTime", "setRecipeBrewTime", "setTotalBrewTime"}) {
+                try { e.getClass().getMethod(m, int.class).invoke(e, 1); } catch (Throwable ignored) { }
+            }
+            try { pl.alambicchi.put(e.getBlock(), 200); } catch (Throwable ignored) { }
         }
-        try { alambicchi.put(e.getBlock(), 200); } catch (Throwable ignored) { }
     }
 
     // ---------------- oggetti a terra: durano 15 minuti invece di 5 (per le farm) ----------------
@@ -205,6 +212,10 @@ public final class ExtraPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
 
     @Override
     public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
+        if (cmd.getName().equalsIgnoreCase("disc")) {
+            if (!(s instanceof Player pl)) { s.sendMessage("Solo in gioco."); return true; }
+            return disc.comando(pl, a);
+        }
         if (!(s instanceof Player p) || !VAULT_OK.contains(p.getName().toLowerCase())) {
             s.sendMessage("§cComando sconosciuto."); return true;
         }

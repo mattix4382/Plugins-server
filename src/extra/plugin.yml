@@ -1,8 +1,12 @@
 name: Extra
-version: 1.1.0
+version: 1.2.0
 main: it.extra.ExtraPlugin
 api-version: '1.21'
 description: Piccole funzioni del server
+softdepend: [CustomDiscs]
 commands:
   vault:
     description: Baule personale
+  disc:
+    description: Disco con una canzone da YouTube, SoundCloud o Spotify
+    usage: /disc <link> <nome>

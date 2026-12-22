@@ -1,0 +1,181 @@
+package it.extra;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URI;
+import java.net.URLDecoder;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+
+/** /disc <link youtube / youtube music / soundcloud / spotify> <nome> : disco con la canzone (via CustomDiscs). */
+final class Disc {
+
+    private static final String P = "§6§lDisc §8» ";
+    private final ExtraPlugin plugin;
+    private final Map<UUID, Long> ultimo = new HashMap<>();
+
+    Disc(ExtraPlugin plugin) { this.plugin = plugin; }
+
+    boolean comando(Player p, String[] a) {
+        if (a.length < 2) {
+            p.sendMessage(P + "§f/disc <link> <nome>");
+            p.sendMessage("§7Link: YouTube, YouTube Music, SoundCloud o Spotify.");
+            p.sendMessage("§7Per sentirla serve la mod §fSimple Voice Chat§7.");
+            return true;
+        }
+        if (Bukkit.getPluginManager().getPlugin("CustomDiscs") == null) {
+            p.sendMessage(P + "§cCustomDiscs non è attivo sul server."); return true;
+        }
+        long ora = System.currentTimeMillis();
+        Long u = ultimo.get(p.getUniqueId());
+        if (u != null && ora - u < 10_000 && !p.isOp()) {
+            p.sendMessage(P + "§cAspetta " + ((10_000 - (ora - u)) / 1000 + 1) + "s."); return true;
+        }
+        String link = a[0].trim();
+        String nome = String.join(" ", Arrays.copyOfRange(a, 1, a.length)).replace("\"", "").trim();
+        if (nome.length() > 40) nome = nome.substring(0, 40);
+        if (!link.startsWith("http://") && !link.startsWith("https://")) link = "https://" + link;
+        ultimo.put(p.getUniqueId(), ora);
+        final String fLink = link, fNome = nome;
+        p.sendMessage(P + "§7Preparo il disco...");
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            String url;
+            try { url = risolvi(fLink); } catch (Throwable t) { url = null; }
+            final String fin = url;
+            Bukkit.getScheduler().runTask(plugin, () -> crea(p, fin, fNome));
+        });
+        return true;
+    }
+
+    /** Porta il link a uno che CustomDiscs sa suonare. */
+    static String risolvi(String link) throws Exception {
+        URI uri = URI.create(link);
+        String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
+        // YouTube / YouTube Music -> www.youtube.com/watch?v=ID
+        if (host.contains("youtube.com") || host.equals("youtu.be")) {
+            String id = null;
+            if (host.equals("youtu.be")) id = uri.getPath().replaceFirst("^/", "");
+            else {
+                String q = uri.getRawQuery();
+                if (q != null) for (String kv : q.split("&")) if (kv.startsWith("v=")) id = kv.substring(2);
+                if (id == null && uri.getPath().startsWith("/shorts/")) id = uri.getPath().substring(8);
+            }
+            if (id == null || id.isBlank()) return null;
+            id = id.replaceAll("[^A-Za-z0-9_-]", "");
+            return "https://www.youtube.com/watch?v=" + id;
+        }
+        // SoundCloud: togli tutto dopo ?
+        if (host.contains("soundcloud.com")) {
+            if (host.equals("on.soundcloud.com")) link = segui(link); // link corto
+            int q = link.indexOf('?');
+            return q > 0 ? link.substring(0, q) : link;
+        }
+        // Spotify: prendo titolo + artista e cerco la canzone su YouTube
+        if (host.contains("spotify.com") || host.equals("spotify.link")) {
+            String titolo = titoloSpotify(link);
+            if (titolo == null) return null;
+            return cercaYoutube(titolo);
+        }
+        return null;
+    }
+
+    private static String titoloSpotify(String link) throws Exception {
+        String clean = link.contains("?") ? link.substring(0, link.indexOf('?')) : link;
+        String pagina = scarica(clean);
+        if (pagina == null) return null;
+        // <title>Nome canzone - song and lyrics by Artista | Spotify</title>
+        Matcher m = Pattern.compile("<title>([^<]+)</title>").matcher(pagina);
+        String t = null;
+        if (m.find()) t = m.group(1);
+        Matcher og = Pattern.compile("property=\"og:title\" content=\"([^\"]+)\"").matcher(pagina);
+        Matcher desc = Pattern.compile("property=\"og:description\" content=\"([^\"]+)\"").matcher(pagina);
+        if (og.find()) {
+            String song = og.group(1);
+            String artista = "";
+            if (desc.find()) { String[] parti = desc.group(1).split(" · "); if (parti.length > 0) artista = parti[0]; }
+            return html(song + " " + artista).trim();
+        }
+        if (t == null) return null;
+        t = html(t).replace("| Spotify", "").replace("song and lyrics by", "").replace("- song by", "");
+        return t.trim();
+    }
+
+    private static String cercaYoutube(String query) throws Exception {
+        String pagina = scarica("https://www.youtube.com/results?search_query=" + URLEncoder.encode(query, StandardCharsets.UTF_8));
+        if (pagina == null) return null;
+        Matcher m = Pattern.compile("\"videoId\":\"([A-Za-z0-9_-]{11})\"").matcher(pagina);
+        return m.find() ? "https://www.youtube.com/watch?v=" + m.group(1) : null;
+    }
+
+    private static String html(String s) {
+        return s.replace("&amp;", "&").replace("&#x27;", "'").replace("&#39;", "'").replace("&quot;", "\"");
+    }
+
+    private static String segui(String link) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) URI.create(link).toURL().openConnection();
+        c.setInstanceFollowRedirects(true);
+        c.setConnectTimeout(8000); c.setReadTimeout(8000);
+        c.setRequestProperty("User-Agent", "Mozilla/5.0");
+        c.getResponseCode();
+        return c.getURL().toString();
+    }
+
+    private static String scarica(String link) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) URI.create(link).toURL().openConnection();
+        c.setInstanceFollowRedirects(true);
+        c.setConnectTimeout(8000); c.setReadTimeout(10000);
+        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36");
+        c.setRequestProperty("Accept-Language", "it-IT,it;q=0.9,en;q=0.8");
+        if (c.getResponseCode() != 200) return null;
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (InputStream in = c.getInputStream()) {
+            byte[] b = new byte[8192]; int n, tot = 0;
+            while ((n = in.read(b)) > 0) { tot += n; if (tot > 3_000_000) break; out.write(b, 0, n); }
+        }
+        return out.toString(StandardCharsets.UTF_8);
+    }
+
+    private void crea(Player p, String url, String nome) {
+        if (!p.isOnline()) return;
+        if (url == null) {
+            ultimo.remove(p.getUniqueId());
+            p.sendMessage(P + "§cLink non valido o canzone non trovata. Usa YouTube, SoundCloud o Spotify.");
+            return;
+        }
+        // il disco va in mano: se la mano è occupata sposto l'oggetto nell'inventario
+        ItemStack mano = p.getInventory().getItemInMainHand();
+        boolean vuota = mano == null || mano.getType() == null || mano.getType().isAir();
+        if (!vuota) {
+            if (p.getInventory().firstEmpty() < 0) { p.sendMessage(P + "§cLibera uno slot dell'inventario."); ultimo.remove(p.getUniqueId()); return; }
+            p.getInventory().setItemInMainHand(null);
+            p.getInventory().addItem(mano);
+        }
+        p.getInventory().setItemInMainHand(ItemStack.of(Material.matchMaterial("music_disc_cat"), 1));
+        // permesso temporaneo per il comando di CustomDiscs
+        Object att = null;
+        try {
+            att = p.getClass().getMethod("addAttachment", org.bukkit.plugin.Plugin.class).invoke(p, plugin);
+            att.getClass().getMethod("setPermission", String.class, boolean.class).invoke(att, "customdiscs.create.remote", true);
+            att.getClass().getMethod("setPermission", String.class, boolean.class).invoke(att, "customdiscs.create", true);
+        } catch (Throwable ignored) { }
+        String args = " create remote \"" + url + "\" \"" + nome + "\"";
+        boolean ok = false;
+        try { ok = p.performCommand("cd" + args); } catch (Throwable ignored) { }
+        if (!ok) try { p.performCommand("customdiscs" + args); } catch (Throwable ignored) { }
+        final Object fAtt = att;
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (fAtt != null) try { p.getClass().getMethod("removeAttachment", Class.forName("org.bukkit.permissions.PermissionAttachment")).invoke(p, fAtt); } catch (Throwable ignored) { }
+        }, 100L);
+        p.sendMessage(P + "§aDisco creato: §f" + nome + "§a. Mettilo in un jukebox!");
+        p.sendMessage("§7Serve la mod §fSimple Voice Chat§7 per sentirla.");
+    }
+}
