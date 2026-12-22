@@ -21,11 +21,13 @@ import org.bukkit.event.player.*;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.*;
 
-/** /register e /login per il server (i giocatori Bedrock entrano da soli). */
+/** /register e /login per il server (anche per i giocatori Bedrock). */
 public final class AccessoPlugin extends JavaPlugin implements Listener {
 
     private static final String P = "§b§lAccesso §8» ";
     private static final long SESSIONE = 3L * 24 * 3600_000;   // stesso IP entro 3 giorni = entra da solo
+    /** Una volta fatto il login, dallo stesso IP non scade mai. Il solo nome non basta: il server e' online-mode=false. */
+    private static final Set<String> FIDATI = Set.of("mattix4382", "_d4nyy_");
     private static final int TEMPO = 60;                    // secondi per fare il login
     private final Properties utenti = new Properties();
     private File file;
@@ -51,13 +53,12 @@ public final class AccessoPlugin extends JavaPlugin implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void entra(PlayerJoinEvent e) {
         Player p = e.getPlayer();
-        if (bedrock(p)) return;
         String k = p.getName().toLowerCase(Locale.ROOT);
         String dati = utenti.getProperty(k);
         String ip = ip(p);
         if (dati != null) {
             String[] d = dati.split(":");
-            if (d.length >= 4 && !ip.equals("?") && d[2].equals(ip) && System.currentTimeMillis() - Long.parseLong(d[3]) < SESSIONE) {
+            if (d.length >= 4 && ipVero(p) && d[2].equals(ip) && (FIDATI.contains(k) || System.currentTimeMillis() - Long.parseLong(d[3]) < SESSIONE)) {
                 p.sendMessage(P + "§aBentornato! Sessione ancora attiva.");
                 return;
             }
@@ -176,13 +177,9 @@ public final class AccessoPlugin extends JavaPlugin implements Listener {
         try { return p.getAddress().getAddress().getHostAddress().replace(':', '_'); } catch (Throwable t) { return "?"; }
     }
 
-    /** I giocatori Bedrock (Geyser/Floodgate) sono già verificati da Xbox. */
-    private static boolean bedrock(Player p) {
-        try {
-            Class<?> c = Class.forName("org.geysermc.floodgate.api.FloodgateApi");
-            Object api = c.getMethod("getInstance").invoke(null);
-            return (boolean) c.getMethod("isFloodgatePlayer", UUID.class).invoke(api, p.getUniqueId());
-        } catch (Throwable t) { return false; }
+    /** Un IP interno (proxy, docker) e' uguale per tutti: non vale come prova. */
+    private static boolean ipVero(Player p) {
+        try { java.net.InetAddress a = p.getAddress().getAddress(); return !a.isLoopbackAddress() && !a.isSiteLocalAddress() && !a.isAnyLocalAddress(); } catch (Throwable t) { return false; }
     }
 
     // ---------- blocchi finché non fa il login ----------
