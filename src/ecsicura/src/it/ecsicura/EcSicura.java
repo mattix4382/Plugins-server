@@ -92,6 +92,7 @@ public final class EcSicura extends JavaPlugin implements Listener {
         // chiudi le casse aperte (il cursore torna nell'inventario del giocatore) e salva tutto
         for (Cassa c : new ArrayList<>(casse.values()))
             if (c.inv != null) for (HumanEntity h : new ArrayList<>(c.inv.getViewers())) h.closeInventory();
+        for (UUID id : new ArrayList<>(coperchi.keySet())) abbassa(id);
         Map<UUID, String[]> testi = new HashMap<>();
         for (Cassa c : casse.values()) { String[] t = testo(c); if (t != null) testi.put(c.id, t); }
         io.shutdown();
@@ -235,6 +236,30 @@ public final class EcSicura extends JavaPlugin implements Listener {
         Player p = e.getPlayer();
         assorbi(p);
         apri(p, p.getUniqueId(), p.getName());
+        if (p.getGameMode() != org.bukkit.GameMode.SPECTATOR && p.getOpenInventory().getTopInventory().getHolder() instanceof Cassa) alza(p, b);
+    }
+
+    // ================== COPERCHIO (animazione + suono come vanilla) ==================
+
+    /** chi sta usando quale blocco: il coperchio scende quando esce l'ultimo */
+    private final Map<UUID, Block> coperchi = new HashMap<>();
+
+    private void alza(Player p, Block b) {
+        abbassa(p.getUniqueId());
+        boolean gia = coperchi.containsValue(b);
+        coperchi.put(p.getUniqueId(), b);
+        if (!gia) muovi(b, true);
+    }
+
+    private void abbassa(UUID id) {
+        Block b = coperchi.remove(id);
+        if (b != null && !coperchi.containsValue(b)) muovi(b, false);
+    }
+
+    private void muovi(Block b, boolean su) {
+        try {
+            if (b.getType() == Material.ENDER_CHEST && b.getState() instanceof org.bukkit.block.EnderChest ec) { if (su) ec.open(); else ec.close(); }
+        } catch (Throwable t) { getLogger().warning("Animazione ender chest: " + t); }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -295,6 +320,7 @@ public final class EcSicura extends JavaPlugin implements Listener {
     public void onChiudi(InventoryCloseEvent e) {
         if (e.getInventory().getHolder() instanceof Cassa c) {
             salva(c);
+            abbassa(e.getPlayer().getUniqueId());
             if (isEnabled()) Bukkit.getScheduler().runTask(this, () -> scarica(c));
         }
     }
