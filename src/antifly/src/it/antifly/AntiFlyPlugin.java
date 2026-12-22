@@ -19,7 +19,7 @@ import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.potion.PotionEffectType;
 
-/** Anti fly leggero: chi vola senza permesso torna a terra. Nessun kick e nessun ban. */
+/** Anti fly, anti boat fly e anti speed leggeri: chi bara torna indietro. Nessun kick e nessun ban. */
 public final class AntiFlyPlugin extends org.bukkit.plugin.java.JavaPlugin implements Listener {
 
     private static final class Dati {
@@ -27,36 +27,48 @@ public final class AntiFlyPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         Location terra;          // ultimo punto sicuro
         long liberoFino;         // fino a quando non controllo (spinte, teletrasporti...)
         double ultimaY = Double.NaN; int fermo;
+        final Velocita vel = new Velocita(), velMezzo = new Velocita();
+        final Mezzo mezzo = new Mezzo();
+        Location buono;          // dov'era quando andava ancora a velocita normale
+        long ghiaccio;           // ultima volta sul ghiaccio
+        UUID idMezzo; Location ultimoMezzo, terraMezzo, buonoMezzo;
         long avviso; int volte;
         boolean mio;             // lo sto riportando a terra io
     }
 
     private final Map<UUID, Dati> dati = new HashMap<>();
-    private boolean attivo;
+    private boolean attivo, speed, barca;
+    private long ultimoGiro;
 
     @Override
     public void onEnable() {
-        attivo = !"false".equalsIgnoreCase(String.valueOf(getConfig().getString("attivo")));
+        attivo = acceso("attivo"); speed = acceso("speed"); barca = acceso("barca");
         Bukkit.getPluginManager().registerEvents(this, this);
         Bukkit.getScheduler().runTaskTimer(this, this::fermiInAria, 40L, 10L);
-        getLogger().info("Anti fly " + (attivo ? "attivo." : "spento."));
+        Bukkit.getScheduler().runTaskTimer(this, this::mezzi, 40L, 5L);
+        getLogger().info(stato().replaceAll("§.", ""));
     }
+
+    private boolean acceso(String k) { return !"false".equalsIgnoreCase(String.valueOf(getConfig().getString(k))); }
+    private String stato() { return "§7fly " + si(attivo) + " §8| §7speed " + si(speed) + " §8| §7barca " + si(barca); }
+    private static String si(boolean b) { return b ? "§aon" : "§coff"; }
 
     private Dati d(Player p) { return dati.computeIfAbsent(p.getUniqueId(), k -> new Dati()); }
 
     private void libera(Player p, long ms) {
         Dati d = d(p);
         d.liberoFino = Math.max(d.liberoFino, System.currentTimeMillis() + ms);
-        d.fisica.azzera(); d.fermo = 0;
+        d.fisica.azzera(); d.vel.azzera(); d.fermo = 0;
     }
 
     // ================== CONTROLLO ==================
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMuovi(PlayerMoveEvent e) {
-        if (!attivo) return;
         Location da = e.getFrom(), a = e.getTo();
         if (a == null) return;
+        if (speed) corsa(e.getPlayer(), da, a);
+        if (!attivo) return;
         double dy = a.getY() - da.getY();
         if (dy == 0 && da.getX() == a.getX() && da.getZ() == a.getZ()) return; // ha solo girato la testa
         Player p = e.getPlayer();
@@ -66,6 +78,140 @@ public final class AntiFlyPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         if (System.currentTimeMillis() < d.liberoFino) return;
         if (d.fisica.passo(dy, bedrock(p) ? 1.8 : 0.9)) aTerra(p, d);
     }
+
+    // ================== SPEED A PIEDI ==================
+
+    private void corsa(Player p, Location da, Location a) {
+        double dx = a.getX() - da.getX(), dz = a.getZ() - da.getZ();
+        if (dx == 0 && dz == 0) return;
+        Dati d = d(p);
+        long ora = System.currentTimeMillis();
+        GameMode g = p.getGameMode();
+        if (g == GameMode.CREATIVE || g == GameMode.SPECTATOR || p.getAllowFlight() || p.isDead() || p.isInsideVehicle()
+            || p.isGliding() || p.isRiptiding() || p.hasPotionEffect(PotionEffectType.DOLPHINS_GRACE) || ora < d.liberoFino) {
+            d.vel.azzera(); return;
+        }
+        if (ghiaccio(a, 0.4)) d.ghiaccio = ora;
+        // correre e saltare = 55 volte l'attributo velocita; +50% di margine
+        double limite = attributo(p) * 55 * 1.5;
+        if (ora - d.ghiaccio < 2500) limite *= 2.2;
+        if (bedrock(p)) limite *= 1.3;
+        if (d.vel.passo(Math.sqrt(dx * dx + dz * dz), limite, ora)) {
+            Location t = d.buono;
+            if (t == null || t.getWorld() != p.getWorld()) t = da;
+            riporta(p, d, t);
+            avvisa(p, d, "va troppo veloce");
+        } else if (d.vel.pieno() && appoggiato(a)) d.buono = a.clone();
+    }
+
+    /** velocita vera del giocatore (pozioni, anima, plugin), contata sempre come se corresse */
+    private static double attributo(Player p) {
+        try {
+            double v = p.getAttribute(org.bukkit.attribute.Attribute.MOVEMENT_SPEED).getValue();
+            return Math.max(0.13, p.isSprinting() ? v : v * 1.3);
+        } catch (Throwable t) { return 0.22; }
+    }
+
+    private static boolean ghiaccio(Location l, double r) {
+        World w = l.getWorld();
+        if (w == null) return true;
+        for (int by = giu(l.getY() - 2.2); by <= giu(l.getY()); by++)
+            for (int bx = giu(l.getX() - r); bx <= giu(l.getX() + r); bx++) for (int bz = giu(l.getZ() - r); bz <= giu(l.getZ() + r); bz++) {
+                String n = w.getBlockAt(bx, by, bz).getType().name();
+                if (n.equals("ICE") || n.endsWith("_ICE")) return true;
+            }
+        return false;
+    }
+
+    // ================== BARCHE E ANIMALI ==================
+
+    private void mezzi() {
+        long ora = System.currentTimeMillis();
+        boolean lag = ora - ultimoGiro > 1200; // il server si e' bloccato: ricomincio da capo
+        ultimoGiro = ora;
+        if (lag) for (Dati d : dati.values()) { d.vel.azzera(); d.velMezzo.azzera(); d.mezzo.azzera(); }
+        if (!barca && !speed) return;
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            Dati d = d(p);
+            Entity v = p.getVehicle();
+            if (v == null || p.getGameMode() == GameMode.CREATIVE || !controllato(v) || v.getPassengers().isEmpty() || !v.getPassengers().get(0).equals(p)
+                || v.isInsideVehicle() || legato(v)) { d.idMezzo = null; continue; }
+            Location l = v.getLocation();
+            Location prima = d.ultimoMezzo;
+            if (!v.getUniqueId().equals(d.idMezzo) || prima == null || prima.getWorld() != l.getWorld()) {
+                d.idMezzo = v.getUniqueId(); d.mezzo.azzera(); d.velMezzo.azzera();
+                d.terraMezzo = null; d.buonoMezzo = l; d.ultimoMezzo = l; continue;
+            }
+            d.ultimoMezzo = l;
+            boolean su = appoggiatoMezzo(l);
+            if (su) d.terraMezzo = l;
+            boolean magia = v instanceof org.bukkit.entity.LivingEntity e
+                && (e.hasPotionEffect(PotionEffectType.LEVITATION) || e.hasPotionEffect(PotionEffectType.SLOW_FALLING));
+            if (barca && d.mezzo.passo(su || magia || !v.hasGravity(), l.getY(), ora)) {
+                Location t = d.terraMezzo != null ? d.terraMezzo : sotto(l);
+                if (t != null) { scendi(p, d, v, t); avvisa(p, d, "vola con " + nome(v)); }
+                continue;
+            }
+            if (!speed) continue;
+            if (ghiaccio(l, 1.0)) d.ghiaccio = ora;
+            double dx = l.getX() - prima.getX(), dz = l.getZ() - prima.getZ();
+            // barca 8 b/s in acqua e 72 sul ghiaccio blu, cavallo 14,5 (circa 20 con la velocita)
+            double limite = ora - d.ghiaccio < 4000 ? 90 : nome(v).equals("la barca") ? 16 : 34;
+            if (d.velMezzo.passo(Math.sqrt(dx * dx + dz * dz), limite, ora)) {
+                scendi(p, d, v, d.buonoMezzo != null ? d.buonoMezzo : prima); avvisa(p, d, "va troppo veloce con " + nome(v));
+            } else if (d.velMezzo.pieno() && su) d.buonoMezzo = l;
+        }
+    }
+
+    private static String nome(Entity v) {
+        String n = v.getType().name();
+        return n.contains("BOAT") || n.contains("RAFT") ? "la barca" : "l'animale";
+    }
+
+    private static boolean controllato(Entity v) {
+        String n = v.getType().name();
+        for (String k : new String[] {"BOAT", "RAFT", "HORSE", "DONKEY", "MULE", "CAMEL", "PIG", "STRIDER", "LLAMA", "NAUTILUS"}) if (n.contains(k)) return true;
+        return false;
+    }
+
+    /** appesa a un guinzaglio (ghast felice): puo stare in aria */
+    private static boolean legato(Entity v) {
+        try { return Boolean.TRUE.equals(v.getClass().getMethod("isLeashed").invoke(v)); } catch (Throwable t) { return false; }
+    }
+
+    private static boolean appoggiatoMezzo(Location l) {
+        World w = l.getWorld();
+        for (int by = giu(l.getY() - 0.7); by <= giu(l.getY() + 0.6); by++)
+            for (int bx = giu(l.getX() - 0.95); bx <= giu(l.getX() + 0.95); bx++) for (int bz = giu(l.getZ() - 0.95); bz <= giu(l.getZ() + 0.95); bz++)
+                if (!w.getBlockAt(bx, by, bz).isEmpty()) return true;
+        return false;
+    }
+
+    /** lo fa scendere e rimette lui e il mezzo nel posto sicuro */
+    private void scendi(Player p, Dati d, Entity v, Location t) {
+        d.idMezzo = null;
+        v.eject();
+        v.teleport(t);
+        riporta(p, d, t);
+    }
+
+    private void riporta(Player p, Dati d, Location t) {
+        Location dest = t.clone();
+        dest.setYaw(p.getLocation().getYaw()); dest.setPitch(p.getLocation().getPitch());
+        d.volte++;
+        Bukkit.getScheduler().runTask(this, () -> { if (p.isOnline() && !p.isDead()) { d.mio = true; try { p.teleport(dest); } finally { d.mio = false; } } });
+    }
+
+    private void avvisa(Player p, Dati d, String cosa) {
+        long ora = System.currentTimeMillis();
+        if (ora - d.avviso < 10_000) return; // un avviso ogni 10 secondi
+        d.avviso = ora;
+        getLogger().info(p.getName() + " " + cosa + " (" + d.volte + " volte, ping " + p.getPing() + "ms)");
+        String m = "§5§lAntiFly §8» §f" + p.getName() + " §7" + cosa + " §8(§f" + d.volte + "§8) §7ping §f" + p.getPing() + "ms";
+        for (Player s : Bukkit.getOnlinePlayers()) if (staff(s)) s.sendMessage(m);
+    }
+
+    // ================== VOLO ==================
 
     /** chi resta immobile in aria non manda movimenti: lo guardo ogni mezzo secondo */
     private void fermiInAria() {
@@ -137,12 +283,7 @@ public final class AntiFlyPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         dest.setYaw(p.getLocation().getYaw()); dest.setPitch(p.getLocation().getPitch());
         d.volte++;
         Bukkit.getScheduler().runTask(this, () -> { if (p.isOnline() && !puoVolare(p)) { d.mio = true; try { p.teleport(dest); } finally { d.mio = false; } } });
-        long ora = System.currentTimeMillis();
-        if (ora - d.avviso < 10_000) return; // un avviso ogni 10 secondi
-        d.avviso = ora;
-        String m = "§5§lAntiFly §8» §f" + p.getName() + " §7sembra volare §8(§f" + d.volte + "§8) §7ping §f" + p.getPing() + "ms";
-        getLogger().info(p.getName() + " riportato a terra (" + d.volte + " volte, ping " + p.getPing() + "ms)");
-        for (Player s : Bukkit.getOnlinePlayers()) if (staff(s)) s.sendMessage(m);
+        avvisa(p, d, "sembra volare");
     }
 
     // ================== SPINTE E TELETRASPORTI NORMALI ==================
@@ -170,6 +311,8 @@ public final class AntiFlyPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     public void onTeleport(PlayerTeleportEvent e) {
         Dati d = d(e.getPlayer());
         libera(e.getPlayer(), d.mio ? 400 : 2000);
+        d.idMezzo = null;
+        if (!d.mio) d.buono = null;
         if (!d.mio) d.terra = e.getTo() != null && appoggiato(e.getTo()) ? e.getTo().clone() : null;
     }
 
@@ -191,12 +334,21 @@ public final class AntiFlyPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     @Override
     public boolean onCommand(CommandSender s, Command c, String label, String[] a) {
         if (!staff(s)) { s.sendMessage("§cNon hai il permesso."); return true; }
-        if (a.length == 1 && (a[0].equalsIgnoreCase("on") || a[0].equalsIgnoreCase("off"))) {
-            attivo = a[0].equalsIgnoreCase("on");
-            getConfig().set("attivo", String.valueOf(attivo)); saveConfig();
-            for (Dati d : dati.values()) { d.fisica.azzera(); d.fermo = 0; }
+        boolean tutto = a.length == 1;
+        if (tutto || a.length == 2) {
+            String v = a[a.length - 1].toLowerCase(Locale.ROOT), k = tutto ? "" : a[0].toLowerCase(Locale.ROOT);
+            if (v.equals("on") || v.equals("off")) {
+                boolean b = v.equals("on");
+                if (tutto || k.equals("fly")) attivo = b;
+                if (tutto || k.equals("speed")) speed = b;
+                if (tutto || k.equals("barca")) barca = b;
+                getConfig().set("attivo", String.valueOf(attivo)); getConfig().set("speed", String.valueOf(speed)); getConfig().set("barca", String.valueOf(barca));
+                saveConfig();
+                for (Dati d : dati.values()) { d.fisica.azzera(); d.vel.azzera(); d.velMezzo.azzera(); d.mezzo.azzera(); d.fermo = 0; }
+            }
         }
-        s.sendMessage("§5§lAntiFly §8» §7" + (attivo ? "§aattivo" : "§cspento") + " §8(§7/antifly on|off§8)");
+        s.sendMessage("§5§lAntiFly §8» " + stato());
+        s.sendMessage("§8/antifly on|off §7tutto, §8/antifly fly|speed|barca on|off §7uno solo");
         return true;
     }
 }

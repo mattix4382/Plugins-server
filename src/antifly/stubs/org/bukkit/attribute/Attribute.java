@@ -1,0 +1,1 @@
+package org.bukkit.attribute; public interface Attribute{Attribute MOVEMENT_SPEED=null;}
