@@ -145,6 +145,11 @@ final class Disc {
     }
 
     private static String json(String s) {
+        Matcher u = Pattern.compile("\\\\u([0-9a-fA-F]{4})").matcher(s);
+        StringBuilder sb = new StringBuilder();
+        while (u.find()) u.appendReplacement(sb, Matcher.quoteReplacement(String.valueOf((char) Integer.parseInt(u.group(1), 16))));
+        u.appendTail(sb);
+        s = sb.toString();
         return s.replace("\\\"", "\"").replace("\\/", "/").replace("\\u0026", "&").replace("\\\\", "\\");
     }
 
@@ -152,6 +157,25 @@ final class Disc {
 
     /** Cerca su SoundCloud: prima con l'API (come fa lavaplayer), poi con la pagina di ricerca. */
     static String cercaSoundcloud(String query) throws Exception {
+        // provo più ricerche, dalla più precisa alla più semplice
+        List<String> prove = new ArrayList<>();
+        prove.add(query);
+        String pulita = query.replace('\u2019', '\'').replaceAll("(?i)\\b(feat|ft)\\.?\\s.*?(?=\\s-\\s|$)", "")
+                .replaceAll("(?i)\\b(parody|cover|remix|slowed|reverb|sped up|official|music video|lyrics?)\\b", "")
+                .replaceAll("[^\\p{L}\\p{N}' ]", " ").replaceAll("\\s+", " ").trim();
+        prove.add(pulita);
+        String[] p = pulita.split(" ");
+        if (p.length > 4) prove.add(String.join(" ", Arrays.copyOfRange(p, 0, 4)));
+        if (p.length > 2) prove.add(String.join(" ", Arrays.copyOfRange(p, p.length > 3 ? 1 : 0, Math.min(p.length, 4))));
+        for (String q : new LinkedHashSet<>(prove)) {
+            if (q.isBlank()) continue;
+            String r = cercaUna(q);
+            if (r != null) return r;
+        }
+        return null;
+    }
+
+    private static String cercaUna(String query) throws Exception {
         LOG.info("[Disc] cerco su SoundCloud: " + query);
         for (int prova = 0; prova < 2; prova++) {
             try {
