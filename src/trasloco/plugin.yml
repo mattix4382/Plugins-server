@@ -1,0 +1,5 @@
+name: Trasloco
+version: 1.0.0
+main: it.trasloco.TraslocoPlugin
+api-version: '1.21'
+author: Mattix4382
