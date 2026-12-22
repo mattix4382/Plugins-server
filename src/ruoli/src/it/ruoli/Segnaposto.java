@@ -40,12 +40,12 @@ final class Segnaposto extends me.clip.placeholderapi.expansion.PlaceholderExpan
             if (c != '§' || i + 1 >= t.length()) { b.append(c); continue; }
             char k = Character.toLowerCase(t.charAt(++i));
             String tag;
-            if (k == '#' && i + 6 < t.length()) { tag = t.substring(i, i + 7); i += 6; }
+            if (k == '#' && i + 6 < t.length()) { tag = "color:" + t.substring(i, i + 7); i += 6; }
             else tag = COLORI.get(k);
-            if (tag == null || !"lonmk".contains(String.valueOf(k))) while (!aperti.isEmpty()) b.append("</").append(aperti.pop()).append('>');
+            if (tag == null || !"lonmk".contains(String.valueOf(k))) while (!aperti.isEmpty()) b.append("</").append(aperti.pop().split(":")[0]).append('>');
             if (tag != null) { b.append('<').append(tag).append('>'); aperti.push(tag); }
         }
-        while (!aperti.isEmpty()) b.append("</").append(aperti.pop()).append('>');
+        while (!aperti.isEmpty()) b.append("</").append(aperti.pop().split(":")[0]).append('>');
         return b.toString();
     }
 }
