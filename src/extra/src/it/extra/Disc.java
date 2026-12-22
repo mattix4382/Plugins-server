@@ -75,6 +75,7 @@ final class Disc {
             if (id == null || id.isBlank()) return null;
             id = id.replaceAll("[^A-Za-z0-9_-]", "");
             String titolo = titoloYoutube(id);
+            LOG.info("[Disc] titolo YouTube: " + titolo);
             return titolo == null ? null : cercaSoundcloud(titolo);
         }
         // SoundCloud: togli tutto dopo ?
@@ -86,6 +87,7 @@ final class Disc {
         // Spotify: prendo titolo + artista e cerco la canzone su YouTube
         if (host.contains("spotify.com") || host.equals("spotify.link")) {
             String titolo = titoloSpotify(link);
+            LOG.info("[Disc] titolo Spotify: " + titolo);
             if (titolo == null) return null;
             return cercaSoundcloud(titolo);
         }
@@ -146,16 +148,50 @@ final class Disc {
         return s.replace("\\\"", "\"").replace("\\/", "/").replace("\\u0026", "&").replace("\\\\", "\\");
     }
 
-    /** Cerca su SoundCloud e prende il primo brano (la pagina ha i risultati anche senza JavaScript). */
+    private static volatile String clientId;
+
+    /** Cerca su SoundCloud: prima con l'API (come fa lavaplayer), poi con la pagina di ricerca. */
     static String cercaSoundcloud(String query) throws Exception {
+        LOG.info("[Disc] cerco su SoundCloud: " + query);
+        for (int prova = 0; prova < 2; prova++) {
+            try {
+                String id = clientId;
+                if (id == null) id = clientId = trovaClientId();
+                if (id == null) break;
+                String j = scarica("https://api-v2.soundcloud.com/search/tracks?limit=5&q=" + URLEncoder.encode(query, StandardCharsets.UTF_8) + "&client_id=" + id);
+                if (j == null) { clientId = null; continue; }
+                Matcher m = Pattern.compile("\"permalink_url\":\"(https://soundcloud\\.com/[^\"/]+/[^\"/?]+)\"").matcher(j);
+                while (m.find()) { String u = m.group(1); if (!u.contains("/sets/")) return u; }
+                break;
+            } catch (Throwable t) { LOG.warning("[Disc] api: " + t); clientId = null; }
+        }
         String pagina = scarica("https://soundcloud.com/search/sounds?q=" + URLEncoder.encode(query, StandardCharsets.UTF_8));
         if (pagina == null) return null;
-        Matcher m = Pattern.compile("<li><h2><a href=\"(/[^\"/]+/[^\"/?]+)\">").matcher(pagina);
+        Matcher m = Pattern.compile("<h2><a href=\"(/[^\"/]+/[^\"/?]+)\"").matcher(pagina);
         while (m.find()) {
             String path = m.group(1);
-            if (path.startsWith("/search") || path.contains("/sets/")) continue;
+            if (path.startsWith("/search") || path.contains("/sets/") || path.startsWith("/you/")) continue;
             return "https://soundcloud.com" + path;
         }
+        LOG.warning("[Disc] nessun risultato nella pagina (" + pagina.length() + " caratteri)");
+        return null;
+    }
+
+    private static String trovaClientId() throws Exception {
+        String home = scarica("https://soundcloud.com/");
+        if (home == null) return null;
+        Matcher m = Pattern.compile("<script[^>]+src=\"(https://a-v2\\.sndcdn\\.com/assets/[^\"]+\\.js)\"").matcher(home);
+        List<String> js = new ArrayList<>();
+        while (m.find()) js.add(m.group(1));
+        Collections.reverse(js); // di solito è negli ultimi script
+        Pattern cid = Pattern.compile("client_id[=:]\\s*\"?([A-Za-z0-9]{32})");
+        for (String u : js) {
+            String c = scarica(u);
+            if (c == null) continue;
+            Matcher k = cid.matcher(c);
+            if (k.find()) { LOG.info("[Disc] client_id trovato"); return k.group(1); }
+        }
+        LOG.warning("[Disc] client_id non trovato (" + js.size() + " script)");
         return null;
     }
 
