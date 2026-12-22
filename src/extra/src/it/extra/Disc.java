@@ -29,6 +29,7 @@ final class Disc {
         if (a.length < 2) {
             p.sendMessage(P + "§f/disc <link> <nome>");
             p.sendMessage("§7Link: YouTube, YouTube Music, SoundCloud o Spotify.");
+            p.sendMessage("§8(YouTube e Spotify: cerco la stessa canzone su SoundCloud)");
             p.sendMessage("§7Per sentirla serve la mod §fSimple Voice Chat§7.");
             return true;
         }
@@ -60,7 +61,7 @@ final class Disc {
     static String risolvi(String link) throws Exception {
         URI uri = URI.create(link);
         String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
-        // YouTube / YouTube Music -> www.youtube.com/watch?v=ID
+        // YouTube / YouTube Music: YouTube blocca il server, quindi prendo il titolo e cerco la canzone su SoundCloud
         if (host.contains("youtube.com") || host.equals("youtu.be")) {
             String id = null;
             if (host.equals("youtu.be")) id = uri.getPath().replaceFirst("^/", "");
@@ -71,7 +72,8 @@ final class Disc {
             }
             if (id == null || id.isBlank()) return null;
             id = id.replaceAll("[^A-Za-z0-9_-]", "");
-            return "https://www.youtube.com/watch?v=" + id;
+            String titolo = titoloYoutube(id);
+            return titolo == null ? null : cercaSoundcloud(titolo);
         }
         // SoundCloud: togli tutto dopo ?
         if (host.contains("soundcloud.com")) {
@@ -83,7 +85,7 @@ final class Disc {
         if (host.contains("spotify.com") || host.equals("spotify.link")) {
             String titolo = titoloSpotify(link);
             if (titolo == null) return null;
-            return cercaYoutube(titolo);
+            return cercaSoundcloud(titolo);
         }
         return null;
     }
@@ -107,6 +109,37 @@ final class Disc {
         if (t == null) return null;
         t = html(t).replace("| Spotify", "").replace("song and lyrics by", "").replace("- song by", "");
         return t.trim();
+    }
+
+    private static String titoloYoutube(String id) throws Exception {
+        String j = scarica("https://www.youtube.com/oembed?format=json&url=" + URLEncoder.encode("https://www.youtube.com/watch?v=" + id, StandardCharsets.UTF_8));
+        if (j == null) return null;
+        Matcher t = Pattern.compile("\"title\":\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(j);
+        Matcher a = Pattern.compile("\"author_name\":\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(j);
+        if (!t.find()) return null;
+        String titolo = json(t.group(1));
+        String autore = a.find() ? json(a.group(1)).replace(" - Topic", "").replace("VEVO", "") : "";
+        // pulisco: (Official Video), [Lyrics], ft. ...
+        titolo = titolo.replaceAll("(?i)[\\(\\[][^\\)\\]]*(official|video|audio|lyric|testo|visualizer|hd|4k|remaster)[^\\)\\]]*[\\)\\]]", "");
+        if (!titolo.toLowerCase().contains(autore.toLowerCase().trim())) titolo = autore + " " + titolo;
+        return titolo.replaceAll("\\s+", " ").trim();
+    }
+
+    private static String json(String s) {
+        return s.replace("\\\"", "\"").replace("\\/", "/").replace("\\u0026", "&").replace("\\\\", "\\");
+    }
+
+    /** Cerca su SoundCloud e prende il primo brano (la pagina ha i risultati anche senza JavaScript). */
+    static String cercaSoundcloud(String query) throws Exception {
+        String pagina = scarica("https://soundcloud.com/search/sounds?q=" + URLEncoder.encode(query, StandardCharsets.UTF_8));
+        if (pagina == null) return null;
+        Matcher m = Pattern.compile("<li><h2><a href=\"(/[^\"/]+/[^\"/?]+)\">").matcher(pagina);
+        while (m.find()) {
+            String path = m.group(1);
+            if (path.startsWith("/search") || path.contains("/sets/")) continue;
+            return "https://soundcloud.com" + path;
+        }
+        return null;
     }
 
     private static String cercaYoutube(String query) throws Exception {
