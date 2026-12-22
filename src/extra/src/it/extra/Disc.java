@@ -91,24 +91,31 @@ final class Disc {
     }
 
     private static String titoloSpotify(String link) throws Exception {
-        String clean = link.contains("?") ? link.substring(0, link.indexOf('?')) : link;
-        String pagina = scarica(clean);
-        if (pagina == null) return null;
-        // <title>Nome canzone - song and lyrics by Artista | Spotify</title>
-        Matcher m = Pattern.compile("<title>([^<]+)</title>").matcher(pagina);
-        String t = null;
-        if (m.find()) t = m.group(1);
-        Matcher og = Pattern.compile("property=\"og:title\" content=\"([^\"]+)\"").matcher(pagina);
-        Matcher desc = Pattern.compile("property=\"og:description\" content=\"([^\"]+)\"").matcher(pagina);
-        if (og.find()) {
-            String song = og.group(1);
-            String artista = "";
-            if (desc.find()) { String[] parti = desc.group(1).split(" · "); if (parti.length > 0) artista = parti[0]; }
-            return html(song + " " + artista).trim();
+        if (link.contains("spotify.link")) link = segui(link);              // link corto
+        Matcher idm = Pattern.compile("/track/([A-Za-z0-9]+)").matcher(link);
+        if (!idm.find()) return null;
+        String id = idm.group(1);
+        // titolo dal servizio oembed di Spotify
+        String titolo = null;
+        String j = scarica("https://open.spotify.com/oembed?url=" + URLEncoder.encode("https://open.spotify.com/track/" + id, StandardCharsets.UTF_8));
+        if (j != null) {
+            Matcher t = Pattern.compile("\"title\":\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(j);
+            if (t.find()) titolo = json(t.group(1));
         }
-        if (t == null) return null;
-        t = html(t).replace("| Spotify", "").replace("song and lyrics by", "").replace("- song by", "");
-        return t.trim();
+        // artista dalla pagina embed
+        String artista = "";
+        String e = scarica("https://open.spotify.com/embed/track/" + id);
+        if (e != null) {
+            Matcher a = Pattern.compile("\"artists\":\\[\\{\"name\":\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(e);
+            if (a.find()) artista = json(a.group(1));
+            if (titolo == null) {
+                Matcher n = Pattern.compile("\"name\":\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(e);
+                if (n.find()) titolo = json(n.group(1));
+            }
+        }
+        if (titolo == null) return null;
+        titolo = titolo.replaceAll("(?i)\\s*[\\(\\[]\\s*(feat|ft|with)\\.?[^\\)\\]]*[\\)\\]]", "");
+        return (artista + " " + titolo).replaceAll("\\s+", " ").trim();
     }
 
     private static String titoloYoutube(String id) throws Exception {
