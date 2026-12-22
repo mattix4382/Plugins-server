@@ -824,11 +824,15 @@ final class ShopGui implements Listener {
     }
 
     /** quanto vale 1 pezzo nello shop/shopgui (tassa compresa), -1 se non si compra */
-    double prezzoShop(ItemStack it) {
+    double prezzoShop(ItemStack it) { return prezzoShop(it, false); }
+
+    /** comprato = preso da shopgui/kit: vale il prezzo pagato; fatto a mano: pezzi x2 */
+    double prezzoShop(ItemStack it, boolean comprato) {
         Stato x = daOggetto(it);
         x.qta = 1;
         double pre = prezzoUno(x);
         if (pre <= 0) return -1;
+        if (comprato) return pre;
         // valore dei pezzi (base + libri + trim) x2, mai sopra il prezzo del prefatto
         double t = prezzoOggetto(x.oggetto);
         for (Map.Entry<String, Integer> e : x.ench.entrySet()) t += Math.max(0, plugin.prezzoLibro(e.getKey(), e.getValue()));
@@ -889,6 +893,8 @@ final class ShopGui implements Listener {
             if (comp.length() > 0) comp.append(',');
             comp.append(sep.equals("=") ? "minecraft:trim=" : "\"minecraft:trim\":").append("{pattern:\"minecraft:").append(s.modello).append("\",material:\"minecraft:").append(s.materiale).append("\"}");
         }
+        if (comp.length() > 0) // segno "comprato dallo shop": rivendendo torna l'80% del prezzo pagato
+            comp.append(',').append(sep.equals("=") ? "minecraft:custom_data=" : "\"minecraft:custom_data\":").append("{PublicBukkitValues:{\"negozio:shop\":1b}}");
         return comp.toString();
     }
 

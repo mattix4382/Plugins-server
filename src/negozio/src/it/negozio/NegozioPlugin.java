@@ -1093,7 +1093,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         if (n.contains("bundle")) return -1; // potrebbe esserci roba dentro
         try {
             if (meta.hasDisplayName() || meta.hasLore()) return -1;
-            if (!meta.getPersistentDataContainer().isEmpty()) return -1;
+            if (!meta.getPersistentDataContainer().isEmpty() && !comprato(meta)) return -1;
         } catch (Throwable t) { return -1; }
         double v = Math.max(0, valoreBase(m));
         boolean daShop = false;
@@ -1102,7 +1102,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             boolean trim = false;
             try { trim = meta.getClass().getMethod("getTrim").invoke(meta) != null; } catch (Throwable ignored) { }
             if ((ench || trim) && !(meta instanceof org.bukkit.inventory.meta.EnchantmentStorageMeta)) {
-                double ps = shopGui.prezzoShop(s);
+                double ps = shopGui.prezzoShop(s, comprato(meta));
                 if (ps > 0) { v = daCompra(ps); daShop = true; }
             }
         } catch (Throwable ignored) { }
@@ -1118,6 +1118,12 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
                     v += valoreIncantesimo(e.getKey().getKey().getKey(), e.getValue());
         } catch (Throwable ignored) { }
         return v > 0 ? v : -1;
+    }
+
+    /** l'oggetto e' stato comprato da shopgui o kit */
+    boolean comprato(ItemMeta meta) {
+        try { return meta.getPersistentDataContainer().has(new org.bukkit.NamespacedKey(this, "shop"), org.bukkit.persistence.PersistentDataType.BYTE); }
+        catch (Throwable t) { return false; }
     }
 
     static boolean eShulker(ItemStack s) { return s != null && s.getType().name().endsWith("SHULKER_BOX"); }
