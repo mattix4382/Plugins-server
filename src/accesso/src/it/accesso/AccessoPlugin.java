@@ -25,7 +25,7 @@ import org.bukkit.potion.*;
 public final class AccessoPlugin extends JavaPlugin implements Listener {
 
     private static final String P = "§b§lAccesso §8» ";
-    private static final long SESSIONE = 12L * 3600_000;   // stesso IP entro 12 ore = entra da solo
+    private static final long SESSIONE = 3L * 24 * 3600_000;   // stesso IP entro 3 giorni = entra da solo
     private static final int TEMPO = 60;                    // secondi per fare il login
     private final Properties utenti = new Properties();
     private File file;
@@ -57,7 +57,7 @@ public final class AccessoPlugin extends JavaPlugin implements Listener {
         String ip = ip(p);
         if (dati != null) {
             String[] d = dati.split(":");
-            if (d.length >= 4 && d[2].equals(ip) && System.currentTimeMillis() - Long.parseLong(d[3]) < SESSIONE) {
+            if (d.length >= 4 && !ip.equals("?") && d[2].equals(ip) && System.currentTimeMillis() - Long.parseLong(d[3]) < SESSIONE) {
                 p.sendMessage(P + "§aBentornato! Sessione ancora attiva.");
                 return;
             }
@@ -75,7 +75,7 @@ public final class AccessoPlugin extends JavaPlugin implements Listener {
             try { p.sendTitle("§b§lLOGIN", "§f/login <password>", 0, 50, 10); } catch (Throwable ignored) { }
         } else {
             p.sendMessage(P + "§fRegistrati: §e/register <password> <password>");
-            p.sendMessage("§7La password serve ogni volta che entri. Non dirla a nessuno!");
+            p.sendMessage("§7Dallo stesso computer la password vale 3 giorni. Non dirla a nessuno!");
             try { p.sendTitle("§b§lREGISTRATI", "§f/register <password> <password>", 0, 50, 10); } catch (Throwable ignored) { }
         }
     }
@@ -173,7 +173,7 @@ public final class AccessoPlugin extends JavaPlugin implements Listener {
     }
 
     private static String ip(Player p) {
-        try { return p.getAddress().getAddress().getHostAddress(); } catch (Throwable t) { return "?"; }
+        try { return p.getAddress().getAddress().getHostAddress().replace(':', '_'); } catch (Throwable t) { return "?"; }
     }
 
     /** I giocatori Bedrock (Geyser/Floodgate) sono già verificati da Xbox. */
