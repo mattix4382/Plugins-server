@@ -1,0 +1,1 @@
+package org.bukkit.event.player; public class PlayerTeleportEvent extends PlayerMoveEvent { public TeleportCause getCause(){return null;} public enum TeleportCause { ENDER_PEARL, COMMAND, PLUGIN, NETHER_PORTAL, END_PORTAL, SPECTATE, END_GATEWAY, CHORUS_FRUIT, DISMOUNT, EXIT_BED, UNKNOWN } }

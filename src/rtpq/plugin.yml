@@ -1,0 +1,10 @@
+name: RtpCoda
+version: 1.0.0
+main: it.rtpq.RtpCoda
+api-version: '1.21'
+description: Coda per il teletrasporto casuale in due
+commands:
+  rtpq:
+    description: Entra o esci dalla coda; in due venite teletrasportati insieme
+    usage: /rtpq
+    aliases: [rtpqueue]

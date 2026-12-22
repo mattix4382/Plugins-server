@@ -1,0 +1,1 @@
+package org.bukkit.event.entity; public class FoodLevelChangeEvent extends EntityEvent implements org.bukkit.event.Cancellable { public boolean isCancelled(){return false;} public void setCancelled(boolean c){} public org.bukkit.entity.HumanEntity getEntity(){return null;} }
