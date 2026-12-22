@@ -82,8 +82,8 @@ public class MapArtPlugin extends JavaPlugin implements Listener {
         if (!(s instanceof Player)) { s.sendMessage("Solo in gioco."); return true; }
         Player p = (Player) s;
         if (a.length < 1) {
-            p.sendMessage(P + "§f/img <link foto> §7[1x1|2x2|3x3]");
-            p.sendMessage("§7Prezzi: §f1x1 §a10k §8· §f2x2 §a40k §8· §f3x3 §a80k");
+            p.sendMessage(P + "§f/img <link foto> §7[1x1|2x2|3x3|5x5]");
+            p.sendMessage("§7Prezzi: §f1x1 §a10k §8· §f2x2 §a40k §8· §f3x3 §a80k §8· §f5x5 §a100k");
             p.sendMessage("§7Funziona con jpg, png, gif, bmp.");
             return true;
         }
@@ -94,7 +94,8 @@ public class MapArtPlugin extends JavaPlugin implements Listener {
             if (d.equals("1x1") || d.equals("1")) n = 1;
             else if (d.equals("2x2") || d.equals("2")) n = 2;
             else if (d.equals("3x3") || d.equals("3")) n = 3;
-            else { p.sendMessage(P + "§cGrandezza: 1x1, 2x2 o 3x3."); return true; }
+            else if (d.equals("5x5") || d.equals("5")) n = 5;
+            else { p.sendMessage(P + "§cGrandezza: 1x1, 2x2, 3x3 o 5x5."); return true; }
         }
         final int lato = n;
         final double prezzo = PREZZI[n];
@@ -187,7 +188,7 @@ public class MapArtPlugin extends JavaPlugin implements Listener {
     }
 
     // ---- soldi (Vault, via reflection) ----
-    private static final double[] PREZZI = {0, 10_000, 40_000, 80_000};
+    private static final double[] PREZZI = {0, 10_000, 40_000, 80_000, 0, 100_000};
     private Object eco() {
         try {
             Class<?> k = Class.forName("net.milkbowl.vault.economy.Economy");
