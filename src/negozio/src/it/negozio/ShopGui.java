@@ -617,7 +617,7 @@ final class ShopGui implements Listener {
         String nome = k.nome.replace("\\", "").replace("\"", "");
         String cmd = "minecraft:give " + p.getName() + " minecraft:" + colore(k.idx) + "_shulker_box[minecraft:custom_name={text:\"" + nome + "\",color:\"gold\",italic:false},minecraft:container=[" + cont + "]] 1";
         boolean ok;
-        try { ok = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd); } catch (Throwable ex) { ok = false; }
+        try { ok = NegozioPlugin.consegna(p, cmd); } catch (Throwable ex) { ok = false; }
         if (!ok) {
             plugin.economia().depositPlayer(p, t);
             p.sendMessage(K + "§cNon sono riuscito a crearlo. Ti ho ridato i soldi.");
@@ -918,7 +918,7 @@ final class ShopGui implements Listener {
         String comp = componenti(s, "=");
         String cmd = "minecraft:give " + p.getName() + " minecraft:" + s.oggetto.name().toLowerCase(Locale.ROOT) + (comp.length() > 0 ? "[" + comp + "]" : "") + " " + Math.max(1, s.qta);
         boolean ok;
-        try { ok = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd); } catch (Throwable ex) { ok = false; }
+        try { ok = NegozioPlugin.consegna(p, cmd); } catch (Throwable ex) { ok = false; }
         if (!ok) {
             plugin.economia().depositPlayer(p, t);
             p.sendMessage(P + "§cNon sono riuscito a crearlo. Ti ho ridato i soldi.");

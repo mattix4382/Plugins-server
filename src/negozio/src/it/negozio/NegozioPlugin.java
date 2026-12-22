@@ -1259,6 +1259,35 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         return m > 1 ? m : 64;
     }
 
+    static final String GIVE = "minecraft:give ";
+
+    /**
+     * Fa quello che farebbe "minecraft:give nome oggetto[componenti] quanti", ma senza il comando:
+     * /give lascia a terra un oggetto finto (solo per l'animazione) che non si puo' raccogliere.
+     */
+    static boolean consegna(Player p, String cmd) {
+        String r = cmd.substring(GIVE.length());
+        r = r.substring(r.indexOf(' ') + 1).trim();
+        int n = 1, fine = r.lastIndexOf(' ');
+        if (fine > 0 && r.substring(fine + 1).matches("\\d+")) { n = Integer.parseInt(r.substring(fine + 1)); r = r.substring(0, fine); }
+        ItemStack base;
+        try {
+            Object fabbrica = Bukkit.class.getMethod("getItemFactory").invoke(null);
+            base = (ItemStack) Class.forName("org.bukkit.inventory.ItemFactory").getMethod("createItemStack", String.class).invoke(fabbrica, r);
+        } catch (Throwable t) {
+            Throwable c = t.getCause() != null ? t.getCause() : t;
+            java.util.logging.Logger.getLogger("Negozio").warning(" consegna diretta non riuscita, uso /give: " + c);
+            return Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd);
+        }
+        int max = Math.max(1, base.getMaxStackSize());
+        for (int resta = n; resta > 0; resta -= max) {
+            ItemStack x = base.clone();
+            x.setAmount(Math.min(resta, max));
+            daiODroppa(p, x);
+        }
+        return true;
+    }
+
     // mette in inventario; quello che non ci sta lo droppa ai piedi
     static int daiODroppa(Player p, ItemStack s) {
         int droppati = 0;
@@ -1314,7 +1343,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
                     att.setPermission(o.permesso, true);
                 }
                 String cmd = o.comando.replace("{player}", p.getName());
-                ok = o.console ? Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd) : Bukkit.dispatchCommand(p, cmd);
+                ok = o.console ? (cmd.startsWith(GIVE) ? consegna(p, cmd) : Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd)) : Bukkit.dispatchCommand(p, cmd);
             } catch (Throwable t) {
                 ok = false;
             } finally {
