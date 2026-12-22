@@ -1,0 +1,25 @@
+name: Comodita
+version: 1.2.0
+main: it.comodita.ComoditaPlugin
+api-version: '1.21'
+description: /mobspawn on|off (niente mostri entro 6 chunk) e /nv (night vision)
+softdepend: [HuskHomes, Essentials]
+commands:
+  tpauto:
+    description: Accetta da solo le /tpa di un giocatore
+    usage: /tpauto <giocatore> <on|off>
+  mobspawn:
+    description: Attiva o disattiva i mostri vicino a te
+    usage: /mobspawn <on|off>
+    permission: comodita.mobspawn
+  nv:
+    description: Night vision on/off
+    usage: /nv
+    permission: comodita.nv
+permissions:
+  comodita.mobspawn:
+    description: Permette /mobspawn
+    default: true
+  comodita.nv:
+    description: Permette /nv
+    default: true
