@@ -837,6 +837,7 @@ final class ShopGui implements Listener {
         double t = prezzoOggetto(x.oggetto);
         for (Map.Entry<String, Integer> e : x.ench.entrySet()) t += Math.max(0, plugin.prezzoLibro(e.getKey(), e.getValue()));
         if (x.modello != null && x.materiale != null) t += PREZZO_MODELLO + Math.max(0, prezzoTrimMat(x.materiale));
+        if ("elytra".equals(x.oggetto)) return Math.min(pre, t); // ely: prezzo shop + incantesimi
         return Math.min(pre, t * 2);
     }
 
