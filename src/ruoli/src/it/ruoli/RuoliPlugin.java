@@ -13,7 +13,9 @@ import org.bukkit.event.player.PlayerJoinEvent;
 
 public final class RuoliPlugin extends org.bukkit.plugin.java.JavaPlugin implements Listener {
 
-    private final Map<String, String> tags = new HashMap<>(); // nome minuscolo -> "§4§l[Owner] §f"
+    final Map<String, Integer> ordine = new java.util.concurrent.ConcurrentHashMap<>(); // nome -> posizione del grado
+    private boolean conTab; // i nomi nel tab li scrive il plugin TAB, che legge le rank da qui
+    final Map<String, String> tags = new java.util.concurrent.ConcurrentHashMap<>(); // nome minuscolo -> "§4§l[Owner] §f"
 
     @Override
     public void onEnable() {
@@ -21,6 +23,11 @@ public final class RuoliPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
         migra();
         migra2();
         load();
+        if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) try {
+            boolean ok = new Segnaposto(this).register();
+            conTab = ok && Bukkit.getPluginManager().getPlugin("TAB") != null;
+            getLogger().info(ok ? "Rank collegate al tab e allo scoreboard." : "Rank non collegate a PlaceholderAPI.");
+        } catch (Throwable t) { getLogger().warning("PlaceholderAPI non collegato: " + t); }
         // il tab a volte viene riscritto da altri plugin: lo rimetto ogni 5 secondi
         Bukkit.getScheduler().runTaskTimer(this, () -> { for (Player p : Bukkit.getOnlinePlayers()) apply(p); }, 100L, 100L);
         Bukkit.getPluginManager().registerEvents(this, this);
@@ -67,13 +74,16 @@ public final class RuoliPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
     }
 
     private void load() {
-        tags.clear();
+        tags.clear(); ordine.clear();
         var c = getConfig();
+        ConfigurationSection gr = c.getConfigurationSection("gradi");
+        List<String> lista = gr == null ? List.of() : new ArrayList<>(gr.getKeys(false));
         ConfigurationSection gi = c.getConfigurationSection("giocatori");
         if (gi == null) return;
         for (String name : gi.getKeys(false)) {
             String g = gi.getString(name); if (g == null) continue;
-            String t = tag(g.toLowerCase()); if (t != null) tags.put(name.toLowerCase(), t);
+            String t = tag(g.toLowerCase()); if (t == null) continue;
+            tags.put(name.toLowerCase(), t); ordine.put(name.toLowerCase(), lista.indexOf(g.toLowerCase()) + 1);
         }
     }
 
@@ -90,7 +100,7 @@ public final class RuoliPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
         // solo nel tab: nome normale e di fianco il rank colorato
         String n = t == null ? p.getName() : p.getName() + " " + t;
         try { if (!p.getName().equals(p.getDisplayName()) && p.getDisplayName().contains("[")) p.setDisplayName(p.getName()); } catch (Throwable ignored) { }
-        p.setPlayerListName(n);
+        if (!conTab) p.setPlayerListName(n);
     }
 
     @EventHandler
