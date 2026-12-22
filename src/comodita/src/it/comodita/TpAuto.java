@@ -20,15 +20,48 @@ final class TpAuto implements Listener {
 
     TpAuto(ComoditaPlugin plugin) { this.plugin = plugin; }
 
-    @SuppressWarnings("unchecked")
     void avvia() {
         Bukkit.getPluginManager().registerEvents(this, plugin);
-        try {
-            Class<? extends Event> c = (Class<? extends Event>) Class.forName("net.william278.huskhomes.event.ReceiveTeleportRequestEvent");
-            Bukkit.getPluginManager().registerEvent(c, this, EventPriority.MONITOR, (l, e) -> { if (c.isInstance(e)) richiesta(e); }, plugin, true);
-        } catch (Throwable t) {
-            plugin.getLogger().warning("/tpauto non attivo, HuskHomes non trovato: " + t);
+        // vale per la /tpa di HuskHomes e anche per quella di Essentials, qualunque delle due risponda
+        int n = 0;
+        for (String nome : new String[] {"net.william278.huskhomes.event.ReceiveTeleportRequestEvent", "net.ess3.api.events.TPARequestEvent"}) {
+            Class<? extends Event> c = classe(nome);
+            if (c == null) continue;
+            boolean ess = nome.startsWith("net.ess3");
+            Bukkit.getPluginManager().registerEvent(c, this, EventPriority.MONITOR, (l, e) -> {
+                if (!c.isInstance(e)) return;
+                if (ess) essentials(e); else richiesta(e);
+            }, plugin, true);
+            n++;
         }
+        if (n == 0) plugin.getLogger().warning("/tpauto non attivo: nessun plugin con /tpa trovato.");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Class<? extends Event> classe(String nome) {
+        try { return (Class<? extends Event>) Class.forName(nome); } catch (Throwable ignored) { }
+        for (String pl : new String[] {"HuskHomes", "Essentials"}) try {
+            return (Class<? extends Event>) Bukkit.getPluginManager().getPlugin(pl).getClass().getClassLoader().loadClass(nome);
+        } catch (Throwable ignored) { }
+        return null;
+    }
+
+    private void essentials(Object e) {
+        try {
+            if (Boolean.TRUE.equals(chiama(e, "isTeleportHere"))) return;
+            accetta((Player) chiama(chiama(e, "getTarget"), "getBase"), (Player) chiama(chiama(e, "getRequester"), "getPlayer"));
+        } catch (Throwable t) {
+            plugin.getLogger().warning("/tpauto: " + t);
+        }
+    }
+
+    private void accetta(Player a, Player da) {
+        if (a == null || da == null || !attivo(a.getUniqueId(), da.getUniqueId())) return;
+        // la richiesta viene registrata subito dopo l'evento
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!a.isOnline() || !da.isOnline() || !attivo(a.getUniqueId(), da.getUniqueId())) return;
+            a.chat("/tpaccept " + da.getName()); // come se lo scrivesse lui: valgono i blocchi di duelli e combattimento
+        }, 5L);
     }
 
     private static Object chiama(Object o, String m) throws Exception {
@@ -43,14 +76,7 @@ final class TpAuto implements Listener {
             if (!"TPA".equals(String.valueOf(((Enum<?>) chiama(r, "getType")).name()))) return; // le /tpahere si accettano a mano
             String chi = (String) chiama(r, "getRequesterName");
             Object dest = chiama(e, "getRecipient");
-            Player a = Bukkit.getPlayer((UUID) chiama(dest, "getUuid"));
-            Player da = Bukkit.getPlayerExact(chi);
-            if (a == null || da == null || !attivo(a.getUniqueId(), da.getUniqueId())) return;
-            // HuskHomes registra la richiesta subito dopo questo evento
-            Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                if (!a.isOnline() || !da.isOnline() || !attivo(a.getUniqueId(), da.getUniqueId())) return;
-                a.chat("/tpaccept " + chi); // come se lo scrivesse lui: valgono i blocchi di duelli e combattimento
-            }, 5L);
+            accetta(Bukkit.getPlayer((UUID) chiama(dest, "getUuid")), Bukkit.getPlayerExact(chi));
         } catch (Throwable t) {
             plugin.getLogger().warning("/tpauto: " + t);
         }
