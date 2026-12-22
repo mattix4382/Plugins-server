@@ -906,7 +906,11 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
 
     /** chi perde: suono forte di campana e scritta grande */
     private void perso(Player q) {
-        titolo(q, "§c§lHAI PERSO", "§f§lSEI STATO MOGGATO");
+        // resta 6 secondi (gli altri titoli 3,5) cosi' si legge bene
+        try {
+            q.showTitle(Title.title(Component.text("HAI PERSO", NamedTextColor.RED), Component.text("SEI STATO MOGGATO", NamedTextColor.GRAY),
+                    Title.Times.times(java.time.Duration.ofMillis(300), java.time.Duration.ofSeconds(6), java.time.Duration.ofSeconds(1))));
+        } catch (Throwable t) { titolo(q, "§c§lHAI PERSO", "§f§lSEI STATO MOGGATO"); }
         for (int k = 0; k < 3; k++) {
             Bukkit.getScheduler().runTaskLater(this, () -> {
                 try { q.playSound(q.getLocation(), "minecraft:block.bell.use", 4f, 0.8f); } catch (Throwable ignored) { }

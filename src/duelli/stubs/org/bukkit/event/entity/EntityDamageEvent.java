@@ -1,3 +1,3 @@
 package org.bukkit.event.entity; public class EntityDamageEvent extends EntityEvent implements org.bukkit.event.Cancellable { public boolean isCancelled(){return false;} public void setCancelled(boolean c){}
- public DamageCause getCause(){return null;} public double getFinalDamage(){return 0;} public void setDamage(double d){}
+ public DamageCause getCause(){return null;} public double getDamage(){return 0;} public double getFinalDamage(){return 0;} public void setDamage(double d){}
  public enum DamageCause { VOID, FALL, ENTITY_ATTACK, PROJECTILE, KILL, SUICIDE } }
