@@ -24,11 +24,14 @@ final class Puff implements Listener {
 
     static final int UTILIZZI = 600;
     private static final int DURATA = 22;      // tick di vita di ogni nuvoletta (~1 s)
-    private static final int SOFFIO = 6;       // per quanti tick esce il fumo
+    private static final int BASE_SOFFIO = 6;  // tick di fumo con un tiro corto
 
     private final NegozioPlugin plugin;
     private final NamespacedKey chiave;
     private final Map<UUID, Long> ultimo = new HashMap<>();
+    private final Map<UUID, long[]> carica = new HashMap<>();   // {inizio, ultimo click}
+    private static final long RILASCIO = 300;   // ms senza click = ha lasciato
+    private static final long MAX_TIRO = 3000;  // tiro massimo 3 s
     private final Particle fumo;
 
     Puff(NegozioPlugin plugin) {
@@ -37,6 +40,7 @@ final class Puff implements Listener {
         Particle p;
         try { p = Particle.valueOf("WHITE_SMOKE"); } catch (Throwable t) { p = Particle.valueOf("CLOUD"); }
         fumo = p;
+        Bukkit.getScheduler().runTaskTimer(plugin, this::controlla, 2L, 2L);
     }
 
     boolean comando(CommandSender sender, String[] args) {
@@ -61,7 +65,7 @@ final class Puff implements Listener {
     }
 
     private static List<String> lore(int usi) {
-        return Arrays.asList("§7Click destro per fare un tiro", "", "§7Utilizzi rimasti: §f" + usi + "§7/" + UTILIZZI);
+        return Arrays.asList("§7Tieni premuto click destro per tirare,", "§7lascia per buttare fuori il fumo", "", "§7Utilizzi rimasti: §f" + usi + "§7/" + UTILIZZI);
     }
 
     @EventHandler
@@ -77,24 +81,49 @@ final class Puff implements Listener {
         e.setCancelled(true); // non piazza la candela
         long ora = System.currentTimeMillis();
         Long prima = ultimo.get(p.getUniqueId());
-        if (prima != null && ora - prima < 1500) return;
-        ultimo.put(p.getUniqueId(), ora);
+        if (prima != null && ora - prima < 1000) return;   // pausa dopo un tiro
+        long[] c = carica.get(p.getUniqueId());
+        if (c == null) carica.put(p.getUniqueId(), new long[]{ora, ora});
+        else c[1] = ora;                                     // sta ancora tenendo premuto
+    }
 
-        usi--;
-        if (usi <= 0) {
-            p.getInventory().setItemInMainHand(null);
-            p.sendMessage("§7La tua §fPuff§7 è finita.");
-        } else {
-            m.getPersistentDataContainer().set(chiave, PersistentDataType.INTEGER, usi);
-            m.setLore(lore(usi));
-            i.setItemMeta(m);
-            p.getInventory().setItemInMainHand(i);
+    /** Controlla chi ha lasciato il click: piu' ha tirato, piu' fumo esce. */
+    private void controlla() {
+        long ora = System.currentTimeMillis();
+        Iterator<Map.Entry<UUID, long[]>> it = carica.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<UUID, long[]> en = it.next();
+            long[] c = en.getValue();
+            if (ora - c[1] < RILASCIO) continue;
+            it.remove();
+            Player p = Bukkit.getPlayer(en.getKey());
+            if (p == null || !p.isOnline()) continue;
+            ItemStack i = p.getInventory().getItemInMainHand();
+            if (i == null) continue;
+            ItemMeta m = i.getItemMeta();
+            if (m == null) continue;
+            Integer usi = m.getPersistentDataContainer().get(chiave, PersistentDataType.INTEGER);
+            if (usi == null) continue;
+            ultimo.put(p.getUniqueId(), ora);
+            usi--;
+            if (usi <= 0) {
+                p.getInventory().setItemInMainHand(null);
+                p.sendMessage("§7La tua §fPuff§7 è finita.");
+            } else {
+                m.getPersistentDataContainer().set(chiave, PersistentDataType.INTEGER, usi);
+                m.setLore(lore(usi));
+                i.setItemMeta(m);
+                p.getInventory().setItemInMainHand(i);
+            }
+            double forza = Math.min(1.0, (c[1] - c[0]) / (double) MAX_TIRO);
+            soffia(p, forza);
         }
-        soffia(p);
     }
 
     /** Nuvolette che partono dalla bocca, vanno dritte rallentando e si allargano piano. */
-    private void soffia(Player p) {
+    private void soffia(Player p, double forza) {
+        final int SOFFIO = BASE_SOFFIO + (int) Math.round(8 * forza);   // tiro lungo = esce piu' a lungo
+        final double piu = 1 + 0.35 * forza;                              // e va un po' piu' lontano/largo
         final List<double[]> nuvole = new ArrayList<>(); // {eta}
         final Location[] bocca = new Location[SOFFIO];
         final Vector[] dir = new Vector[SOFFIO];
@@ -115,11 +144,11 @@ final class Puff implements Listener {
                 if (eta < 0 || eta > DURATA) continue;
                 vive = true;
                 double f = eta / (double) DURATA;              // 0 → 1
-                double dist = 1.8 * (1 - (1 - f) * (1 - f));   // veloce all'inizio, poi rallenta
-                double larg = 0.02 + 0.32 * f * f;             // stretto, poi si allarga piano
+                double dist = 1.8 * piu * (1 - (1 - f) * (1 - f));   // veloce all'inizio, poi rallenta
+                double larg = (0.02 + 0.32 * f * f) * piu;             // stretto, poi si allarga piano
                 Location l = bocca[k].clone().add(dir[k].clone().multiply(dist)).add(0, 0.12 * f, 0);
                 World w = l.getWorld();
-                int n = f < 0.6 ? 2 : 1;                       // meno fumo alla fine
+                int n = (f < 0.6 ? 2 : 1) + (int) Math.round(forza * (f < 0.6 ? 2 : 1));                       // meno fumo alla fine
                 w.spawnParticle(fumo, l, n, larg, larg * 0.7, larg, 0.0);
             }
             if (!vive && t >= SOFFIO) Bukkit.getScheduler().cancelTask(id[0]);
