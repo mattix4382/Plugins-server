@@ -471,6 +471,22 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         saveConfig();
     }
 
+    // v19: netherite a 3.3m il lingotto (blocco, frammento e detrito in proporzione)
+    private void aggiornaConfig19() {
+        if (getConfig().getInt("versione-config") >= 19) return;
+        metti("netherite_ingot", 3_300_000, 2_000_000.0, "materiali");
+        if (getConfig().contains("oggetti.netherite_block")) metti("netherite_block", 29_700_000, null, null);
+        for (String s : new String[] {"netherite_scrap", "ancient_debris"})
+            if (getConfig().contains("oggetti." + s)) metti(s, 825_000, null, null);
+        // quanto riceve davvero chi vende (tassa gia tolta): vale al posto della regola dell'80%
+        getConfig().set("vendita-fissa.netherite_ingot", 2_000_000);
+        getConfig().set("vendita-fissa.netherite_block", 18_000_000);
+        getConfig().set("vendita-fissa.netherite_scrap", 500_000);
+        getConfig().set("vendita-fissa.ancient_debris", 500_000);
+        getConfig().set("versione-config", 19);
+        saveConfig();
+    }
+
     /** quanto si paga davvero uno spawner nel negozio (tasse comprese) */
     double prezzoSpawnerPagato(Spawner.Tipo t) {
         String k = "spawner." + t.name().toLowerCase(java.util.Locale.ROOT) + ".compra";
@@ -494,6 +510,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         aggiornaConfig16();
         aggiornaConfig17();
         aggiornaConfig18();
+        aggiornaConfig19();
     }
 
     /** tutti i libri incantati, ogni livello: {id, nome, livello max, prezzo del livello max, sacro} */
@@ -1034,6 +1051,8 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
 
     double valoreBase(Material m) {
         if (m == null) return -1;
+        double fissa = getConfig().getDouble("vendita-fissa." + m.name().toLowerCase(java.util.Locale.ROOT));
+        if (fissa > 0) return fissa / (1 - TASSA);
         double c = compraNegozio(m);
         if (c > 0) return daCompra(c);
         double v = vendiConfig(m);

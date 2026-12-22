@@ -333,6 +333,8 @@ final class ShopGui implements Listener {
             t *= 1 + 5 * Math.min(1.0, n / 5.0);
             String nm = s.oggetto.name().toLowerCase(Locale.ROOT);
             double cap = nm.startsWith("netherite_") || nm.equals("mace") || nm.equals("elytra") ? 7_000_000 : nm.startsWith("diamond_") || nm.equals("trident") ? 3_500_000 : 1_500_000;
+            // il tetto era fatto con il lingotto a 500k: sale insieme alla netherite
+            if (nm.startsWith("netherite_")) cap += Math.max(0, prezzoOggetto(Material.matchMaterial("netherite_ingot")) - 500_000);
             t = Math.max(base, Math.min(t, cap));
         }
         return Math.round(t);
