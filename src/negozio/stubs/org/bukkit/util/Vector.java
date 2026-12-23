@@ -1,1 +1,1 @@
-package org.bukkit.util; public class Vector { public Vector clone(){return this;} public Vector multiply(double d){return this;} public Vector normalize(){return this;} }
+package org.bukkit.util; public class Vector { public Vector clone(){return this;} public Vector multiply(double d){return this;} public Vector normalize(){return this;} public double getX(){return 0;} public double getY(){return 0;} public double getZ(){return 0;} }
