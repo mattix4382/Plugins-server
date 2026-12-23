@@ -1,5 +1,5 @@
 name: Negozio
-version: 1.13.0
+version: 1.27.0
 main: it.negozio.NegozioPlugin
 api-version: '1.21'
 depend: [Vault]
@@ -20,9 +20,19 @@ commands:
     description: Apre il menu per vendere gli oggetti
     usage: /sell
     aliases: [vendi]
+  shopgui:
+    description: Crea il tuo oggetto con incantesimi e trim
+    usage: /shopgui
   spawner:
     description: Dai uno spawner (admin)
     usage: /spawner give <giocatore> <tipo> [quanti]
+    permission: negozio.admin
+  kit:
+    description: I tuoi kit
+    aliases: [kits]
+  puff:
+    description: Dai una Puff (admin)
+    usage: /puff give <giocatore>
     permission: negozio.admin
   sellaxe:
     description: Dai una Sell Axe (admin)
