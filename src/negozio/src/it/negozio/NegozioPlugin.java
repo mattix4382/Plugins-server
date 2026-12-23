@@ -508,6 +508,26 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         getLogger().info("Negozio v20: Shard Axe a 5m, tronchi a 10k.");
     }
 
+    // v21: alberi giganti (4 alberelli): il tronco si vende a 8k lo STACK, e in proporzione tutto quello che ci si crafta
+    private void aggiornaConfig21() {
+        if (getConfig().getInt("versione-config") >= 21) return;
+        double log = 8_000.0 / 64, asse = log / 4; // soldi veri che riceve chi vende, tassa gia tolta
+        for (String w : new String[]{"spruce", "jungle", "dark_oak", "pale_oak"}) {
+            for (String k : new String[]{w + "_log", w + "_wood", "stripped_" + w + "_log", "stripped_" + w + "_wood"}) {
+                metti(k, 1_650, null, "legno"); // comprarlo costa come prima
+                getConfig().set("vendita-fissa." + k, log);
+            }
+            getConfig().set("vendita-fissa." + w + "_planks", asse);
+            getConfig().set("vendita-fissa." + w + "_stairs", asse * 1.5);
+            getConfig().set("vendita-fissa." + w + "_slab", asse / 2);
+            getConfig().set("vendita-fissa." + w + "_fence", asse * 5 / 3);
+            getConfig().set("vendita-fissa." + w + "_fence_gate", asse * 4);
+        }
+        getConfig().set("versione-config", 21);
+        saveConfig();
+        getLogger().info("Negozio v21: legno degli alberi giganti a 8k lo stack.");
+    }
+
     /** quanto si paga davvero uno spawner nel negozio (tasse comprese) */
     double prezzoSpawnerPagato(Spawner.Tipo t) {
         String k = "spawner." + t.name().toLowerCase(java.util.Locale.ROOT) + ".compra";
@@ -533,6 +553,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         aggiornaConfig18();
         aggiornaConfig19();
         aggiornaConfig20();
+        aggiornaConfig21();
     }
 
     /** tutti i libri incantati, ogni livello: {id, nome, livello max, prezzo del livello max, sacro} */
