@@ -1,8 +1,8 @@
 name: Team
-version: 1.1.0
+version: 1.2.0
 main: it.team.TeamPlugin
 api-version: '1.21'
-description: Team / clan con chat e niente danno tra compagni
+description: Team / clan con chat
 commands:
   team:
     description: Gestisci il tuo team

@@ -181,7 +181,7 @@ final class ShopGui implements Listener {
     // ===================== DATI =====================
 
     static final String[] PEZZI = {"helmet", "chestplate", "leggings", "boots"};
-    static final String[] MAT_ARMA = {"leather", "chainmail", "iron", "golden", "diamond", "netherite"};
+    static final String[] MAT_ARMA = {"leather", "iron", "golden", "diamond", "netherite"};
     static final String[] ATTREZZI = {"sword", "axe", "pickaxe", "shovel", "hoe", "spear"};
     static final String[] MAT_ATTR = {"wooden", "stone", "iron", "golden", "diamond", "netherite"};
     static final String[] ALTRI = {"bow", "crossbow", "trident", "mace", "shield", "fishing_rod", "shears", "flint_and_steel", "elytra", "turtle_helmet"};
@@ -398,7 +398,7 @@ final class ShopGui implements Listener {
         for (String mt : MAT_ARMA) for (String pz : PEZZI) agg(out, mt + "_" + pz);
         for (String mt : MAT_ATTR) for (String a : ATTREZZI) agg(out, mt + "_" + a);
         for (String a : ALTRI) agg(out, a);
-        for (Material m : plugin.materialiNegozio()) out.add(m);
+        for (Material m : plugin.materialiNegozio()) if (!m.name().startsWith("CHAINMAIL_")) out.add(m); // niente armatura di maglia
         List<Material> l = new ArrayList<>();
         for (Material m : out) if (prezzoOggetto(m) > 0) l.add(m);
         return l;

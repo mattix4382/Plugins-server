@@ -5,11 +5,9 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.*;
@@ -19,9 +17,9 @@ import java.util.*;
 /**
  * Team / clan semplici.
  * /team crea <nome> | invita <giocatore> | accetta [team] | rifiuta | esci | caccia <giocatore>
- * /team sciogli | info [team] | lista | pvp | capo <giocatore>
+ * /team sciogli | info [team] | lista | capo <giocatore>
  * /tc <messaggio>  - chat del team
- * Nello stesso team non ci si può colpire (si può riattivare con /team pvp).
+ * Anche nello stesso team ci si può colpire.
  */
 public final class TeamPlugin extends JavaPlugin implements Listener {
 
@@ -94,7 +92,6 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
                 else info(p, t);
             }
             case "lista", "list" -> lista(p);
-            case "pvp" -> pvp(p);
             case "capo", "leader" -> capo(p, a1);
             case "chat" -> chat(p, String.join(" ", Arrays.copyOfRange(args, 1, args.length)));
             default -> aiuto(p);
@@ -108,7 +105,7 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
         if (command.getName().equalsIgnoreCase("tc")) return out;
         if (args.length == 1) {
             String s = args[0].toLowerCase(Locale.ROOT);
-            for (String x : new String[]{"crea", "entra", "invita", "accetta", "rifiuta", "esci", "caccia", "sciogli", "info", "lista", "pvp", "capo", "colore", "chat"})
+            for (String x : new String[]{"crea", "entra", "invita", "accetta", "rifiuta", "esci", "caccia", "sciogli", "info", "lista", "capo", "colore", "chat"})
                 if (x.startsWith(s)) out.add(x);
         } else if (args.length == 2) {
             String sub = args[0].toLowerCase(Locale.ROOT);
@@ -146,8 +143,8 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
         p.sendMessage("§e/team lista §7- tutti i team");
         p.sendMessage("§e/tc <messaggio> §7- scrivi solo al tuo team");
         p.sendMessage("§e/team esci §7- lascia il team");
-        p.sendMessage("§7Capo: §e/team accetta <giocatore>, /team rifiuta <giocatore>, /team colore, /team caccia, /team capo, /team pvp, /team sciogli");
-        p.sendMessage("§7Nello stesso team non vi fate danno. Massimo §f" + MAX_MEMBRI + " §7giocatori.");
+        p.sendMessage("§7Capo: §e/team accetta <giocatore>, /team rifiuta <giocatore>, /team colore, /team caccia, /team capo, /team sciogli");
+        p.sendMessage("§7Attenti: anche nello stesso team vi potete colpire. Massimo §f" + MAX_MEMBRI + " §7giocatori.");
     }
 
     private void crea(Player p, String nome) {
@@ -313,14 +310,6 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
         manda(t, P + "§e" + t.membri.get(u) + " §7è il nuovo capo del team!");
     }
 
-    private void pvp(Player p) {
-        Team t = diChi.get(p.getUniqueId());
-        if (t == null || !t.capo.equals(p.getUniqueId())) { p.sendMessage(P + "§cSolo il capo può cambiarlo."); return; }
-        t.pvp = !t.pvp;
-        salva();
-        manda(t, P + "§7PvP tra compagni: " + (t.pvp ? "§aattivo" : "§cspento"));
-    }
-
     private void info(CommandSender s, Team t) {
         s.sendMessage("§b§l⚑ Team " + t.tag() + " §7(" + t.membri.size() + "/" + MAX_MEMBRI + ")");
         StringBuilder sb = new StringBuilder();
@@ -330,7 +319,7 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
             sb.append(online ? "§a" : "§8").append(m.getKey().equals(t.capo) ? "★" : "").append(m.getValue());
         }
         s.sendMessage("§7Membri: " + sb);
-        s.sendMessage("§7PvP tra compagni: " + (t.pvp ? "§aattivo" : "§cspento") + " §8| §a● online §8● offline §e★ capo");
+        s.sendMessage("§a● online §8● offline §e★ capo");
     }
 
     private void lista(CommandSender s) {
@@ -361,25 +350,6 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
         String f = e.getFormat();
         if (f == null) return;
         e.setFormat("§8[" + t.tag() + "§8] §r" + f.replace("%", "%%").replace("%%1$s", "%1$s").replace("%%2$s", "%2$s"));
-    }
-
-    // ================== NO DANNO TRA COMPAGNI ==================
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onDanno(EntityDamageByEntityEvent e) {
-        if (!(e.getEntity() instanceof Player vittima)) return;
-        Player attaccante = chi(e.getDamager());
-        if (attaccante == null || attaccante.equals(vittima)) return;
-        if (vittima.getWorld().getName().equals("duelli")) return; // nei duel conta sempre
-        Team t = diChi.get(vittima.getUniqueId());
-        if (t == null || t.pvp || diChi.get(attaccante.getUniqueId()) != t) return;
-        e.setCancelled(true);
-    }
-
-    private static Player chi(Entity d) {
-        if (d instanceof Player p) return p;
-        if (d instanceof Projectile pr && pr.getShooter() instanceof Player p) return p;
-        return null;
     }
 
     // ================== UTILI ==================
