@@ -1,0 +1,1 @@
+package org.bukkit; public enum Material { AIR; public static Material matchMaterial(String n){return null;} public boolean isAir(){return false;} public short getMaxDurability(){return 0;} }

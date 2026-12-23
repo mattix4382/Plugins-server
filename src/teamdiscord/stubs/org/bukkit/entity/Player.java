@@ -1,0 +1,3 @@
+package org.bukkit.entity; public interface Player extends HumanEntity, org.bukkit.command.CommandSender, org.bukkit.OfflinePlayer {
+ void setFoodLevel(int f); int getFoodLevel(); void setSaturation(float s); float getSaturation(); int getLevel(); void setLevel(int l); float getExp(); void setExp(float e);
+ boolean getAllowFlight(); void setAllowFlight(boolean b); void setFlying(boolean b); void setWorldBorder(org.bukkit.WorldBorder b); void playSound(org.bukkit.Location l, String s, float v, float p); void updateInventory(); String getName(); org.bukkit.entity.Player getKiller(); org.bukkit.Location getEyeLocation(); org.bukkit.block.Block getTargetBlockExact(int d); }

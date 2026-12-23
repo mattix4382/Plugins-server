@@ -1,0 +1,14 @@
+name: TeamDiscord
+version: 1.0.0
+main: it.teamdiscord.TeamDiscord
+api-version: '1.21'
+description: Mostra su Discord il team di ogni giocatore, con il suo colore
+author: Mattix4382
+softdepend: [Team, Accesso]
+commands:
+  collega:
+    description: Collega il tuo account Discord
+    usage: /collega
+  scollega:
+    description: Scollega il tuo account Discord
+    usage: /scollega

@@ -1,0 +1,1 @@
+package org.bukkit.block; public interface Block { org.bukkit.Material getType(); void setType(org.bukkit.Material m, boolean p); void setBlockData(org.bukkit.block.data.BlockData d, boolean p); int getX(); int getY(); int getZ(); org.bukkit.World getWorld();  org.bukkit.Location getLocation(); }
