@@ -487,6 +487,27 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         saveConfig();
     }
 
+    // v20: Shard Axe (5m) e tronchi a 10k (chi vende prende 8k): il legno fa guadagnare
+    private void aggiornaConfig20() {
+        if (getConfig().getInt("versione-config") >= 20) return;
+        getConfig().set("speciali.shard_axe.icona", "netherite_axe");
+        getConfig().set("speciali.shard_axe.nome", "&d&lShard Axe");
+        getConfig().set("speciali.shard_axe.descrizione", java.util.Arrays.asList("&7Taglia &dtutto l'albero &7con un colpo", "&7Efficienza 5, Unbreaking 3, Mending", "&7Dura &d3 giorni&7, poi si distrugge"));
+        getConfig().set("speciali.shard_axe.compra", baseDa(5_000_000));
+        getConfig().set("speciali.shard_axe.comando", "shardpickaxe give {player} axe");
+        getConfig().set("speciali.shard_axe.console", true);
+        for (String w : new String[]{"oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "crimson", "warped"}) {
+            boolean nether = w.equals("crimson") || w.equals("warped");
+            for (String k : new String[]{w + (nether ? "_stem" : "_log"), w + (nether ? "_hyphae" : "_wood")}) {
+                metti(k, 10_000, null, "legno");
+                metti("stripped_" + k, 10_000, null, "legno");
+            }
+        }
+        getConfig().set("versione-config", 20);
+        saveConfig();
+        getLogger().info("Negozio v20: Shard Axe a 5m, tronchi a 10k.");
+    }
+
     /** quanto si paga davvero uno spawner nel negozio (tasse comprese) */
     double prezzoSpawnerPagato(Spawner.Tipo t) {
         String k = "spawner." + t.name().toLowerCase(java.util.Locale.ROOT) + ".compra";
@@ -511,6 +532,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         aggiornaConfig17();
         aggiornaConfig18();
         aggiornaConfig19();
+        aggiornaConfig20();
     }
 
     /** tutti i libri incantati, ogni livello: {id, nome, livello max, prezzo del livello max, sacro} */
