@@ -1,0 +1,1 @@
+package org.bukkit.event.player; public class AsyncPlayerChatEvent extends PlayerEvent { public void setFormat(String f){} public String getMessage(){return null;} public void setCancelled(boolean c){} }

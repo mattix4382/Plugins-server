@@ -1,0 +1,1 @@
+package org.bukkit.event.block; public class BlockBreakEvent extends BlockEvent { public org.bukkit.entity.Player getPlayer(){return null;} public void setCancelled(boolean c){} public void setDropItems(boolean b){} public void setExpToDrop(int x){} }

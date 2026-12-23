@@ -1,0 +1,1 @@
+package org.bukkit; public interface World { String getName(); org.bukkit.entity.Item dropItemNaturally(Location l, org.bukkit.inventory.ItemStack i); void spawnParticle(Particle p, Location l, int c, double ox, double oy, double oz, double extra); }
