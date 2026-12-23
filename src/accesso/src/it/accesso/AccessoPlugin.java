@@ -34,6 +34,8 @@ public final class AccessoPlugin extends JavaPlugin implements Listener {
     private final Set<UUID> bloccati = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Integer> errori = new HashMap<>();
     private final Map<UUID, Long> entrata = new HashMap<>();
+    /** Chi era in aria resta sospeso finche' non fa il login: il gioco lo caccerebbe perche' "vola". Qui il permesso di volo che aveva prima. */
+    private final Map<UUID, Boolean> voloPrima = new HashMap<>();
 
     @Override public void onEnable() {
         getDataFolder().mkdirs();
@@ -65,9 +67,23 @@ public final class AccessoPlugin extends JavaPlugin implements Listener {
         }
         bloccati.add(p.getUniqueId());
         entrata.put(p.getUniqueId(), System.currentTimeMillis());
+        voloPrima.put(p.getUniqueId(), p.getAllowFlight());
+        sospendi(p);
+        Bukkit.getScheduler().runTask(this, () -> { if (p.isOnline() && b(p)) sospendi(p); }); // se un altro plugin lo toglie all'ingresso
         try { p.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 20 * (TEMPO + 5), 1, false, false, false)); } catch (Throwable ignored) { }
         istruzioni(p);
     }
+
+    private void sospendi(Player p) {
+        if (!p.getAllowFlight()) p.setAllowFlight(true);
+    }
+
+    private void togliSospensione(Player p) {
+        Boolean prima = voloPrima.remove(p.getUniqueId());
+        if (prima != null && !prima) { p.setFlying(false); p.setAllowFlight(false); }
+    }
+
+    @Override public void onDisable() { for (Player p : Bukkit.getOnlinePlayers()) togliSospensione(p); }
 
     private void istruzioni(Player p) {
         boolean reg = utenti.containsKey(p.getName().toLowerCase(Locale.ROOT));
@@ -85,6 +101,7 @@ public final class AccessoPlugin extends JavaPlugin implements Listener {
         long ora = System.currentTimeMillis();
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (!bloccati.contains(p.getUniqueId())) continue;
+            sospendi(p);
             Long t = entrata.get(p.getUniqueId());
             if (t != null && ora - t > TEMPO * 1000L) { p.kickPlayer("§cTempo scaduto per il login.\n§7Rientra e scrivi /login o /register."); continue; }
             if ((ora / 2000) % 5 == 0) istruzioni(p);
@@ -92,6 +109,7 @@ public final class AccessoPlugin extends JavaPlugin implements Listener {
     }
 
     @EventHandler public void esce(PlayerQuitEvent e) {
+        togliSospensione(e.getPlayer());
         UUID u = e.getPlayer().getUniqueId();
         bloccati.remove(u); errori.remove(u); entrata.remove(u);
     }
@@ -148,6 +166,9 @@ public final class AccessoPlugin extends JavaPlugin implements Listener {
 
     private void sblocca(Player p) {
         bloccati.remove(p.getUniqueId()); errori.remove(p.getUniqueId()); entrata.remove(p.getUniqueId());
+        togliSospensione(p);
+        // era in aria: scende piano, cosi' non muore appena entrato
+        try { if (!p.isOnGround()) p.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 20 * 20, 0, false, false, true)); } catch (Throwable ignored) { }
         try { p.removePotionEffect(PotionEffectType.BLINDNESS); } catch (Throwable ignored) { }
         try { p.sendTitle("§a§lBENVENUTO", "§f" + p.getName(), 0, 30, 10); } catch (Throwable ignored) { }
     }
