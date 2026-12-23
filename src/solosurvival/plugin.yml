@@ -1,0 +1,5 @@
+name: SoloSurvival
+version: 1.0.0
+main: it.solosurvival.SoloSurvival
+api-version: '1.21'
+description: Niente creative e spettatore, nemmeno per gli op (restano /vanish e i duelli)
