@@ -1,0 +1,2 @@
+package net.kyori.adventure.text; public interface Component extends ComponentLike { static TextComponent text(String s){return null;} static TextComponent text(String s, net.kyori.adventure.text.format.TextColor c){return null;}
+ default Component append(Component c){return null;} default Component decoration(net.kyori.adventure.text.format.TextDecoration d, boolean f){return null;} }

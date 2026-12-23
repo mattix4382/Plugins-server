@@ -1,9 +1,12 @@
 name: RtpCoda
-version: 1.1.0
+version: 1.2.0
 main: it.rtpq.RtpCoda
 api-version: '1.21'
 description: Coda per il teletrasporto casuale in due
 commands:
+  rtp:
+    description: Teletrasporto a caso - normale, nether o end
+    usage: /rtp [nether|end]
   rtpq:
     description: Entra o esci dalla coda; in due venite teletrasportati insieme
     usage: /rtpq

@@ -1,0 +1,1 @@
+package net.kyori.adventure.audience; public interface Audience { default void sendMessage(net.kyori.adventure.text.Component c){} default void sendActionBar(net.kyori.adventure.text.Component c){} default void showTitle(net.kyori.adventure.title.Title t){} }

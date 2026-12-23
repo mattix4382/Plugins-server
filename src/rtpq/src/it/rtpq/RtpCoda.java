@@ -22,11 +22,35 @@ public final class RtpCoda extends org.bukkit.plugin.java.JavaPlugin implements 
     private final Map<UUID, Long> colpi = new HashMap<>(), avvisi = new HashMap<>();
     private final Random r = new Random();
 
-    @Override public void onEnable() { Bukkit.getPluginManager().registerEvents(this, this); }
+    @Override
+    public void onEnable() {
+        Bukkit.getPluginManager().registerEvents(this, this);
+        // /rtp passa da HuskHomes a noi quando tutti i plugin sono partiti: cosi i suggerimenti sono i nostri
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            try {
+                Bukkit.getCommandMap().getKnownCommands().put("rtp", getCommand("rtp"));
+                for (Player p : Bukkit.getOnlinePlayers()) p.updateCommands();
+            } catch (Throwable t) { getLogger().warning("/rtp resta quello di HuskHomes nei suggerimenti: " + t); }
+        }, 20L);
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender s, Command c, String l, String[] a) {
+        List<String> out = new ArrayList<>();
+        if (c.getName().equalsIgnoreCase("rtp") && a.length == 1)
+            for (String m : new String[] {"normale", "nether", "end"}) if (m.startsWith(a[0].toLowerCase(Locale.ROOT))) out.add(m);
+        return out;
+    }
 
     @Override
     public boolean onCommand(CommandSender s, Command c, String l, String[] a) {
         if (!(s instanceof Player p)) { s.sendMessage("Solo in gioco."); return true; }
+        if (c.getName().equalsIgnoreCase("rtp")) {
+            World.Environment dove = mondo("/rtp " + String.join(" ", a));
+            if (dove == null) p.sendMessage(R + "Scrivi §d/rtp§7, §d/rtp nether §7o §d/rtp end");
+            else rtp(p, dove);
+            return true;
+        }
         UUID u = p.getUniqueId();
         if (inPartenza.contains(u)) { p.sendMessage(P + "§cStai già per partire."); return true; }
         if (coda.remove(u)) { p.sendMessage(P + "§cSei uscito dalla coda."); return true; }
@@ -161,13 +185,16 @@ public final class RtpCoda extends org.bukkit.plugin.java.JavaPlugin implements 
     private static final String R = "§5§lRTP §8» §7";
     private final Set<UUID> cercando = new HashSet<>();
 
-    /** /rtp da solo resta quello di HuskHomes; con il nome del mondo ci penso io */
+    /** /rtp da solo porta sempre nel mondo normale, anche se sei nel Nether o nell'End */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void comandoRtp(PlayerCommandPreprocessEvent e) {
         World.Environment dove = mondo(e.getMessage());
         if (dove == null) return;
         e.setCancelled(true);
-        Player p = e.getPlayer();
+        rtp(e.getPlayer(), dove);
+    }
+
+    private void rtp(Player p, World.Environment dove) {
         String no = p.isDead() ? "Sei morto."
             : p.getWorld().getName().toLowerCase(Locale.ROOT).startsWith("duelli") ? "Non puoi farlo durante un duel."
             : System.currentTimeMillis() - colpi.getOrDefault(p.getUniqueId(), 0L) < COMBATTIMENTO ? "Sei in combattimento."
@@ -183,7 +210,8 @@ public final class RtpCoda extends org.bukkit.plugin.java.JavaPlugin implements 
 
     static World.Environment mondo(String messaggio) {
         String[] a = messaggio.trim().toLowerCase(Locale.ROOT).split("\\s+");
-        if (a.length != 2 || !(a[0].equals("/rtp") || a[0].equals("/huskhomes:rtp"))) return null;
+        if (a.length > 2 || !(a[0].equals("/rtp") || a[0].equals("/huskhomes:rtp") || a[0].equals("/rtpcoda:rtp"))) return null;
+        if (a.length == 1) return World.Environment.NORMAL;
         return switch (a[1]) {
             case "end", "theend", "the_end", "world_the_end" -> World.Environment.THE_END;
             case "nether", "world_nether" -> World.Environment.NETHER;

@@ -1,0 +1,1 @@
+package org.bukkit.command; public interface CommandMap { java.util.Map<String, Command> getKnownCommands(); }

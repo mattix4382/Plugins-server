@@ -10,4 +10,4 @@ package org.bukkit; import java.util.*; public final class Bukkit {
  public static World createWorld(WorldCreator c){return null;}
  public static WorldBorder createWorldBorder(){return null;}
  public static org.bukkit.inventory.Inventory createInventory(org.bukkit.inventory.InventoryHolder h, int s, net.kyori.adventure.text.Component t){return null;}
- public static org.bukkit.block.data.BlockData createBlockData(String d){return null;} }
+ public static org.bukkit.block.data.BlockData createBlockData(String d){return null;}  public static org.bukkit.command.CommandMap getCommandMap(){return null;} }
