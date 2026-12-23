@@ -1,0 +1,1 @@
+package org.bukkit.inventory; public interface Inventory { void setItem(int i, ItemStack s); InventoryHolder getHolder(); void clear(); ItemStack[] getContents(); void setContents(ItemStack[] c); java.util.HashMap<Integer,ItemStack> addItem(ItemStack... s); int firstEmpty(); Object getType(); org.bukkit.Location getLocation(); }

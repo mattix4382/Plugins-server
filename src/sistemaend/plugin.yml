@@ -1,0 +1,9 @@
+name: SistemaEnd
+version: 1.0.0
+main: it.sistemaend.SistemaEnd
+api-version: '1.21'
+description: Rimette l'isola del drago com'era, senza drago e senza uovo
+commands:
+  sistemaend:
+    description: Rifa l'isola principale dell'End (staff)
+    usage: /sistemaend [annulla]

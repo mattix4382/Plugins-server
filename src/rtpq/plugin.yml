@@ -1,5 +1,5 @@
 name: RtpCoda
-version: 1.0.0
+version: 1.1.0
 main: it.rtpq.RtpCoda
 api-version: '1.21'
 description: Coda per il teletrasporto casuale in due

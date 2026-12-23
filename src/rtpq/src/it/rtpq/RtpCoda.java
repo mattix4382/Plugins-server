@@ -8,6 +8,7 @@ import org.bukkit.command.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 /** /rtpq: due giocatori in coda finiscono insieme nello stesso posto a caso */
@@ -156,6 +157,101 @@ public final class RtpCoda extends org.bukkit.plugin.java.JavaPlugin implements 
         }
     }
 
+    // ---------------- /rtp end, /rtp nether, /rtp normale ----------------
+    private static final String R = "§5§lRTP §8» §7";
+    private final Set<UUID> cercando = new HashSet<>();
+
+    /** /rtp da solo resta quello di HuskHomes; con il nome del mondo ci penso io */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void comandoRtp(PlayerCommandPreprocessEvent e) {
+        World.Environment dove = mondo(e.getMessage());
+        if (dove == null) return;
+        e.setCancelled(true);
+        Player p = e.getPlayer();
+        String no = p.isDead() ? "Sei morto."
+            : p.getWorld().getName().toLowerCase(Locale.ROOT).startsWith("duelli") ? "Non puoi farlo durante un duel."
+            : System.currentTimeMillis() - colpi.getOrDefault(p.getUniqueId(), 0L) < COMBATTIMENTO ? "Sei in combattimento."
+            : inPartenza.contains(p.getUniqueId()) ? "Stai già per partire con /rtpq." : null;
+        if (no != null) { p.sendMessage(R + "§c" + no); return; }
+        World w = null;
+        for (World x : Bukkit.getWorlds()) if (x.getEnvironment() == dove && !x.getName().toLowerCase(Locale.ROOT).startsWith("duelli") && !x.getName().contains("sistemaend")) { w = x; break; }
+        if (w == null) { p.sendMessage(R + "§cQuesto mondo non esiste."); return; }
+        if (!cercando.add(p.getUniqueId())) { p.sendMessage(R + "§cSto già cercando un posto."); return; }
+        p.sendMessage(R + "Cerco un posto sicuro...");
+        cercaRtp(p.getUniqueId(), w, 0);
+    }
+
+    static World.Environment mondo(String messaggio) {
+        String[] a = messaggio.trim().toLowerCase(Locale.ROOT).split("\\s+");
+        if (a.length != 2 || !(a[0].equals("/rtp") || a[0].equals("/huskhomes:rtp"))) return null;
+        return switch (a[1]) {
+            case "end", "theend", "the_end", "world_the_end" -> World.Environment.THE_END;
+            case "nether", "world_nether" -> World.Environment.NETHER;
+            case "normale", "normal", "overworld", "mondo", "world" -> World.Environment.NORMAL;
+            default -> null;
+        };
+    }
+
+    private void cercaRtp(UUID u, World w, int prova) {
+        Player p = Bukkit.getPlayer(u);
+        if (p == null || p.isDead()) { cercando.remove(u); return; }
+        if (prova >= 60) { cercando.remove(u); p.sendMessage(R + "§cNon ho trovato un posto sicuro, riprova."); return; }
+        World.Environment tipo = w.getEnvironment();
+        // nell'End si parte da 1500: più vicino c'è solo l'isola del drago e il vuoto
+        double min = tipo == World.Environment.THE_END ? 1500 : tipo == World.Environment.NETHER ? 300 : 500;
+        double max = tipo == World.Environment.NETHER ? 6000 : 20000;
+        max = Math.min(max, w.getWorldBorder().getSize() / 2 - 64);
+        if (max < 32) { cercando.remove(u); p.sendMessage(R + "§cIl mondo è troppo piccolo."); return; }
+        min = Math.min(min, max / 2);
+        Location c = w.getWorldBorder().getCenter();
+        double ang = r.nextDouble() * Math.PI * 2, d = Math.sqrt(min * min + r.nextDouble() * (max * max - min * min));
+        int cx = ((int) Math.floor(c.getX() + Math.cos(ang) * d)) >> 4, cz = ((int) Math.floor(c.getZ() + Math.sin(ang) * d)) >> 4;
+        w.getChunkAtAsync(cx, cz, true).whenComplete((v, err) -> {
+            if (!isEnabled()) return;
+            Bukkit.getScheduler().runTask(this, () -> {
+                Location l = null;
+                // 9 colonne del chunk, lontane dal bordo per non caricare quelli vicini
+                if (err == null) for (int i = 0; i < 9 && l == null; i++) {
+                    int x = cx * 16 + 3 + i % 3 * 5, z = cz * 16 + 3 + i / 3 * 5;
+                    l = tipo == World.Environment.NETHER ? postoNether(w, x, z) : tipo == World.Environment.THE_END ? postoEnd(w, x, z) : posto(w, x, z, 0f);
+                }
+                if (l == null) { cercaRtp(u, w, prova + 1); return; }
+                cercando.remove(u);
+                Player q = Bukkit.getPlayer(u);
+                if (q == null || q.isDead()) return;
+                if (System.currentTimeMillis() - colpi.getOrDefault(u, 0L) < COMBATTIMENTO) { q.sendMessage(R + "§cAnnullato: sei in combattimento."); return; }
+                q.leaveVehicle();
+                if (!q.teleport(l)) { q.sendMessage(R + "§cTeletrasporto bloccato."); return; }
+                q.setNoDamageTicks(60);
+                q.sendMessage(R + "§aArrivato! §7X §f" + l.getBlockX() + " §7Y §f" + l.getBlockY() + " §7Z §f" + l.getBlockZ());
+                q.playSound(q.getLocation(), "minecraft:entity.enderman.teleport", 1f, 1f);
+            });
+        });
+    }
+
+    private static Location postoEnd(World w, int x, int z) {
+        Block b = w.getHighestBlockAt(x, z);
+        if (!b.getType().name().equals("END_STONE")) return null;
+        return new Location(w, x + 0.5, b.getY() + 1, z + 0.5, 0f, 0f);
+    }
+
+    private static final Set<String> PAVIMENTO = Set.of("NETHERRACK", "SOUL_SAND", "SOUL_SOIL", "BASALT", "BLACKSTONE", "CRIMSON_NYLIUM", "WARPED_NYLIUM", "GRAVEL", "NETHER_WART_BLOCK", "WARPED_WART_BLOCK");
+
+    /** sotto il tetto: pavimento solido, due blocchi d'aria e niente lava o fuoco intorno */
+    private static Location postoNether(World w, int x, int z) {
+        for (int y = 110; y > 31; y--) {
+            if (!PAVIMENTO.contains(w.getBlockAt(x, y, z).getType().name())) continue;
+            if (!w.getBlockAt(x, y + 1, z).getType().isAir() || !w.getBlockAt(x, y + 2, z).getType().isAir()) continue;
+            boolean ok = true;
+            for (int dx = -2; dx <= 2 && ok; dx++) for (int dz = -2; dz <= 2 && ok; dz++) for (int dy = 0; dy <= 2 && ok; dy++) {
+                String t = w.getBlockAt(x + dx, y + dy, z + dz).getType().name();
+                if (t.contains("LAVA") || t.contains("FIRE") || t.equals("MAGMA_BLOCK")) ok = false;
+            }
+            if (ok) return new Location(w, x + 0.5, y + 1, z + 0.5, 0f, 0f);
+        }
+        return null;
+    }
+
     // ---------------- combattimento e uscita ----------------
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void colpo(EntityDamageByEntityEvent e) {
@@ -170,6 +266,6 @@ public final class RtpCoda extends org.bukkit.plugin.java.JavaPlugin implements 
     @EventHandler
     public void esce(PlayerQuitEvent e) {
         UUID u = e.getPlayer().getUniqueId();
-        coda.remove(u); colpi.remove(u);
+        coda.remove(u); colpi.remove(u); cercando.remove(u);
     }
 }
