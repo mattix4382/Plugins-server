@@ -17,7 +17,7 @@ final class Lettore {
             Matcher m = FLY.matcher(testo);
             if (!m.matches()) return null;
             String cosa = m.group(2);
-            String tipo = cosa.startsWith("sembra") ? "Fly" : cosa.startsWith("vola con") ? "Boat fly" : "Speed";
+            String tipo = cosa.contains("elytra") ? "Elytra" : cosa.startsWith("sembra") ? "Fly" : cosa.startsWith("vola con") ? "Boat fly" : "Speed";
             return new Segnalazione(m.group(1), tipo, tipo + " §8- §7" + cosa + " (" + m.group(3) + "x, ping " + m.group(4) + ")");
         }
         Matcher m = XRAY.matcher(testo);

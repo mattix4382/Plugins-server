@@ -1,0 +1,1 @@
+package org.bukkit.event.player; public class PlayerGameModeChangeEvent extends PlayerEvent implements org.bukkit.event.Cancellable { public org.bukkit.GameMode getNewGameMode(){return null;} public boolean isCancelled(){return false;} public void setCancelled(boolean b){} }

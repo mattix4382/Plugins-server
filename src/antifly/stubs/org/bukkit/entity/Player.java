@@ -1,1 +1,1 @@
-package org.bukkit.entity; public interface Player extends LivingEntity{org.bukkit.GameMode getGameMode();boolean getAllowFlight();boolean isOnline();boolean isSprinting();int getPing();org.bukkit.inventory.PlayerInventory getInventory();}
+package org.bukkit.entity; public interface Player extends LivingEntity{org.bukkit.GameMode getGameMode();boolean getAllowFlight();boolean isOnline();boolean isSprinting();int getPing(); void setGliding(boolean b); boolean isInWater();org.bukkit.inventory.PlayerInventory getInventory();}

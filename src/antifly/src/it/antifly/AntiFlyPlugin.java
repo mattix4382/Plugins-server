@@ -19,7 +19,7 @@ import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.potion.PotionEffectType;
 
-/** Anti fly, anti boat fly e anti speed leggeri: chi bara torna indietro. Nessun kick e nessun ban. */
+/** Anti fly, anti boat fly, anti elytra fly e anti speed leggeri: chi bara torna indietro. Nessun kick e nessun ban. */
 public final class AntiFlyPlugin extends org.bukkit.plugin.java.JavaPlugin implements Listener {
 
     private static final class Dati {
@@ -30,6 +30,8 @@ public final class AntiFlyPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         final Velocita vel = new Velocita(), velMezzo = new Velocita();
         final Mezzo mezzo = new Mezzo();
         Location buono;          // dov'era quando andava ancora a velocita normale
+        final Elitra elitra = new Elitra(); final Velocita velElitra = new Velocita();
+        Location buonoElitra; long spintaFino; int fermoElitra; double ultimoX, ultimoZ;
         long ghiaccio;           // ultima volta sul ghiaccio
         UUID idMezzo; Location ultimoMezzo, terraMezzo, buonoMezzo;
         long avviso; int volte;
@@ -37,12 +39,12 @@ public final class AntiFlyPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     }
 
     private final Map<UUID, Dati> dati = new HashMap<>();
-    private boolean attivo, speed, barca;
+    private boolean attivo, speed, barca, elitra;
     private long ultimoGiro;
 
     @Override
     public void onEnable() {
-        attivo = acceso("attivo"); speed = acceso("speed"); barca = acceso("barca");
+        attivo = acceso("attivo"); speed = acceso("speed"); barca = acceso("barca"); elitra = acceso("elytra");
         Bukkit.getPluginManager().registerEvents(this, this);
         Bukkit.getScheduler().runTaskTimer(this, this::fermiInAria, 40L, 10L);
         Bukkit.getScheduler().runTaskTimer(this, this::mezzi, 40L, 5L);
@@ -50,7 +52,7 @@ public final class AntiFlyPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     }
 
     private boolean acceso(String k) { return !"false".equalsIgnoreCase(String.valueOf(getConfig().getString(k))); }
-    private String stato() { return "§7fly " + si(attivo) + " §8| §7speed " + si(speed) + " §8| §7barca " + si(barca); }
+    private String stato() { return "§7fly " + si(attivo) + " §8| §7speed " + si(speed) + " §8| §7barca " + si(barca) + " §8| §7elytra " + si(elitra); }
     private static String si(boolean b) { return b ? "§aon" : "§coff"; }
 
     private Dati d(Player p) { return dati.computeIfAbsent(p.getUniqueId(), k -> new Dati()); }
@@ -58,7 +60,8 @@ public final class AntiFlyPlugin extends org.bukkit.plugin.java.JavaPlugin imple
     private void libera(Player p, long ms) {
         Dati d = d(p);
         d.liberoFino = Math.max(d.liberoFino, System.currentTimeMillis() + ms);
-        d.fisica.azzera(); d.vel.azzera(); d.fermo = 0;
+        d.spintaFino = Math.max(d.spintaFino, System.currentTimeMillis() + ms);
+        d.fisica.azzera(); d.vel.azzera(); d.elitra.azzera(); d.fermo = 0;
     }
 
     // ================== CONTROLLO ==================
@@ -68,15 +71,60 @@ public final class AntiFlyPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         Location da = e.getFrom(), a = e.getTo();
         if (a == null) return;
         if (speed) corsa(e.getPlayer(), da, a);
+        if (elitra) elitra(e.getPlayer(), da, a);
         if (!attivo) return;
         double dy = a.getY() - da.getY();
         if (dy == 0 && da.getX() == a.getX() && da.getZ() == a.getZ()) return; // ha solo girato la testa
         Player p = e.getPlayer();
         Dati d = d(p);
-        if (puoVolare(p)) { d.fisica.azzera(); if (p.isGliding() || p.isRiptiding()) libera(p, 1500); return; }
+        if (puoVolare(p)) { d.fisica.azzera(); if (p.isGliding() || p.isRiptiding()) planato(d, p.isRiptiding()); return; }
         if (appoggiato(a)) { d.fisica.azzera(); d.fermo = 0; d.terra = a.clone(); return; }
         if (System.currentTimeMillis() < d.liberoFino) return;
         if (d.fisica.passo(dy, bedrock(p) ? 1.8 : 0.9)) aTerra(p, d);
+    }
+
+    /** ha appena smesso di planare: gli altri controlli aspettano, quello dell'elytra no */
+    private static void planato(Dati d, boolean tridente) {
+        long f = System.currentTimeMillis() + 1500;
+        d.liberoFino = Math.max(d.liberoFino, f);
+        if (tridente) d.spintaFino = Math.max(d.spintaFino, f);
+        d.vel.azzera(); d.fermo = 0;
+    }
+
+    // ================== ELYTRA ==================
+
+    private void elitra(Player p, Location da, Location a) {
+        Dati d = d(p);
+        GameMode g = p.getGameMode();
+        long ora = System.currentTimeMillis();
+        if (!p.isGliding() || g == GameMode.CREATIVE || g == GameMode.SPECTATOR || p.getAllowFlight() || p.isDead()) {
+            d.elitra.azzera(); d.velElitra.azzera(); d.buonoElitra = null; d.fermoElitra = 0; return;
+        }
+        if (d.buonoElitra == null || d.buonoElitra.getWorld() != a.getWorld()) d.buonoElitra = da.clone();
+        double dx = a.getX() - da.getX(), dy = a.getY() - da.getY(), dz = a.getZ() - da.getZ();
+        // in picchiata si arriva a 67 blocchi al secondo, anche con i razzi
+        if (d.velElitra.passo(Math.sqrt(dx * dx + dz * dz), 85, ora)) { truccata(p, d, "va troppo veloce con l'elytra"); return; }
+        if (ora < d.spintaFino || bedrock(p) || p.isInWater() || p.hasPotionEffect(PotionEffectType.LEVITATION) || p.hasPotionEffect(PotionEffectType.SLOW_FALLING)) {
+            d.elitra.azzera(); return;
+        }
+        if (dx == 0 && dy == 0 && dz == 0) return; // ha solo girato la testa
+        if (d.elitra.passo(dx, dy, dz, a.getYaw(), a.getPitch())) truccata(p, d, "vola con l'elytra truccata");
+    }
+
+    private void truccata(Player p, Dati d, String cosa) {
+        Location t = d.buonoElitra != null ? d.buonoElitra : p.getLocation();
+        d.elitra.azzera(); d.velElitra.azzera(); d.buonoElitra = null; d.fermoElitra = 0;
+        Bukkit.getScheduler().runTask(this, () -> { if (p.isOnline()) p.setGliding(false); });
+        riporta(p, d, t);
+        avvisa(p, d, cosa);
+    }
+
+    /** razzo usato in volo: fino a 3 secondi e mezzo di spinta vera */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onRazzo(com.destroystokyo.paper.event.player.PlayerElytraBoostEvent e) {
+        Dati d = d(e.getPlayer());
+        d.spintaFino = Math.max(d.spintaFino, System.currentTimeMillis() + 3800);
+        d.elitra.azzera();
     }
 
     // ================== SPEED A PIEDI ==================
@@ -129,7 +177,7 @@ public final class AntiFlyPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         long ora = System.currentTimeMillis();
         boolean lag = ora - ultimoGiro > 1200; // il server si e' bloccato: ricomincio da capo
         ultimoGiro = ora;
-        if (lag) for (Dati d : dati.values()) { d.vel.azzera(); d.velMezzo.azzera(); d.mezzo.azzera(); }
+        if (lag) for (Dati d : dati.values()) { d.vel.azzera(); d.velElitra.azzera(); d.elitra.azzera(); d.velMezzo.azzera(); d.mezzo.azzera(); }
         if (!barca && !speed) return;
         for (Player p : Bukkit.getOnlinePlayers()) {
             Dati d = d(p);
@@ -215,14 +263,20 @@ public final class AntiFlyPlugin extends org.bukkit.plugin.java.JavaPlugin imple
 
     /** chi resta immobile in aria non manda movimenti: lo guardo ogni mezzo secondo */
     private void fermiInAria() {
-        if (!attivo) return;
+        if (!attivo && !elitra) return;
         long ora = System.currentTimeMillis();
         for (Player p : Bukkit.getOnlinePlayers()) {
             Dati d = d(p);
             Location l = p.getLocation();
+            // con l'elytra aperta e' impossibile restare immobili in aria
+            if (elitra && p.isGliding() && ora > d.spintaFino && p.getGameMode() != GameMode.CREATIVE && p.getGameMode() != GameMode.SPECTATOR && !p.getAllowFlight()
+                && l.getX() == d.ultimoX && l.getZ() == d.ultimoZ && l.getY() == d.ultimaY && p.getPing() < 800 && !appoggiato(l)) {
+                if (++d.fermoElitra >= 6) truccata(p, d, "vola con l'elytra truccata");
+            } else d.fermoElitra = 0;
+            d.ultimoX = l.getX(); d.ultimoZ = l.getZ();
             boolean uguale = Math.abs(l.getY() - d.ultimaY) < 0.01;
             d.ultimaY = l.getY();
-            if (!uguale || ora < d.liberoFino || puoVolare(p) || appoggiato(l)) { d.fermo = 0; continue; }
+            if (!attivo || !uguale || ora < d.liberoFino || puoVolare(p) || appoggiato(l)) { d.fermo = 0; continue; }
             if (++d.fermo >= 6) aTerra(p, d);
         }
     }
@@ -342,13 +396,14 @@ public final class AntiFlyPlugin extends org.bukkit.plugin.java.JavaPlugin imple
                 if (tutto || k.equals("fly")) attivo = b;
                 if (tutto || k.equals("speed")) speed = b;
                 if (tutto || k.equals("barca")) barca = b;
-                getConfig().set("attivo", String.valueOf(attivo)); getConfig().set("speed", String.valueOf(speed)); getConfig().set("barca", String.valueOf(barca));
+                if (tutto || k.equals("elytra")) elitra = b;
+                getConfig().set("attivo", String.valueOf(attivo)); getConfig().set("speed", String.valueOf(speed)); getConfig().set("barca", String.valueOf(barca)); getConfig().set("elytra", String.valueOf(elitra));
                 saveConfig();
-                for (Dati d : dati.values()) { d.fisica.azzera(); d.vel.azzera(); d.velMezzo.azzera(); d.mezzo.azzera(); d.fermo = 0; }
+                for (Dati d : dati.values()) { d.fisica.azzera(); d.vel.azzera(); d.velMezzo.azzera(); d.mezzo.azzera(); d.elitra.azzera(); d.velElitra.azzera(); d.fermo = 0; }
             }
         }
         s.sendMessage("§5§lAntiFly §8» " + stato());
-        s.sendMessage("§8/antifly on|off §7tutto, §8/antifly fly|speed|barca on|off §7uno solo");
+        s.sendMessage("§8/antifly on|off §7tutto, §8/antifly fly|speed|barca|elytra on|off §7uno solo");
         return true;
     }
 }

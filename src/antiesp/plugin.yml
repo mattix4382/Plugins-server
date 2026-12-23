@@ -1,0 +1,11 @@
+name: AntiEsp
+version: 1.0.0
+main: it.antiesp.AntiEsp
+api-version: '1.21'
+description: Il sottosuolo arriva ai giocatori solo quando scendono. ESP e x-ray da sopra non vedono niente.
+author: Mattix4382
+depend: [packetevents]
+commands:
+  antiesp:
+    description: Accende o spegne l'anti ESP (staff)
+    usage: /antiesp on|off
