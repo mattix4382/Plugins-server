@@ -1,0 +1,100 @@
+Uccidi 50 mob cattivi¦Kill 50 hostile mobs¦Mata 50 mobs hostiles
+Uccidi 25 zombie¦Kill 25 zombies¦Mata 25 zombis
+Uccidi 25 scheletri¦Kill 25 skeletons¦Mata 25 esqueletos
+Uccidi 20 ragni¦Kill 20 spiders¦Mata 20 arañas
+Uccidi 12 creeper¦Kill 12 creepers¦Mata 12 creepers
+Uccidi 20 slime¦Kill 20 slimes¦Mata 20 slimes
+Raccogli 256 piante mature¦Harvest 256 mature crops¦Cosecha 256 plantas maduras
+Raccogli 192 piante di grano mature¦Harvest 192 mature wheat crops¦Cosecha 192 plantas de trigo maduras
+Raccogli 192 piante di carote mature¦Harvest 192 mature carrot crops¦Cosecha 192 plantas de zanahoria maduras
+Raccogli 192 piante di patate mature¦Harvest 192 mature potato crops¦Cosecha 192 plantas de patata maduras
+Raccogli 128 barbabietole mature¦Harvest 128 mature beetroots¦Cosecha 128 remolachas maduras
+Raccogli 128 canne da zucchero¦Harvest 128 sugar canes¦Cosecha 128 cañas de azúcar
+Rompi 64 angurie¦Break 64 melons¦Rompe 64 sandías
+Rompi 48 zucche¦Break 48 pumpkins¦Rompe 48 calabazas
+Mina 500 blocchi di pietra¦Mine 500 stone blocks¦Mina 500 bloques de piedra
+Taglia 128 tronchi¦Chop 128 logs¦Tala 128 troncos
+Mina 64 minerali di carbone¦Mine 64 coal ores¦Mina 64 menas de carbón
+Mina 64 minerali di rame¦Mine 64 copper ores¦Mina 64 menas de cobre
+Mina 48 minerali di ferro¦Mine 48 iron ores¦Mina 48 menas de hierro
+Scava 256 blocchi di sabbia¦Dig 256 sand blocks¦Excava 256 bloques de arena
+Scava 256 blocchi di terra¦Dig 256 dirt blocks¦Excava 256 bloques de tierra
+Scava 128 blocchi di ghiaia¦Dig 128 gravel blocks¦Excava 128 bloques de grava
+Mina 512 blocchi di netherrack¦Mine 512 netherrack blocks¦Mina 512 bloques de netherrack
+Pesca 20 volte¦Catch fish 20 times¦Pesca 20 veces
+Gioca 60 minuti senza stare AFK¦Play 60 minutes without going AFK¦Juega 60 minutos sin estar AFK
+Cammina o corri per 5.000 blocchi¦Walk or run 5,000 blocks¦Camina o corre 5.000 bloques
+Viaggia in barca per 2.000 blocchi¦Travel 2,000 blocks by boat¦Viaja en barca 2.000 bloques
+Nuota per 500 blocchi¦Swim 500 blocks¦Nada 500 bloques
+Crea 64 pani¦Craft 64 bread¦Fabrica 64 panes
+Crea 128 torce¦Craft 128 torches¦Fabrica 128 antorchas
+Crea 128 frecce¦Craft 128 arrows¦Fabrica 128 flechas
+Cuoci 64 lingotti di ferro¦Cook 64 iron ingots¦Cocina 64 lingotes de hierro
+Cuoci 64 pezzi di carne o pesce¦Cook 64 pieces of meat or fish¦Cocina 64 trozos de carne o pescado
+Fai accoppiare 20 animali¦Breed 20 animals¦Cría 20 animales
+Fai 20 scambi con i villager¦Make 20 trades with villagers¦Haz 20 intercambios con aldeanos
+Mina 16 minerali di diamante¦Mine 16 diamond ores¦Mina 16 menas de diamante
+Mina 64 minerali d'oro¦Mine 64 gold ores¦Mina 64 menas de oro
+Mina 96 minerali di redstone¦Mine 96 redstone ores¦Mina 96 menas de redstone
+Mina 48 minerali di lapislazzuli¦Mine 48 lapis ores¦Mina 48 menas de lapislázuli
+Mina 6 minerali di smeraldo¦Mine 6 emerald ores¦Mina 6 menas de esmeralda
+Mina 128 minerali di quarzo¦Mine 128 quartz ores¦Mina 128 menas de cuarzo
+Mina 160 minerali di ferro¦Mine 160 iron ores¦Mina 160 menas de hierro
+Trova 2 Ancient Debris¦Find 2 Ancient Debris¦Encuentra 2 Ancient Debris
+Mina 64 ossidiane¦Mine 64 obsidian¦Mina 64 obsidianas
+Mina 2.500 blocchi di pietra¦Mine 2,500 stone blocks¦Mina 2.500 bloques de piedra
+Uccidi 30 Blaze¦Kill 30 Blazes¦Mata 30 Blazes
+Uccidi 20 Enderman¦Kill 20 Endermen¦Mata 20 Endermans
+Uccidi 5 streghe¦Kill 5 witches¦Mata 5 brujas
+Uccidi 15 scheletri wither¦Kill 15 wither skeletons¦Mata 15 esqueletos del Wither
+Uccidi 5 Ghast¦Kill 5 Ghasts¦Mata 5 Ghasts
+Uccidi 40 piglin zombificati¦Kill 40 zombified piglins¦Mata 40 piglins zombificados
+Uccidi 20 piglin o hoglin¦Kill 20 piglins or hoglins¦Mata 20 piglins o hoglins
+Uccidi 30 cubi di magma¦Kill 30 magma cubes¦Mata 30 cubos de magma
+Uccidi 20 guardiani¦Kill 20 guardians¦Mata 20 guardianes
+Uccidi 30 annegati¦Kill 30 drowned¦Mata 30 ahogados
+Uccidi 8 Phantom¦Kill 8 Phantoms¦Mata 8 Phantoms
+Uccidi 200 mob cattivi¦Kill 200 hostile mobs¦Mata 200 mobs hostiles
+Uccidi 15 saccheggiatori¦Kill 15 pillagers¦Mata 15 saqueadores
+Vinci 3 duelli contro persone diverse¦Win 3 duels against different people¦Gana 3 duelos contra personas distintas
+Uccidi 2 giocatori diversi¦Kill 2 different players¦Mata 2 jugadores distintos
+Guadagna 1 milione vendendo¦Earn 1 million by selling¦Gana 1 millón vendiendo
+Pesca 60 volte¦Catch fish 60 times¦Pesca 60 veces
+Pesca 3 tesori¦Fish up 3 treasures¦Pesca 3 tesoros
+Raccogli 1.200 piante mature¦Harvest 1,200 mature crops¦Cosecha 1.200 plantas maduras
+Raccogli 512 verruche del Nether mature¦Harvest 512 mature nether wart¦Cosecha 512 verrugas del Nether maduras
+Taglia 640 tronchi¦Chop 640 logs¦Tala 640 troncos
+Fai 80 scambi con i villager¦Make 80 trades with villagers¦Haz 80 intercambios con aldeanos
+Incanta 10 oggetti al tavolo¦Enchant 10 items at the table¦Encanta 10 objetos en la mesa
+Fai accoppiare 60 animali¦Breed 60 animals¦Cría 60 animales
+Cavalca per 5.000 blocchi¦Ride 5,000 blocks¦Cabalga 5.000 bloques
+Trova 8 Ancient Debris¦Find 8 Ancient Debris¦Encuentra 8 Ancient Debris
+Uccidi 5 giocatori diversi¦Kill 5 different players¦Mata 5 jugadores distintos
+Sconfiggi un Warden¦Defeat a Warden¦Derrota a un Warden
+Sconfiggi il Wither¦Defeat the Wither¦Derrota al Wither
+Mina 48 minerali di diamante¦Mine 48 diamond ores¦Mina 48 menas de diamante
+Mina 16 minerali di smeraldo¦Mine 16 emerald ores¦Mina 16 menas de esmeralda
+Uccidi 750 mob cattivi¦Kill 750 hostile mobs¦Mata 750 mobs hostiles
+Uccidi 120 Blaze¦Kill 120 Blazes¦Mata 120 Blazes
+Uccidi 60 scheletri wither¦Kill 60 wither skeletons¦Mata 60 esqueletos del Wither
+Uccidi 100 Enderman¦Kill 100 Endermen¦Mata 100 Endermans
+Uccidi 20 Ghast¦Kill 20 Ghasts¦Mata 20 Ghasts
+Uccidi 80 guardiani¦Kill 80 guardians¦Mata 80 guardianes
+Uccidi 3 guardiani anziani¦Kill 3 elder guardians¦Mata 3 guardianes ancianos
+Uccidi 25 streghe¦Kill 25 witches¦Mata 25 brujas
+Vinci un'incursione al villaggio¦Win a village raid¦Gana una invasión en una aldea
+Uccidi 3 evocatori¦Kill 3 evokers¦Mata 3 invocadores
+Uccidi 2 devastatori¦Kill 2 ravagers¦Mata 2 devastadores
+Uccidi 15 Breeze¦Kill 15 Breezes¦Mata 15 Breezes
+Uccidi 60 saccheggiatori¦Kill 60 pillagers¦Mata 60 saqueadores
+Uccidi 80 creeper¦Kill 80 creepers¦Mata 80 creepers
+Mina 10.000 blocchi di pietra¦Mine 10,000 stone blocks¦Mina 10.000 bloques de piedra
+Mina 320 ossidiane¦Mine 320 obsidian¦Mina 320 obsidianas
+Mina 640 minerali di quarzo¦Mine 640 quartz ores¦Mina 640 menas de cuarzo
+Mina 256 minerali d'oro¦Mine 256 gold ores¦Mina 256 menas de oro
+Raccogli 5.000 piante mature¦Harvest 5,000 mature crops¦Cosecha 5.000 plantas maduras
+Pesca 200 volte¦Catch fish 200 times¦Pesca 200 veces
+Guadagna 10 milioni vendendo¦Earn 10 million by selling¦Gana 10 millones vendiendo
+Vinci 5 duelli contro persone diverse¦Win 5 duels against different people¦Gana 5 duelos contra personas distintas
+Gioca 4 ore senza stare AFK¦Play 4 hours without going AFK¦Juega 4 horas sin estar AFK
+Uccidi 5 piglin bruti¦Kill 5 piglin brutes¦Mata 5 piglins brutos

@@ -1,0 +1,43 @@
+Mending¦Reparación
+Silk Touch¦Toque de seda
+Fortune¦Fortuna
+Looting¦Botín
+Sharpness¦Filo
+Protection¦Protección
+Efficiency¦Eficiencia
+Unbreaking¦Irrompibilidad
+Infinity¦Infinidad
+Swift Sneak¦Sigilo rápido
+Wind Burst¦Ráfaga de viento
+Breach¦Brecha
+Density¦Densidad
+Feather Falling¦Caída de pluma
+Blast Protection¦Protección contra explosiones
+Fire Protection¦Protección contra el fuego
+Projectile Protection¦Protección contra proyectiles
+Respiration¦Respiración
+Aqua Affinity¦Afinidad acuática
+Thorns¦Espinas
+Depth Strider¦Agilidad acuática
+Frost Walker¦Paso helado
+Soul Speed¦Velocidad de almas
+Smite¦Golpeo
+Bane of Arthropods¦Perdición de los artrópodos
+Knockback¦Empuje
+Fire Aspect¦Aspecto ígneo
+Sweeping Edge¦Barrido
+Power¦Poder
+Punch¦Retroceso
+Flame¦Fuego
+Luck of the Sea¦Suerte marina
+Lure¦Atracción
+Loyalty¦Lealtad
+Impaling¦Empalamiento
+Riptide¦Propulsión acuática
+Channeling¦Conductividad
+Multishot¦Multidisparo
+Quick Charge¦Carga rápida
+Piercing¦Perforación
+Lunge¦Embestida
+Curse of Binding¦Maldición de ligamiento
+Curse of Vanishing¦Maldición de desaparición

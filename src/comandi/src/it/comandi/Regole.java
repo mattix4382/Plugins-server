@@ -19,6 +19,7 @@ final class Regole {
         metti("help", a("1", "2", "3", "4", "5", "6"));
         metti("menu setting settings afk rtpq rtpqueue shop sell vendi worth valore shopgui nv collega scollega kit kits register reg login l cambiapassword changepassword tc teamchat sus suspect vanish v bantotem");
         metti("rtp", a("normale", "nether", "end"));
+        metti("language lingua idioma", a("italiano", "espanol", "english"));
         metti("mobspawn", a("on", "off"));
         metti("tpauto", a(G, "list"), a("on", "off"));
         metti("spec spectate", a(G));

@@ -1,0 +1,336 @@
+2¦There is already a player online with this name.\n§7If it's you, try again in 30 seconds.¦Ya hay un jugador conectado con este nombre.\n§7Si eres tú, vuelve a intentarlo en 30 segundos.
+3¦§aWelcome back! Session still active.¦§a¡Bienvenido de nuevo! Tu sesión sigue activa.
+4¦§fType §e/login <password>¦§fEscribe §e/login <contraseña>
+7¦§fSign up: §e/register <password> <password>¦§fRegístrate: §e/register <contraseña> <contraseña>
+8¦On the same computer the password lasts 3 days. Don't tell it to anyone!¦En el mismo ordenador la contraseña dura 3 días. ¡No se la digas a nadie!
+9¦§b§lSIGN UP¦§b§lREGÍSTRATE
+11¦Login time is up.\n§7Rejoin and type /login or /register.¦Se acabó el tiempo para entrar.\n§7Vuelve a entrar y escribe /login o /register.
+12¦§f/resetpassword <player>¦§f/resetpassword <jugador>
+13¦§aPassword of §f{1} §adeleted. They will register again next time they join.¦§aContraseña de §f{1} §aborrada. La próxima vez que entre se registrará de nuevo.
+14¦§c{1} is not registered.¦§c{1} no está registrado.
+15¦In game only.¦Solo dentro del juego.
+16¦§cYou are already registered. Use §e/login <password>¦§cYa estás registrado. Usa §e/login <contraseña>
+17¦§cThe two passwords are different.¦§cLas dos contraseñas son diferentes.
+18¦§cThe password must be 4 to 64 characters long.¦§cLa contraseña debe tener de 4 a 64 caracteres.
+19¦§cDon't use your name as your password.¦§cNo uses tu nombre como contraseña.
+20¦§aRegistered! Remember your password.¦§a¡Registrado! Recuerda tu contraseña.
+21¦§aYou are already in.¦§aYa estás dentro.
+22¦§cYou are not registered. Use §e/register <password> <password>¦§cNo estás registrado. Usa §e/register <contraseña> <contraseña>
+23¦Too many wrong passwords.¦Demasiadas contraseñas incorrectas.
+24¦§cWrong password. §7({1} attempts)¦§cContraseña incorrecta. §7({1} intentos)
+25¦§aLogged in. Have fun!¦§aHas entrado. ¡Que te diviertas!
+26¦§cLog in first.¦§cPrimero inicia sesión.
+27¦§f/cambiapassword <old> <new>¦§f/cambiapassword <antigua> <nueva>
+28¦§cThe old password is wrong.¦§cLa contraseña antigua es incorrecta.
+29¦§aPassword changed.¦§aContraseña cambiada.
+30¦§a§lWELCOME¦§a§lBIENVENIDO
+42¦You don't have permission.¦No tienes permiso.
+46¦fly {0} §8| §7speed {1} §8| §7boat {2} §8| §7elytra {3}¦fly {0} §8| §7speed {1} §8| §7barca {2} §8| §7élitros {3}
+47¦is going too fast with the elytra¦va demasiado rápido con los élitros
+48¦is flying with a hacked elytra¦vuela con los élitros trucados
+49¦is going too fast¦va demasiado rápido
+50¦is flying with {0}¦vuela con {0}
+51¦the boat¦la barca
+52¦is going too fast with {0}¦va demasiado rápido con {0}
+55¦seems to be flying¦parece que vuela
+57¦/antifly on|off §7everything, §8/antifly fly|speed|barca|elytra on|off §7just one¦/antifly on|off §7todo, §8/antifly fly|speed|barca|elytra on|off §7solo uno
+58¦You have been banned for 1 day¦Has sido baneado 1 día
+59¦This command can only be used in game.¦Este comando solo se puede usar dentro del juego.
+60¦You don't have permission to use this command.¦No tienes permiso para usar este comando.
+61¦Ban Totem¦Tótem del Ban
+62¦staff decision¦decisión del staff
+63¦Hit a player with this totem¦Golpea a un jugador con este tótem
+64¦to ban them for §c1 day§7. One use only.¦para banearlo §c1 día§7. Un solo uso.
+65¦Reason: §f{0}¦Motivo: §f{0}
+66¦Your inventory is full! Free a slot and try again.¦¡Tienes el inventario lleno! Libera un hueco y vuelve a intentarlo.
+67¦You received the Ban Totem (reason: §f{0}§a). Hit the player you want to ban.¦Has recibido el Tótem del Ban (motivo: §f{0}§a). Golpea al jugador que quieras banear.
+68¦You don't have permission to use this totem.¦No tienes permiso para usar este tótem.
+69¦You have been banned for 1 day. Reason: {0}¦Has sido baneado 1 día. Motivo: {0}
+70¦You banned §f{0} §afor 1 day.¦Has baneado a §f{0} §adurante 1 día.
+71¦§c§l⚠ §f{0} §chas been banned for 1 day. §7Reason: §f{1}¦§c§l⚠ §f{0} §cha sido baneado 1 día. §7Motivo: §f{1}
+73¦§eUsage: /bounty check <player>¦§eUso: /bounty check <jugador>
+74¦§7No bounty on §f{1}§7.¦§7No hay recompensa por §f{1}§7.
+75¦§7Bounty on §e{1}§7: §a{2}¦§7Recompensa por §e{1}§7: §a{2}
+76¦§eUsage: /bounty rimuovi <player>¦§eUso: /bounty rimuovi <jugador>
+77¦§aBounty removed (the money is not given back).¦§aRecompensa quitada (el dinero no se devuelve).
+78¦Only players can set bounties.¦Solo los jugadores pueden poner recompensas.
+79¦§cPlayer §f{1} §cis not online.¦§cEl jugador §f{1} §cno está conectado.
+80¦§cYou can't put a bounty on yourself.¦§cNo puedes poner una recompensa por ti mismo.
+81¦§cThe minimum bounty is §f{1}§c. Example: §f/bounty {2} 5k¦§cLa recompensa mínima es §f{1}§c. Ejemplo: §f/bounty {2} 5k
+82¦§cThe economy is not active.¦§cLa economía no está activa.
+83¦§cYou don't have enough money.¦§cNo tienes suficiente dinero.
+84¦§cPayment failed.¦§cEl pago ha fallado.
+85¦§e{1} §7put a bounty of §a{2} §7on §c{3}§7! Total: §a{4}¦§e{1} §7ha puesto una recompensa de §a{2} §7por §c{3}§7! Total: §a{4}
+86¦☠ BOUNTIES ☠¦☠ RECOMPENSAS ☠
+87¦§e/bounty <player> <money> §7- set a bounty (e.g. §f/bounty Mattix 10k§7)¦§e/bounty <jugador> <dinero> §7- pon una recompensa (ej. §f/bounty Mattix 10k§7)
+88¦§e/bounty §7- the highest bounties¦§e/bounty §7- las recompensas más altas
+89¦§e/bounty check <player> §7- see someone's bounty¦§e/bounty check <jugador> §7- mira la recompensa de alguien
+90¦Whoever kills them takes all the money. Doesn't count in duels.¦Quien lo mate se lleva todo el dinero. En los duelos no vale.
+91¦☠ HIGHEST BOUNTIES ☠¦☠ RECOMPENSAS MÁS ALTAS ☠
+92¦No bounties. Set one with §f/bounty <player> <money>¦No hay recompensas. Pon una con §f/bounty <jugador> <dinero>
+93¦§7The server puts a bounty of §a{1} §7on §c{2}§7! Total: §a{3}¦§7El servidor pone una recompensa de §a{1} §7por §c{2}§7! Total: §a{3}
+94¦§e{1} §7killed §c{2} §7and collects the bounty of §a{3}§7!¦§e{1} §7ha matado a §c{2} §7y cobra la recompensa de §a{3}§7!
+95¦Bounties¦Recompensas
+98¦§cUnknown command. §7Type §e/help¦§cComando desconocido. §7Escribe §e/help
+99¦§aClean! §7Removed §f{0} §7items, §f{1} §7xp orbs and §f{2} §7arrows.¦§a¡Limpio! §7Quitados §f{0} §7objetos, §f{1} §7orbes de xp y §f{2} §7flechas.
+102¦§f{0} §chas turned off {1}¦§f{0} §cha desactivado {1}
+103¦private messages.¦los mensajes privados.
+104¦tpa requests.¦las peticiones de tpa.
+105¦duel challenges.¦los retos a duelo.
+106¦invites.¦las invitaciones.
+107¦Not here.¦Aquí no.
+111¦Error: {0}¦Error: {0}
+116¦Shop¦Tienda
+117¦Buy items¦Compra objetos
+118¦Sell¦Vender
+119¦Sell your items¦Vende tus objetos
+120¦Auction¦Subasta
+121¦Buy and sell with other players¦Compra y vende con los demás
+122¦Orders¦Pedidos
+123¦Pay whoever brings you items¦Paga a quien te traiga los objetos
+124¦Richest¦Más ricos
+125¦The money leaderboard¦La clasificación de dinero
+126¦Bounties on players¦Las recompensas por jugadores
+128¦Your kits¦Tus kits
+130¦Go to a random place¦Ve a un lugar al azar
+132¦Back to spawn¦Vuelve al spawn
+134¦Your homes¦Tus casas
+135¦AFK zone¦Zona AFK
+136¦$20k every hour¦$20k cada hora
+138¦Challenge a player¦Reta a un jugador
+140¦Create or manage your team¦Crea o gestiona tu equipo
+142¦Open your ender chest¦Abre tu ender chest
+143¦Settings¦Ajustes
+144¦Chat, tpa, mobs, night vision...¦Chat, tpa, mobs, visión nocturna...
+145¦Commands¦Comandos
+146¦All commands explained¦Todos los comandos explicados
+148¦Link your account¦Vincula tu cuenta
+150¦Other players' chat messages¦Los mensajes de los demás en el chat
+151¦Private messages¦Mensajes privados
+152¦Others can send you /msg¦Los demás te pueden escribir /msg
+153¦Message sound¦Sonido de mensajes
+154¦A sound when you get a private message¦Un sonido cuando te escriben en privado
+155¦Tpa requests¦Peticiones de tpa
+156¦Others can send you /tpa¦Los demás te pueden mandar /tpa
+157¦Duel challenges¦Retos a duelo
+158¦Others can challenge you¦Los demás te pueden retar
+159¦Team and party invites¦Invitaciones a equipo y party
+160¦Others can invite you¦Los demás te pueden invitar
+161¦Monsters near you¦Monstruos cerca de ti
+162¦Off: no monsters around you¦Apagado: sin monstruos a tu alrededor
+163¦Night vision¦Visión nocturna
+164¦See well even in the dark¦Ve bien incluso a oscuras
+165¦Board on the right¦Tabla a la derecha
+166¦Money, rank, shards, ping...¦Dinero, rango, shards, ping...
+167¦Name¦Nombre
+168¦Your name on the board¦Tu nombre en la tabla
+169¦Rank¦Rango
+170¦Your rank on the board¦Tu rango en la tabla
+171¦Money¦Dinero
+172¦Your money on the board¦Tu dinero en la tabla
+174¦Your shards on the board and in the tab¦Tus shards en la tabla y en el tab
+176¦How many players are online¦Cuántos jugadores hay
+178¦Your ping on the board¦Tu ping en la tabla
+179¦Time¦Hora
+180¦The time on the board¦La hora en la tabla
+181¦Numbers in the tab¦Números en el tab
+182¦The ping next to names (TAB key)¦El ping al lado de los nombres (tecla TAB)
+183¦§5§lEclipse §8Settings¦§5§lEclipse §8Ajustes
+184¦Choose the rows¦Elige las filas
+185¦What to show on the board and in the tab:¦Qué ver en la tabla y en el tab:
+186¦name, rank, money, shards, ping...¦nombre, rango, dinero, shards, ping...
+187¦Click to open¦Clic para abrir
+188¦Back to the menu¦Volver al menú
+189¦§5§lEclipse §8Board and tab¦§5§lEclipse §8Tabla y tab
+190¦Back to settings¦Volver a los ajustes
+191¦● On¦● Activado
+192¦● Off¦● Desactivado
+193¦Click to change¦Clic para cambiar
+195¦Your chat is off: you can't see the replies. §8(/setting)¦Tienes el chat apagado: no ves las respuestas. §8(/setting)
+198¦Basics¦Básico
+199¦The menu with everything you need¦El menú con todo lo que necesitas
+200¦help [page]¦help [página]
+201¦This list of commands¦Esta lista de comandos
+202¦Your 3 missions for today¦Tus 3 misiones de hoy
+203¦stats [player]¦stats [jugador]
+204¦Kills, money, hours and duels¦Muertes, dinero, horas y duelos
+205¦Chat, tpa, mobs, night vision and board rows¦Chat, tpa, mobs, visión nocturna y filas de la tabla
+206¦AFK zone: get $20k every hour¦Zona AFK: ganas $20k cada hora
+207¦cambiapassword <old> <new>¦cambiapassword <antigua> <nueva>
+208¦Change your login password¦Cambia la contraseña de tu cuenta
+209¦Link your Discord account¦Vincula tu cuenta de Discord
+210¦Unlink your Discord account¦Desvincula tu cuenta de Discord
+211¦Travel¦Viajar
+213¦Go to a random place together with an opponent¦Ve a un lugar al azar junto con un rival
+214¦sethome <name>¦sethome <nombre>
+215¦Save a home where you are¦Guarda una casa donde estás
+216¦home [name]¦home [nombre]
+217¦Go home¦Vuelve a casa
+218¦delhome <name>¦delhome <nombre>
+219¦Delete a home¦Borra una casa
+220¦Go back where you were before¦Vuelve donde estabas antes
+221¦warp [name]¦warp [nombre]
+222¦Go to a server location¦Ve a un lugar del servidor
+224¦tpa <player>¦tpa <jugador>
+225¦Ask to teleport to a player¦Pide ir con un jugador
+226¦tpahere <player>¦tpahere <jugador>
+227¦Ask a player to come to you¦Pide a un jugador que venga contigo
+228¦Accept the request¦Acepta la petición
+229¦Decline the request¦Rechaza la petición
+230¦tpauto <player> <on|off>¦tpauto <jugador> <on|off>
+231¦Always accept their tpa automatically¦Acepta siempre sus tpa automáticamente
+232¦How much the item in your hand is worth¦Cuánto vale el objeto que llevas en la mano
+233¦Auction: buy and sell with other players¦Subasta: compra y vende con los demás
+234¦Orders: pay whoever brings you items¦Pedidos: paga a quien te traiga los objetos
+235¦Create your item with enchantments and trims¦Crea tu objeto con encantamientos y trims
+236¦How much money you have¦Cuánto dinero tienes
+237¦The richest players on the server¦Los más ricos del servidor
+238¦pay <player> <money>¦pay <jugador> <dinero>
+239¦Send money to a player¦Manda dinero a un jugador
+240¦bounty <player> <money>¦bounty <jugador> <dinero>
+241¦Put a bounty on a player¦Pon una recompensa por un jugador
+242¦coupon <money>¦coupon <dinero>
+243¦Turn money into a paper you can redeem¦Convierte el dinero en un papel canjeable
+244¦coinflip [money]¦coinflip [dinero]
+245¦Heads or tails against another player¦Cara o cruz contra otro jugador
+246¦trade <player>¦trade <jugador>
+247¦Safe trade of items and money¦Intercambio seguro de objetos y dinero
+248¦Your shards and their shop¦Tus shards y su tienda
+249¦PvP and teams¦PvP y equipos
+250¦duel <player> [money]¦duel <jugador> [dinero]
+251¦Challenge a player. /duel 2v2 for the queue¦Reta a un jugador. /duel 2v2 para la cola
+252¦spec <player>¦spec <jugador>
+253¦Watch a duel¦Mira un duelo
+254¦Train on your own¦Entrena solo
+255¦Who got the most kills this week¦Quién ha matado más esta semana
+256¦Team up for duels¦Forma equipo para los duelos
+257¦tc <message>¦tc <mensaje>
+258¦Write only to your team¦Escribe solo a tu equipo
+259¦Chat and more¦Chat y más
+260¦msg <player> <message>¦msg <jugador> <mensaje>
+261¦Private message¦Mensaje privado
+262¦r <message>¦r <mensaje>
+263¦Reply to the last message¦Responde al último mensaje
+264¦ignore <player>¦ignore <jugador>
+265¦Stop seeing their messages¦Deja de ver sus mensajes
+266¦See in the dark¦Ve en la oscuridad
+268¦Monsters near you, yes or no¦Monstruos cerca de ti, sí o no
+269¦Show or hide the board on the right¦Muestra u oculta la tabla de la derecha
+270¦disc <link> <name>¦disc <link> <nombre>
+271¦A disc with your own song¦Un disco con tu canción
+273¦A map with your own picture¦Un mapa con tu imagen
+274¦skin <name>¦skin <nombre>
+275¦Change your skin¦Cambia tu skin
+283¦Night vision off.¦Visión nocturna desactivada.
+284¦Night vision on. §7Type /nv again to remove it.¦Visión nocturna activada. §7Escribe /nv otra vez para quitarla.
+285¦Usage: §f/mobspawn off §7(no monsters near you) §8| §f/mobspawn on §7(normal monsters)¦Uso: §f/mobspawn off §7(sin monstruos cerca de ti) §8| §f/mobspawn on §7(monstruos normales)
+286¦Right now monsters near you are: {0}¦Ahora los monstruos cerca de ti están: {0}
+287¦blocked¦bloqueados
+288¦normal¦normales
+289¦Mobs off: §7no monster will spawn within 6 chunks of you, and the ones nearby disappear. Animals still spawn.¦Mobs desactivados: §7ningún monstruo aparecerá a menos de 6 chunks de ti, y los que ya están cerca desaparecen. Los animales sí.
+290¦Mobs on: §7monsters spawn normally near you again.¦Mobs activados: §7los monstruos vuelven a aparecer normalmente cerca de ti.
+293¦nobody can come to you automatically.¦nadie puede venir contigo automáticamente.
+294¦come to you automatically: §f{0}¦vienen contigo automáticamente: §f{0}
+295¦Usage: §f/tpauto <player> on§7, §f/tpauto <player> off§7, §f/tpauto list¦Uso: §f/tpauto <jugador> on§7, §f/tpauto <jugador> off§7, §f/tpauto list
+296¦§cPlayer not found.¦§cJugador no encontrado.
+297¦§cYou can't do that with yourself.¦§cNo puedes hacerlo contigo mismo.
+298¦active for §f{0}§a. §7When they /tpa you they arrive right away.¦activo para §f{0}§a. §7Cuando te haga /tpa llegará enseguida.
+299¦off for §f{0}§c. §7You accept their /tpa by hand again.¦desactivado para §f{0}§c. §7Vuelves a aceptar sus /tpa a mano.
+302¦Classic¦Clásico
+303¦Diamond armor, sword, bow and golden apples¦Armadura de diamante, espada, arco y manzanas doradas
+304¦Sword¦Espada
+305¦Only sword and armor: the best fighter wins¦Solo espada y armadura: gana quien sabe pelear
+307¦Right click the soup = +3.5 hearts instantly¦Clic derecho en la sopa = +3,5 corazones al instante
+309¦Push the other player off the platform!¦¡Empuja al otro fuera de la plataforma!
+310¦Splash healing potions, pearls and sword¦Pociones arrojadizas de curación, perlas y espada
+312¦Push the other down and enter their portal! No damage, the wool disappears¦¡Tira al otro y entra en su portal! Sin daño, la lana desaparece
+314¦1x20 bridge over the void: cross it and score 3 times in the enemy portal¦Puente 1x20 en el vacío: crúzalo y marca 3 veces en el portal enemigo
+316¦Aim with the rod: 8 TNT every second! Inventory full of totems¦Apunta con la caña: ¡8 TNT cada segundo! Inventario lleno de tótems
+318¦Lots of golden and enchanted apples¦Muchas manzanas doradas y encantadas
+320¦Giant castle square: crystals, anchors (you can dig up to 50 blocks), totems¦Plaza gigante de un castillo: cristales, anclas (se cava hasta 50 bloques), tótems
+322¦Mace, wind charges and netherite¦Maza, cargas de viento y netherite
+324¦Elytra, rockets and mace¦Élitros, cohetes y maza
+326¦Spear, mace and wind charges¦Lanza, maza y cargas de viento
+328¦Break the enemy bed, then kill them!¦¡Rompe la cama enemiga y luego mátalo!
+330¦Cobwebs, sword and water bucket¦Telarañas, espada y cubo de agua
+331¦No natural regeneration! Lava, water and blocks¦¡Sin regeneración natural! Lava, agua y bloques
+332¦Bow¦Arco
+333¦Only an infinite bow¦Solo arco infinito
+334¦Boxing PK¦Boxeo PK
+335¦Fists and infinite health: first to 100 hits wins¦Puños y vida infinita: gana quien dé 100 golpes
+337¦1.8 style combos: no hit cooldown! Break their armor and kill them¦Combos estilo 1.8: ¡sin recarga de golpes! Gana quien rompa la armadura y mate
+338¦Axe and Shield¦Hacha y Escudo
+339¦Axe, sword and shield: break the shield with the axe!¦Hacha, espada y escudo: ¡rompe el escudo con el hacha!
+340¦Click to challenge!¦¡Clic para retar!
+342¦Aim and use: 8 TNT instantly¦Apunta y usa: 8 TNT al instante
+345¦NOT AVAILABLE¦NO DISPONIBLE
+346¦Only players can use /duel.¦Solo los jugadores pueden usar /duel.
+347¦⚔ TOP DUELISTS ⚔¦⚔ TOP DUELISTAS ⚔
+348¦No finished duels yet.¦Todavía no hay duelos terminados.
+349¦{0}#{1}1 §e{2} §7- §f{3} ELO {4} §7- §a{5} won §7/ §c{6} lost §8({7}%)¦{0}#{1}1 §e{2} §7- §f{3} ELO {4} §7- §a{5} ganados §7/ §c{6} perdidos §8({7}%)
+350¦You: §f{0} ELO {1} §7- §a{2} won §7/ §c{3} lost¦Tú: §f{0} ELO {1} §7- §a{2} ganados §7/ §c{3} perdidos
+351¦§cNo stats for §f{1}§c.¦§cNo hay estadísticas de §f{1}§c.
+352¦⚔ {0}'s stats ⚔¦⚔ Estadísticas de {0} ⚔
+353¦Won: §a{0}  §7Lost: §c{1}  §7Played: §f{2}¦Ganados: §a{0}  §7Perdidos: §c{1}  §7Jugados: §f{2}
+354¦Rank: {0} §7(§f{1} ELO§7)¦Rango: {0} §7(§f{1} ELO§7)
+355¦Win rate: §e{0}%¦Victorias: §e{0}%
+356¦Current streak: §6{0}  §7Best streak: §6{1}¦Racha actual: §6{0}  §7Mejor racha: §6{1}
+357¦⚔ DUELS ⚔¦⚔ DUELOS ⚔
+358¦§e/duel <player> [bet] §7- challenge someone (e.g. §f/duel Mattix 10k§7)¦§e/duel <jugador> [apuesta] §7- reta a alguien (ej. §f/duel Mattix 10k§7)
+359¦§e/duel accetta [player] §7- accept a challenge¦§e/duel accetta [jugador] §7- acepta un reto
+360¦§e/train §7- train alone with a dummy (§f/train leave §7to exit)¦§e/train §7- entrena solo con un maniquí (§f/train leave §7para salir)
+361¦§e/duel rifiuta [player] §7- decline a challenge¦§e/duel rifiuta [jugador] §7- rechaza un reto
+362¦§e/duel abbandona §7- give up (you lose the bet)¦§e/duel abbandona §7- ríndete (pierdes la apuesta)
+363¦§e/spec <player> §7- watch someone's duel §8(§f/spec §8to exit)¦§e/spec <jugador> §7- mira el duelo de alguien §8(§f/spec §8para salir)
+364¦§e/duel 2v2 §7- join the queue for a 2v2 §8(type it again to leave)¦§e/duel 2v2 §7- ponte en cola para un 2v2 §8(escríbelo otra vez para salir)
+365¦§e/duel top §7- the 10 best duelists by ELO¦§e/duel top §7- los 10 mejores duelistas por ELO
+366¦§e/duel stats [player] §7- wins, losses and streaks¦§e/duel stats [jugador] §7- victorias, derrotas y rachas
+367¦§e/party invite <player> §7- make a party of 2, then §f/duel <opponent> §7for a 2v2 or 2v1¦§e/party invite <jugador> §7- haz una party de 2, luego §f/duel <rival> §7para un 2v2 o 2v1
+368¦Your inventory is saved and given back at the end. The winner takes the whole bet!¦Tu inventario se guarda y se te devuelve al final. ¡Quien gana se lleva toda la apuesta!
+369¦§cThe duel world is not available. Tell an admin.¦§cEl mundo de los duelos no está disponible. Avisa a un admin.
+370¦§cYou can't challenge yourself!¦§c¡No puedes retarte a ti mismo!
+371¦§cYou are already in a duel.¦§cYa estás en un duelo.
+372¦§f{1} §cis already in a duel.¦§f{1} §cya está en un duelo.
+373¦§cInvalid bet. Examples: §f500§c, §f10k§c, §f1.5m¦§cApuesta no válida. Ejemplos: §f500§c, §f10k§c, §f1.5m
+374¦§cBets are only for 1v1 duels.¦§cLas apuestas son solo para duelos 1v1.
+375¦§cBets are not available (no economy).¦§cLas apuestas no están disponibles (falta la economía).
+376¦§cYou don't have enough money to bet §f{1}§c.¦§cNo tienes suficiente dinero para apostar §f{1}§c.
+377¦Choose the kit • {0}¦Elige el kit • {0}
+378¦§cThat player is no longer online.¦§cEse jugador ya no está conectado.
+379¦§cOnly the party leader can send the challenge.¦§cSolo el líder de la party puede lanzar el reto.
+380¦§cYou can't challenge your party mate.¦§cNo puedes retar a tu compañero de party.
+381¦§7with a bet of §a{0}¦§7con apuesta de §a{0}
+382¦Challenge {1}sent to §e{2} §7(§f{3}§7){4}§7. It expires in 60 seconds.¦Reto {1}enviado a §e{2} §7(§f{3}§7){4}§7. Caduca en 60 segundos.
+383¦§e{1} §7challenged §e{2} §7(§f{3}§7) to a §c{4}§7.¦§e{1} §7ha retado a §e{2} §7(§f{3}§7) a un §c{4}§7.
+384¦§e{1} §7{2} to a duel §f{3}{4}{5}§7!¦§e{1} §7{2} a un duelo §f{3}{4}{5}§7!
+385¦challenge you¦te retan
+386¦challenges you¦te reta
+387¦you alone¦tú solo
+388¦you and {0}¦tú y {0}
+389¦§cDuel {1}§7: {2} §7against §e{3}¦§cDuelo {1}§7: {2} §7contra §e{3}
+392¦or type §f/duel accetta {0}¦o escribe §f/duel accetta {0}
+393¦§7Your challenge to §e{1} §7has expired.¦§7Tu reto a §e{1} §7ha caducado.
+394¦§eUsage: §f/party invite <player>¦§eUso: §f/party invite <jugador>
+395¦§cYou can't invite yourself.¦§cNo puedes invitarte a ti mismo.
+396¦§cOne of you is in a duel.¦§cUno de vosotros está en un duelo.
+397¦§cOnly the party leader can invite.¦§cSolo el líder de la party puede invitar.
+398¦§cThe party is already full (2 players max).¦§cLa party ya está llena (máximo 2 jugadores).
+399¦§f{1} §cis already in a party.¦§f{1} §cya está en una party.
+400¦Party invite sent to §e{1}§7. It expires in 60 seconds.¦Invitación a la party enviada a §e{1}§7. Caduca en 60 segundos.
+401¦§e{1} §7invites you to their party for team duels!¦§e{1} §7te invita a su party para los duelos por equipos!
+404¦§7The party invite for §e{1} §7has expired.¦§7La invitación a la party para §e{1} §7ha caducado.
+405¦§cYou have no party invites.¦§cNo tienes invitaciones a ninguna party.
+406¦§cWhoever invited you is no longer online.¦§cQuien te invitó ya no está conectado.
+407¦§cYou are already in a party.¦§cYa estás en una party.
+408¦§cThe party is already full.¦§cLa party ya está llena.
+409¦You are in §e{1}§7's party! Now they can challenge with §f/duel <player>§7.¦¡Estás en la party de §e{1}§7! Ahora puede retar con §f/duel <jugador>§7.
+410¦§e{1} §7joined your party. Type §f/duel <player> §7to challenge (2v2 or 2v1).¦§e{1} §7ha entrado en tu party. Escribe §f/duel <jugador> §7para retar (2v2 o 2v1).
+411¦Invite declined.¦Invitación rechazada.
+412¦§e{1} §cdeclined the party.¦§e{1} §cha rechazado la party.
+413¦§cYou are not in a party.¦§cNo estás en una party.
+414¦§cYou can't leave the party during a duel.¦§cNo puedes dejar la party durante un duelo.
+415¦left the party¦ha dejado la party
+416¦§7You are not in a party. §f/party invite <player> §7to make one (2 max).¦§7No estás en una party. §f/party invite <jugador> §7para hacer una (máximo 2).
+417¦Your party: {1} §8(leader: {2})¦Tu party: {1} §8(líder: {2})
+418¦§e{1} §7{2}: the party is disbanded.¦§e{1} §7{2}: la party se ha disuelto.
+419¦Party disbanded.¦Party disuelta.

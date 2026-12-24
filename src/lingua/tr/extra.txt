@@ -1,0 +1,57 @@
+attivo¦on¦activado
+acceso¦on¦activado
+spento¦off¦desactivado
+secondo¦second¦segundo
+secondi¦seconds¦segundos
+minuti¦minutes¦minutos
+blocchi¦blocks¦bloques
+giocatori¦players¦jugadores
+GIOCATORE¦PLAYER¦JUGADOR
+SERVER¦SERVER¦SERVIDOR
+Benvenuto, §f{0}¦Welcome, §f{0}¦Bienvenido, §f{0}
+§a/bal§7 per i soldi  §8•§7  §a/ah§7 per comprare¦§a/bal§7 for money  §8•§7  §a/ah§7 to buy¦§a/bal§7 para tu dinero  §8•§7  §a/ah§7 para comprar
+Online §f{0}  §8•§7  Ping §a{1}  §8•§7  Shards §d{2}\n§a/bal§7 per i soldi  §8•§7  §a/ah§7 per comprare¦Online §f{0}  §8•§7  Ping §a{1}  §8•§7  Shards §d{2}\n§a/bal§7 for money  §8•§7  §a/ah§7 to buy¦Online §f{0}  §8•§7  Ping §a{1}  §8•§7  Shards §d{2}\n§a/bal§7 para tu dinero  §8•§7  §a/ah§7 para comprar
+│ §7Nome¦│ §7Name¦│ §7Nombre
+│ §7Grado¦│ §7Rank¦│ §7Rango
+│ §7Soldi¦│ §7Money¦│ §7Dinero
+│ §7Ora¦│ §7Time¦│ §7Hora
+│ §7Nome: §f{0}¦│ §7Name: §f{0}¦│ §7Nombre: §f{0}
+│ §7Grado: §f{0}¦│ §7Rank: §f{0}¦│ §7Rango: §f{0}
+│ §7Soldi: §a{0}¦│ §7Money: §a{0}¦│ §7Dinero: §a{0}
+│ §7Ora: §f{0}¦│ §7Time: §f{0}¦│ §7Hora: §f{0}
+16 mele d'oro¦16 golden apples¦16 manzanas doradas
+64 bottiglie XP¦64 XP bottles¦64 botellas de XP
+Totem¦Totem¦Tótem
+Mela incantata¦Enchanted apple¦Manzana encantada
+Spawner di zombie¦Zombie spawner¦Spawner de zombis
+Pozione di Haste¦Haste Potion¦Poción de Prisa
+Clicca per scriverlo¦Click to type it¦Clic para escribirlo
+Scegli la lingua: italiano, espanol o english¦Choose your language: italiano, espanol or english¦Elige tu idioma: italiano, espanol o english
+language <lingua>¦language <language>¦language <idioma>
+§5§lAntiFly §8» §f{0} §7{1} §8(§f{2}§8) §7ping §f{3}ms¦§5§lAntiFly §8» §f{0} §7{1} §8(§f{2}§8) §7ping §f{3}ms¦§5§lAntiFly §8» §f{0} §7{1} §8(§f{2}§8) §7ping §f{3}ms
+§f§lWarden¦§f§lWarden¦§f§lWarden
+Sconosciuto¦Unknown¦Desconocido
+§c⚔ Sei in combattimento con §f{0}§c! §7({1}s) §c— Se esci, §4muori e perdi i tuoi oggetti§c!¦§c⚔ You are in combat with §f{0}§c! §7({1}s) §c— If you leave, §4you die and lose your items§c!¦§c⚔ Estás en combate con §f{0}§c! §7({1}s) §c— Si sales, §4mueres y pierdes tus objetos§c!
+✔ Non sei più in combattimento.¦✔ You are no longer in combat.¦✔ Ya no estás en combate.
+§e⏱ Il combattimento finisce tra §f{0}s§e... §cNon uscire!¦§e⏱ Combat ends in §f{0}s§e... §cDon't leave!¦§e⏱ El combate termina en §f{0}s§e... §c¡No salgas!
+§c☠ §f{0} §7è uscito in combattimento con §f{1} §7ed è stato §cucciso§7. I suoi oggetti sono caduti dove è morto.¦§c☠ §f{0} §7left while in combat with §f{1} §7and was §ckilled§7. Their items dropped where they died.¦§c☠ §f{0} §7ha salido en combate con §f{1} §7y ha sido §casesinado§7. Sus objetos han caído donde murió.
+§cNon puoi usare §f/{0} §cin combattimento! §7(mancano {1}s) §cAspetta la fine del combattimento.¦§cYou can't use §f/{0} §cin combat! §7({1}s left) §cWait for the combat to end.¦§c¡No puedes usar §f/{0} §cen combate! §7(quedan {1}s) §cEspera a que termine el combate.
+§cNon puoi passare a §f{0} §cin combattimento! §7(mancano {1}s)¦§cYou can't switch to §f{0} §cin combat! §7({1}s left)¦§c¡No puedes pasar a §f{0} §cen combate! §7(quedan {1}s)
+§cNon puoi sederti in combattimento! §7(mancano {0}s)¦§cYou can't sit in combat! §7({0}s left)¦§c¡No puedes sentarte en combate! §7(quedan {0}s)
+⚔ COMBATTIMENTO¦⚔ COMBAT¦⚔ COMBATE
+§7Non uscire o §cmuori!¦§7Don't leave or §cyou die!¦§7No salgas o §cmueres!
+✔ AL SICURO¦✔ SAFE¦✔ A SALVO
+Il combattimento è finito.¦The combat is over.¦El combate ha terminado.
+§c⚔ In combattimento §7| §f{0}s¦§c⚔ In combat §7| §f{0}s¦§c⚔ En combate §7| §f{0}s
+Non hai il permesso di usare questo comando.¦You don't have permission to use this command.¦No tienes permiso para usar este comando.
+Questo comando lo possono usare solo i giocatori.¦Only players can use this command.¦Este comando solo lo pueden usar los jugadores.
+✔ Configurazione di CombatLOG ricaricata!¦✔ CombatLOG configuration reloaded!¦✔ ¡Configuración de CombatLOG recargada!
+§cSei in combattimento! §7(mancano {0}s) §c— Non uscire o muori e perdi i tuoi oggetti!¦§cYou are in combat! §7({0}s left) §c— Don't leave or you die and lose your items!¦§c¡Estás en combate! §7(quedan {0}s) §c— ¡No salgas o mueres y pierdes tus objetos!
+Non sei in combattimento. Puoi uscire tranquillo.¦You are not in combat. You can leave safely.¦No estás en combate. Puedes salir tranquilo.
+§6§lManutenzione §8»¦§6§lMaintenance §8»¦§6§lMantenimiento §8»
+Consiglio¦Council¦Consejo
+Uso: /vault <numero>¦Usage: /vault <number>¦Uso: /vault <número>
+§7Vault {0} §8(/vault <numero> per le altre pagine)¦§7Vault {0} §8(/vault <number> for the other pages)¦§7Vault {0} §8(/vault <número> para las otras páginas)
+normale¦normal¦normal
+§8§lSHOP §8» {0}§6§l ({1}/{2})¦§8§lSHOP §8» {0}§6§l ({1}/{2})¦§8§lTIENDA §8» {0}§6§l ({1}/{2})
+Verrai teletrasportato tra {0} secondi, non muoverti…¦You will be teleported in {0} seconds, don't move…¦Te teletransportarás en {0} segundos, no te muevas…

@@ -1,0 +1,301 @@
+Only players can use this command.¦Solo i giocatori possono usare questo comando.¦Solo los jugadores pueden usar este comando.
+Unknown¦Sconosciuto¦Desconocido
+You do not have permission to do that.¦Non hai il permesso di farlo.¦No tienes permiso para hacer eso.
+You do not have permission to use the auction house.¦Non hai il permesso di usare l'asta.¦No tienes permiso para usar la subasta.
+You do not have permission to sell items.¦Non hai il permesso di vendere oggetti.¦No tienes permiso para vender objetos.
+You do not have permission to reload this plugin.¦Non hai il permesso di ricaricare questo plugin.¦No tienes permiso para recargar este plugin.
+You do not have permission to use fast buy.¦Non hai il permesso di usare l'acquisto veloce.¦No tienes permiso para usar la compra rápida.
+You do not have permission to use fast sell.¦Non hai il permesso di usare la vendita veloce.¦No tienes permiso para usar la venta rápida.
+Usage: /ah sell <price> [auction]¦Uso: /ah sell <prezzo> [auction]¦Uso: /ah sell <precio> [auction]
+Usage: /ah auction <starting bid>¦Uso: /ah auction <offerta iniziale>¦Uso: /ah auction <puja inicial>
+Usage: /ah view <player>¦Uso: /ah view <giocatore>¦Uso: /ah view <jugador>
+Usage: /ah open <player> [browse|items|history|search <text>]¦Uso: /ah open <giocatore> [browse|items|history|search <testo>]¦Uso: /ah open <jugador> [browse|items|history|search <texto>]
+Invalid price.¦Prezzo non valido.¦Precio no válido.
+You cannot start auctions here; use /ah sell <price>.¦Qui non puoi fare aste; usa /ah sell <prezzo>.¦Aquí no puedes iniciar subastas; usa /ah sell <precio>.
+DonutAuctionHouse configuration reloaded.¦Configurazione dell'asta ricaricata.¦Configuración de la subasta recargada.
+Auction limits are not enabled.¦I limiti dell'asta non sono attivi.¦Los límites de la subasta no están activados.
+Your current auction limit: {0}¦Il tuo limite di oggetti in asta: {0}¦Tu límite actual de subastas: {0}
+Current listings: {0}¦Oggetti in vendita: {0}¦Objetos en venta: {0}
+Remaining listings: {0}¦Posti rimasti: {0}¦Huecos restantes: {0}
+Unlimited¦Illimitato¦Ilimitado
+§eFast buy {0}§e.¦§eAcquisto veloce {0}§e.¦§eCompra rápida {0}§e.
+§eFast sell {0}§e.¦§eVendita veloce {0}§e.¦§eVenta rápida {0}§e.
+enabled¦attivato¦activada
+disabled¦disattivato¦desactivada
+§eType an item name, enchantment or player in chat. Type §6cancel §eto go back.¦§eScrivi in chat il nome di un oggetto, un incantesimo o un giocatore. Scrivi §6cancel §eper tornare indietro.¦§eEscribe en el chat un objeto, un encantamiento o un jugador. Escribe §6cancel §epara volver.
+No answer, so nothing was changed.¦Nessuna risposta: non è cambiato niente.¦Sin respuesta: no se ha cambiado nada.
+You have reached your auction limit of {0} listings.¦Hai raggiunto il limite di {0} oggetti in asta.¦Has alcanzado tu límite de {0} objetos en la subasta.
+{0} has nothing for sale.¦{0} non ha niente in vendita.¦{0} no tiene nada en venta.
+{0} is not online.¦{0} non è online.¦{0} no está conectado.
+Price insight is turned off on this server.¦I prezzi di mercato sono spenti su questo server.¦Los precios de mercado están desactivados en este servidor.
+Could not load prices right now.¦Non riesco a caricare i prezzi adesso.¦No se pueden cargar los precios ahora.
+Market price of {0}:¦Prezzo di mercato di {0}:¦Precio de mercado de {0}:
+§7Average: §6{0} §7each §8({1} sales in {2} days)¦§7Media: §6{0} §7l'uno §8({1} vendite in {2} giorni)¦§7Media: §6{0} §7cada uno §8({1} ventas en {2} días)
+§7Range: §f{0} §7- §f{1} §7each¦§7Da §f{0} §7a §f{1} §7l'uno¦§7De §f{0} §7a §f{1} §7cada uno
+§7Your stack of {0}: about §a{1}¦§7Il tuo stack di {0}: circa §a{1}¦§7Tu stack de {0}: unos §a{1}
+No sales in the last {0} days.¦Nessuna vendita negli ultimi {0} giorni.¦Sin ventas en los últimos {0} días.
+§7Cheapest on sale now: §a{0} §7each §8({1} listed)¦§7Il più economico adesso: §a{0} §7l'uno §8({1} in vendita)¦§7El más barato ahora: §a{0} §7cada uno §8({1} en venta)
+§6Auction House §8- §7commands¦§6Asta §8- §7comandi¦§6Subasta §8- §7comandos
+§6Auction House §8- §7staff commands¦§6Asta §8- §7comandi staff¦§6Subasta §8- §7comandos del staff
+§e/ah §8- §7browse the auction house¦§e/ah §8- §7apri l'asta¦§e/ah §8- §7mira la subasta
+§e/ah sell <price> §8- §7sell the held item (§f1k§7, §f2.5m§7 and §f1b §7work)¦§e/ah sell <prezzo> §8- §7vendi l'oggetto in mano (vanno bene §f1k§7, §f2.5m§7 e §f1b§7)¦§e/ah sell <precio> §8- §7vende el objeto en la mano (valen §f1k§7, §f2.5m§7 y §f1b§7)
+§e/ah auction <starting bid> §8- §7auction the held item¦§e/ah auction <offerta iniziale> §8- §7metti all'asta l'oggetto in mano¦§e/ah auction <puja inicial> §8- §7subasta el objeto en la mano
+§e/ah search <text> §8- §7find items by name, enchantment or seller¦§e/ah search <testo> §8- §7cerca per nome, incantesimo o venditore¦§e/ah search <texto> §8- §7busca por nombre, encantamiento o vendedor
+§e/ah view <player> §8- §7see a player's listings¦§e/ah view <giocatore> §8- §7guarda cosa vende un giocatore¦§e/ah view <jugador> §8- §7mira qué vende un jugador
+§e/ah price §8- §7recent prices of the held item¦§e/ah price §8- §7prezzi recenti dell'oggetto in mano¦§e/ah price §8- §7precios recientes del objeto en la mano
+§e/ah collect §8- §7your listings and items to collect¦§e/ah collect §8- §7i tuoi oggetti in vendita e da ritirare¦§e/ah collect §8- §7tus ventas y objetos por recoger
+§e/ah history §8- §7your purchases and sales¦§e/ah history §8- §7i tuoi acquisti e vendite¦§e/ah history §8- §7tus compras y ventas
+That listing is not on sale.¦Quell'oggetto non è in vendita.¦Ese objeto no está en venta.
+§aRemoved {0} §aby §e{1}§a. The item went to their collection.¦§aTolto {0} §adi §e{1}§a. L'oggetto è tra quelli da ritirare.¦§aQuitado {0} §ade §e{1}§a. El objeto está entre los que puede recoger.
+Could not remove the listing: {0}¦Non riesco a toglierlo: {0}¦No se ha podido quitar: {0}
+That is not an auction ID.¦Non è un ID valido.¦Eso no es un ID válido.
+Shift-right-click a listing in /ah to remove it.¦Shift + click destro su un oggetto in /ah per toglierlo.¦Shift + clic derecho en un objeto de /ah para quitarlo.
+The auction house cannot be used in this world.¦L'asta non si può usare in questo mondo.¦La subasta no se puede usar en este mundo.
+You cannot list items in {0} mode.¦Non puoi vendere in modalità {0}.¦No puedes vender en modo {0}.
+Wait {0}s before listing again.¦Aspetta {0}s prima di vendere ancora.¦Espera {0}s antes de vender otra vez.
+That item cannot be sold on the auction house.¦Quell'oggetto non si può vendere all'asta.¦Ese objeto no se puede vender en la subasta.
+Hold the item you want to list.¦Tieni in mano l'oggetto che vuoi vendere.¦Ten en la mano el objeto que quieres vender.
+The item is invalid.¦L'oggetto non è valido.¦El objeto no es válido.
+§cMinimum auction price is §6{0}§c.¦§cIl prezzo minimo è §6{0}§c.¦§cEl precio mínimo es §6{0}§c.
+§cThe highest price for that item is §6{0}§c.¦§cIl prezzo massimo per quell'oggetto è §6{0}§c.¦§cEl precio máximo de ese objeto es §6{0}§c.
+Price must be greater than 0 and below the configured limit.¦Il prezzo deve essere più di 0 e sotto il limite.¦El precio debe ser mayor que 0 y menor que el límite.
+That sell confirmation is no longer valid.¦Questa conferma non è più valida.¦Esa confirmación ya no es válida.
+You cannot list that item right now.¦Adesso non puoi vendere quell'oggetto.¦Ahora no puedes vender ese objeto.
+§cListing costs a fee of §6{0}§c.¦§cMettere in vendita costa §6{0}§c.¦§cPoner en venta cuesta §6{0}§c.
+(fee {0})¦(costo {0})¦(coste {0})
+§aListed §f{0}x {1} §afor §6{2}§a.{3}¦§aMesso in vendita §f{0}x {1} §aa §6{2}§a.{3}¦§aPuesto en venta §f{0}x {1} §apor §6{2}§a.{3}
+§aYour auction for §f{0}x {1} §astarted at §6{2}§a.{3}¦§aLa tua asta per §f{0}x {1} §aparte da §6{2}§a.{3}¦§aTu subasta de §f{0}x {1} §aempieza en §6{2}§a.{3}
+§aRelisted {0} §afor §6{1}§a.{2}¦§aRimesso in vendita {0} §aa §6{1}§a.{2}¦§aPuesto en venta otra vez {0} §apor §6{1}§a.{2}
+Failed to create the auction. Your item was returned.¦Asta non creata. Il tuo oggetto ti è stato ridato.¦No se ha creado la subasta. Se te ha devuelto el objeto.
+That auction is no longer available.¦Quell'oggetto non è più disponibile.¦Esa subasta ya no está disponible.
+You cannot buy your own auction.¦Non puoi comprare un tuo oggetto.¦No puedes comprar tu propio objeto.
+That item is up for auction. Place a bid instead.¦Quell'oggetto è all'asta: fai un'offerta.¦Ese objeto está en subasta: haz una puja.
+That auction has expired.¦Quell'asta è scaduta.¦Esa subasta ha caducado.
+That auction is already being processed.¦Quell'asta è già in lavorazione.¦Esa subasta ya se está procesando.
+You cannot buy that right now.¦Adesso non puoi comprarlo.¦Ahora no puedes comprarlo.
+You do not have enough money.¦Non hai abbastanza soldi.¦No tienes suficiente dinero.
+Unable to withdraw funds: {0}¦Non riesco a prendere i soldi: {0}¦No se ha podido cobrar: {0}
+Unable to pay the seller right now.¦Non riesco a pagare il venditore adesso.¦Ahora no se puede pagar al vendedor.
+§aPurchased §f{0}x {1} §afor §6{2}§a.¦§aComprato §f{0}x {1} §aa §6{2}§a.¦§aComprado §f{0}x {1} §apor §6{2}§a.
+§aPurchased §f{0}x {1} §afor §6{2}§a. Your inventory is full, so it waits in §e/ah collect§a.¦§aComprato §f{0}x {1} §aa §6{2}§a. Hai l'inventario pieno: ritiralo con §e/ah collect§a.¦§aComprado §f{0}x {1} §apor §6{2}§a. Tienes el inventario lleno: recógelo con §e/ah collect§a.
+Purchase completed.¦Acquisto fatto.¦Compra completada.
+Purchase failed. Your money has been refunded.¦Acquisto non riuscito. Soldi ridati.¦La compra ha fallado. Se te ha devuelto el dinero.
+You cannot bid on your own auction.¦Non puoi fare offerte sulla tua asta.¦No puedes pujar en tu propia subasta.
+You already have the highest bid.¦Hai già l'offerta più alta.¦Ya tienes la puja más alta.
+§cThe next bid must be at least §6{0}§c.¦§cLa prossima offerta deve essere almeno §6{0}§c.¦§cLa próxima puja debe ser al menos §6{0}§c.
+You cannot bid on that right now.¦Adesso non puoi fare offerte.¦Ahora no puedes pujar por eso.
+§aYou bid §6{0} §aon {1}§a. You are the highest bidder.{2}¦§aHai offerto §6{0} §aper {1}§a. Hai l'offerta più alta.{2}¦§aHas pujado §6{0} §apor {1}§a. Tienes la puja más alta.{2}
+(The auction was extended.)¦(L'asta è stata allungata.)¦(La subasta se ha alargado.)
+Someone bid first. Your money was returned; check the new price and try again.¦Qualcuno ha offerto prima. Soldi ridati: guarda il nuovo prezzo e riprova.¦Alguien ha pujado antes. Se te ha devuelto el dinero: mira el nuevo precio e inténtalo otra vez.
+Auction not found.¦Asta non trovata.¦Subasta no encontrada.
+Only active auctions can be cancelled.¦Si possono annullare solo le aste attive.¦Solo se pueden cancelar subastas activas.
+An auction with bids cannot be cancelled.¦Un'asta con offerte non si può annullare.¦Una subasta con pujas no se puede cancelar.
+Auction cancelled and item returned.¦Vendita annullata, oggetto ridato.¦Venta cancelada, objeto devuelto.
+§aAuction cancelled. Your inventory is full, so the item waits in §e/ah collect§a.¦§aVendita annullata. Hai l'inventario pieno: ritira l'oggetto con §e/ah collect§a.¦§aVenta cancelada. Tienes el inventario lleno: recoge el objeto con §e/ah collect§a.
+Failed to cancel auction. Please try again.¦Non riesco ad annullare. Riprova.¦No se ha podido cancelar. Inténtalo de nuevo.
+That auction has already been collected.¦L'hai già ritirato.¦Ya se ha recogido.
+Sale marked as collected. Payment was delivered through Vault at purchase time.¦Vendita segnata come ritirata. I soldi ti erano già arrivati.¦Venta marcada como cobrada. El dinero ya te había llegado.
+Unable to update the collection state.¦Non riesco ad aggiornare il ritiro.¦No se ha podido actualizar la recogida.
+Unable to update the collection state. Please try again.¦Non riesco ad aggiornare il ritiro. Riprova.¦No se ha podido actualizar la recogida. Inténtalo de nuevo.
+Returned your unsold item.¦Ti ho ridato l'oggetto non venduto.¦Se te ha devuelto el objeto no vendido.
+Nothing to collect for that auction.¦Non c'è niente da ritirare.¦No hay nada que recoger.
+Make room in your inventory first.¦Prima fai spazio nell'inventario.¦Haz sitio antes en tu inventario.
+Your inventory is full. {0} item(s) still wait here.¦Inventario pieno. Ci sono ancora {0} oggetti qui.¦Inventario lleno. Todavía hay {0} objetos aquí.
+Collected {0} item(s).¦Ritirati {0} oggetti.¦Recogidos {0} objetos.
+Collected {0}.¦Ritirato {0}.¦Recogido {0}.
+§a✔ §fYour {0} §7x{1} §fsold to §e{2} §ffor §6{3}§f.{4}¦§a✔ §fVenduto {0} §7x{1} §fa §e{2} §fper §6{3}§f.{4}¦§a✔ §fVendido {0} §7x{1} §fa §e{2} §fpor §6{3}§f.{4}
+(tax {0})¦(tassa {0})¦(impuesto {0})
+ITEM SOLD¦OGGETTO VENDUTO¦OBJETO VENDIDO
+{0} §7for §6{1}¦{0} §7per §6{1}¦{0} §7por §6{1}
+§e⚠ §fYou were outbid on {0}§f: the bid is now §6{1}§f. Your §6{2} §fwas refunded.¦§e⚠ §fQualcuno ti ha superato per {0}§f: ora l'offerta è §6{1}§f. Ti ho ridato §6{2}§f.¦§e⚠ §fTe han superado en {0}§f: ahora la puja es §6{1}§f. Se te ha devuelto §6{2}§f.
+§eThe auction for {0} §ewas removed by staff. Your bid of §6{1} §ewas returned.¦§eL'asta per {0} §eè stata tolta dallo staff. La tua offerta di §6{1} §eti è stata ridata.¦§eEl staff ha quitado la subasta de {0}§e. Se te ha devuelto tu puja de §6{1}§e.
+§a{0} §7bid §6{1} §7on your {2}§7.¦§a{0} §7ha offerto §6{1} §7per il tuo {2}§7.¦§a{0} §7ha pujado §6{1} §7por tu {2}§7.
+§a★ §fYou won {0} §ffor §6{1}§f! It waits in §e/ah collect§f.¦§a★ §fHai vinto {0} §fper §6{1}§f! Ritiralo con §e/ah collect§f.¦§a★ §fHas ganado {0} §fpor §6{1}§f! Recógelo con §e/ah collect§f.
+§7Your {0} §7did not sell. Reclaim it with §e/ah collect§7.¦§7Il tuo {0} §7non è stato venduto. Riprendilo con §e/ah collect§7.¦§7Tu {0} §7no se ha vendido. Recupéralo con §e/ah collect§7.
+§cA staff member removed your {0}§c. Reclaim it with §e/ah collect§c.¦§cLo staff ha tolto il tuo {0}§c. Riprendilo con §e/ah collect§c.¦§cEl staff ha quitado tu {0}§c. Recupéralo con §e/ah collect§c.
+§6While you were away, §e{0} §6of your items sold for §a{1}§6:¦§6Mentre non c'eri hai venduto §e{0} §6oggetti per §a{1}§6:¦§6Mientras no estabas se vendieron §e{0} §6objetos tuyos por §a{1}§6:
+§8• §f{0} §7x{1} §8→ §e{2} §7for §6{3}¦§8• §f{0} §7x{1} §8→ §e{2} §7per §6{3}¦§8• §f{0} §7x{1} §8→ §e{2} §7por §6{3}
+§8• §7and {0} more in §e/ah history¦§8• §7e altri {0} in §e/ah history¦§8• §7y {0} más en §e/ah history
+§eYou have §6{0} §eitem(s) waiting in §6/ah collect§e.¦§eHai §6{0} §eoggetti da ritirare con §6/ah collect§e.¦§eTienes §6{0} §eobjetos esperando en §6/ah collect§e.
+{0} item(s) from the auction house were added to your inventory.¦{0} oggetti dell'asta sono nel tuo inventario.¦{0} objetos de la subasta están en tu inventario.
+§8[§6AH§8] §e{0} §7listed §f{1}x {2} §7for §6{3}§7. §e/ah¦§8[§6AH§8] §e{0} §7vende §f{1}x {2} §7a §6{3}§7. §e/ah¦§8[§6AH§8] §e{0} §7vende §f{1}x {2} §7por §6{3}§7. §e/ah
+§8[§6AH§8] §e{0} §7started an auction for §f{1}x {2} §7at §6{3}§7. §e/ah¦§8[§6AH§8] §e{0} §7mette all'asta §f{1}x {2} §7da §6{3}§7. §e/ah¦§8[§6AH§8] §e{0} §7subasta §f{1}x {2} §7desde §6{3}§7. §e/ah
+Active¦Attivo¦Activo
+Sold¦Venduto¦Vendido
+Expired¦Scaduto¦Caducado
+Cancelled¦Annullato¦Cancelado
+Status: {0}¦Stato: {0}¦Estado: {0}
+Recently Listed¦Più recenti¦Más recientes
+Ending Soon¦In scadenza¦Terminan pronto
+Lowest Price¦Prezzo più basso¦Precio más bajo
+Highest Price¦Prezzo più alto¦Precio más alto
+Lowest Price Each¦Prezzo più basso l'uno¦Precio más bajo por unidad
+All¦Tutto¦Todo
+Blocks¦Blocchi¦Bloques
+Tools¦Attrezzi¦Herramientas
+Food¦Cibo¦Comida
+Combat¦Combattimento¦Combate
+Potions¦Pozioni¦Pociones
+Books¦Libri¦Libros
+Ingredients¦Ingredienti¦Ingredientes
+Utilities¦Utilità¦Utilidades
+Everything¦Tutto¦Todo
+Buy It Now¦Compra subito¦Compra ya
+Auctions¦Aste¦Subastas
+Filter auction listings¦Filtra gli oggetti in vendita¦Filtra los objetos en venta
+Clear Filter¦Togli filtro¦Quitar filtro
+Show all listings¦Mostra tutto¦Mostrar todo
+Listing Type¦Tipo di vendita¦Tipo de venta
+Click to switch between everything, Buy It Now and auctions¦Clicca per cambiare tra tutto, compra subito e aste¦Clic para cambiar entre todo, compra ya y subastas
+1 Hour¦1 ora¦1 hora
+6 Hours¦6 ore¦6 horas
+12 Hours¦12 ore¦12 horas
+1 Day¦1 giorno¦1 día
+2 Days¦2 giorni¦2 días
+3 Days¦3 giorni¦3 días
+1 Week¦1 settimana¦1 semana
+Transaction History¦Storico¦Historial
+View your completed purchases and sales¦Guarda i tuoi acquisti e vendite¦Mira tus compras y ventas
+Bought¦Comprato¦Comprado
+Refresh History¦Aggiorna lo storico¦Actualizar historial
+{0} completed transactions¦{0} scambi fatti¦{0} transacciones completadas
+Loading history...¦Carico lo storico...¦Cargando historial...
+No completed transactions¦Nessuno scambio fatto¦Sin transacciones completadas
+Unable to load history. Click Refresh to retry.¦Non riesco a caricare lo storico. Clicca per riprovare.¦No se ha podido cargar el historial. Haz clic para reintentar.
+Item details unavailable¦Dettagli non disponibili¦Detalles no disponibles
+§7Price: §6{0}¦§7Prezzo: §6{0}¦§7Precio: §6{0}
+§7Tax: §c{0} §8(you received {1})¦§7Tassa: §c{0} §8(hai ricevuto {1})¦§7Impuesto: §c{0} §8(has recibido {1})
+Won at auction¦Vinto all'asta¦Ganado en subasta
+§7Date: §f{0}¦§7Data: §f{0}¦§7Fecha: §f{0}
+§7Seller: §f{0}¦§7Venditore: §f{0}¦§7Vendedor: §f{0}
+§7Buyer: §f{0}¦§7Compratore: §f{0}¦§7Comprador: §f{0}
+Transaction: {0}¦Scambio: {0}¦Transacción: {0}
+Completed transaction - read only¦Scambio concluso¦Transacción completada
+Cancel¦Annulla¦Cancelar
+Selected¦Selezionato¦Seleccionado
+Click to select¦Clicca per scegliere¦Clic para elegir
+Back to Auction¦Torna all'asta¦Volver a la subasta
+Return to the auction browser¦Torna agli oggetti in vendita¦Vuelve a los objetos en venta
+Previous Page¦Pagina precedente¦Página anterior
+Next Page¦Pagina successiva¦Página siguiente
+Go back¦Torna indietro¦Volver
+No previous page¦Nessuna pagina prima¦No hay página anterior
+Open next page¦Apri la pagina dopo¦Abrir la página siguiente
+Open the next page¦Apri la pagina dopo¦Abrir la página siguiente
+No more listings¦Non c'è altro¦No hay más objetos
+Page: {0}/{1}¦Pagina: {0}/{1}¦Página: {0}/{1}
+{0} listings¦{0} oggetti in vendita¦{0} objetos en venta
+Current: none¦Adesso: nessuno¦Actual: ninguno
+Current: {0}¦Adesso: {0}¦Actual: {0}
+Step: {0}¦Passo: {0}¦Paso: {0}
+Duration: {0}¦Durata: {0}¦Duración: {0}
+Click +/- to adjust¦Clicca +/- per cambiare¦Clic en +/- para ajustar
+Preview: {0}¦Anteprima: {0}¦Vista previa: {0}
+ᴀᴜᴄᴛɪᴏɴ¦~ASTA¦~SUBASTA
+ᴀᴜᴄᴛɪᴏɴ • ғɪʟᴛᴇʀ¦~ASTA • FILTRO¦~SUBASTA • FILTRO
+ᴀᴜᴄᴛɪᴏɴ • ʏᴏᴜʀ ɪᴛᴇᴍꜱ¦~ASTA • I TUOI OGGETTI¦~SUBASTA • TUS OBJETOS
+ᴄᴏɴꜰɪʀᴍ ᴘᴜʀᴄʜᴀꜱᴇ¦~CONFERMA ACQUISTO¦~CONFIRMAR COMPRA
+ꜱᴇʟʟ ɪᴛᴇᴍ¦~VENDI OGGETTO¦~VENDER OBJETO
+ꜱᴛᴀʀᴛ ᴀᴜᴄᴛɪᴏɴ¦~INIZIA ASTA¦~INICIAR SUBASTA
+ᴘʟᴀᴄᴇ ᴀ ʙɪᴅ¦~FAI UN'OFFERTA¦~HACER UNA PUJA
+Sort¦Ordina¦Ordenar
+Click to cycle sorting¦Clicca per cambiare ordine¦Clic para cambiar el orden
+Filter¦Filtro¦Filtro
+Showing: {0}¦Mostro: {0}¦Mostrando: {0}
+Click to change category¦Clicca per cambiare categoria¦Clic para cambiar de categoría
+Auction House¦Asta¦Subasta
+Click to refresh¦Clicca per aggiornare¦Clic para actualizar
+Search¦Cerca¦Buscar
+Click to search by name, enchant or seller¦Clicca per cercare nome, incantesimo o venditore¦Clic para buscar por nombre, encantamiento o vendedor
+Right-click to clear¦Click destro per togliere¦Clic derecho para quitar
+Your Items¦I tuoi oggetti¦Tus objetos
+View your listings and collect items¦Guarda le tue vendite e ritira gli oggetti¦Mira tus ventas y recoge objetos
+Active: {0}/{1}¦In vendita: {0}/{1}¦En venta: {0}/{1}
+{0} item(s) to collect¦{0} oggetti da ritirare¦{0} objetos por recoger
+Sell Held Item¦Vendi l'oggetto in mano¦Vender el objeto en la mano
+List the item in your main hand¦Mette in vendita quello che hai in mano¦Pone en venta lo que llevas en la mano
+Uses your last sell price when available¦Usa il tuo ultimo prezzo, se c'è¦Usa tu último precio, si lo hay
+Nothing for sale yet¦Ancora niente in vendita¦Todavía no hay nada en venta
+Hold an item and use /ah sell <price>¦Tieni un oggetto in mano e usa /ah sell <prezzo>¦Ten un objeto en la mano y usa /ah sell <precio>
+Nothing matches¦Nessun risultato¦Sin resultados
+Clear the search or filter to see everything¦Togli la ricerca o il filtro per vedere tutto¦Quita la búsqueda o el filtro para verlo todo
+Decrease Price¦Abbassa il prezzo¦Bajar el precio
+Increase Price¦Alza il prezzo¦Subir el precio
+Shift-click: {0}¦Shift + click: {0}¦Shift + clic: {0}
+Starting bid: {0}¦Offerta iniziale: {0}¦Puja inicial: {0}
+§7Starting bid: §6{0}¦§7Offerta iniziale: §6{0}¦§7Puja inicial: §6{0}
+Click to type an exact price (1k, 2.5m...)¦Clicca per scrivere il prezzo (1k, 2.5m...)¦Clic para escribir el precio exacto (1k, 2.5m...)
+§eType the price in chat (for example §6250§e, §61.5k §eor §62m§e). Type §6cancel §eto go back.¦§eScrivi il prezzo in chat (per esempio §6250§e, §61.5k §eo §62m§e). Scrivi §6cancel §eper tornare indietro.¦§eEscribe el precio en el chat (por ejemplo §6250§e, §61.5k §eo §62m§e). Escribe §6cancel §epara volver.
+§cThe price must be between §6{0} §cand §6{1}§c.¦§cIl prezzo deve essere tra §6{0} §ce §6{1}§c.¦§cEl precio debe estar entre §6{0} §cy §6{1}§c.
+Confirm Listing¦Conferma vendita¦Confirmar venta
+List this item for {0}¦Vendi questo oggetto a {0}¦Vender este objeto por {0}
+Start the auction at {0}¦Fai partire l'asta da {0}¦Iniciar la subasta en {0}
+§7Listing fee: §c{0}¦§7Costo per vendere: §c{0}¦§7Coste de venta: §c{0}
+Go back without listing¦Torna indietro senza vendere¦Volver sin vender
+Buyers pay your price instantly¦Chi compra paga subito il tuo prezzo¦Quien compra paga tu precio al instante
+Auction¦Asta¦Subasta
+Starts at your price; the highest bid wins¦Parte dal tuo prezzo; vince l'offerta più alta¦Empieza en tu precio; gana la puja más alta
+Click to switch¦Clicca per cambiare¦Clic para cambiar
+Price Insight¦Prezzi di mercato¦Precios de mercado
+Price insight is turned off¦Prezzi di mercato spenti¦Precios de mercado desactivados
+§7Sold in the last {0} days: §f{1}¦§7Venduti negli ultimi {0} giorni: §f{1}¦§7Vendidos en los últimos {0} días: §f{1}
+§7Average: §6{0} §7each¦§7Media: §6{0} §7l'uno¦§7Media: §6{0} §7cada uno
+§7Range: §f{0} §7- §f{1}¦§7Da §f{0} §7a §f{1}¦§7De §f{0} §7a §f{1}
+§7Last sale: §f{0} §7each¦§7Ultima vendita: §f{0} §7l'uno¦§7Última venta: §f{0} §7cada uno
+No recent sales of this item¦Nessuna vendita recente¦Sin ventas recientes de este objeto
+§7Cheapest on sale: §a{0} §7each¦§7Il più economico: §a{0} §7l'uno¦§7El más barato: §a{0} §7cada uno
+§7Your price: §e{0} §7each¦§7Il tuo prezzo: §e{0} §7l'uno¦§7Tu precio: §e{0} §7cada uno
+Fees & Earnings¦Costi e guadagno¦Costes y ganancias
+§7Sales tax: §f{0}%¦§7Tassa di vendita: §f{0}%¦§7Impuesto de venta: §f{0}%
+§7You receive: §aat least {0}¦§7Ricevi: §aalmeno {0}¦§7Recibes: §aal menos {0}
+§7You receive: §a{0}¦§7Ricevi: §a{0}¦§7Recibes: §a{0}
+Free¦Gratis¦Gratis
+§eBid {0} §7(+10%)¦§eOffri {0} §7(+10%)¦§ePujar {0} §7(+10%)
+§eBid {0} §7(+25%)¦§eOffri {0} §7(+25%)¦§ePujar {0} §7(+25%)
+Bid {0}¦Offri {0}¦Pujar {0}
+Click to bid¦Clicca per offrire¦Clic para pujar
+Custom Amount¦Offerta a scelta¦Cantidad a elegir
+Type any amount of at least {0}¦Scrivi una cifra di almeno {0}¦Escribe una cantidad de al menos {0}
+§eType your bid in chat (for example §61500 §eor §62.5k§e). Type §6cancel §eto go back.¦§eScrivi la tua offerta in chat (per esempio §61500 §eo §62.5k§e). Scrivi §6cancel §eper tornare indietro.¦§eEscribe tu puja en el chat (por ejemplo §61500 §eo §62.5k§e). Escribe §6cancel §epara volver.
+How bidding works¦Come funzionano le offerte¦Cómo funcionan las pujas
+Your bid is held until you are outbid¦I soldi restano fermi finché non ti superano¦Tu puja queda retenida hasta que te superen
+If someone outbids you, it is refunded at once¦Se qualcuno ti supera, te li ridà subito¦Si alguien te supera, se te devuelve al momento
+Late bids extend the auction by {0}s¦Le offerte all'ultimo allungano l'asta di {0}s¦Las pujas de última hora alargan la subasta {0}s
+The winner collects the item in /ah collect¦Chi vince ritira l'oggetto con /ah collect¦Quien gana recoge el objeto en /ah collect
+Confirm Purchase¦Conferma acquisto¦Confirmar compra
+Click to buy this item¦Clicca per comprarlo¦Clic para comprarlo
+Go back to the auction house¦Torna all'asta¦Volver a la subasta
+§7Balance after: §f{0}¦§7Soldi dopo: §f{0}¦§7Saldo después: §f{0}
+You cannot afford this¦Non hai abbastanza soldi¦No te lo puedes permitir
+No listings yet¦Ancora niente in vendita¦Todavía no vendes nada
+Collect All¦Ritira tutto¦Recoger todo
+Take every waiting item that fits ({0})¦Prendi tutti gli oggetti che ci stanno ({0})¦Coge todos los objetos que quepan ({0})
+Your Trading¦I tuoi affari¦Tus negocios
+§7Active listings: §f{0}/{1}¦§7In vendita: §f{0}/{1}¦§7En venta: §f{0}/{1}
+§7Items sold: §f{0} §8({1})¦§7Oggetti venduti: §f{0} §8({1})¦§7Objetos vendidos: §f{0} §8({1})
+§7Items bought: §f{0} §8({1})¦§7Oggetti comprati: §f{0} §8({1})¦§7Objetos comprados: §f{0} §8({1})
+({0} each)¦({0} l'uno)¦({0} cada uno)
+§7Current bid: §6{0} §8(1 bid)¦§7Offerta attuale: §6{0} §8(1 offerta)¦§7Puja actual: §6{0} §8(1 puja)
+§7Current bid: §6{0} §8({1} bids)¦§7Offerta attuale: §6{0} §8({1} offerte)¦§7Puja actual: §6{0} §8({1} pujas)
+§7Top bidder: §f{0}¦§7Offerta più alta di: §f{0}¦§7Mejor postor: §f{0}
+§7Next bid: §e{0}¦§7Prossima offerta: §e{0}¦§7Próxima puja: §e{0}
+§7Expires in: §f{0}¦§7Scade tra: §f{0}¦§7Caduca en: §f{0}
+§7Ends in: §f{0}¦§7Finisce tra: §f{0}¦§7Termina en: §f{0}
+Contents: {0} items¦Contenuto: {0} oggetti¦Contenido: {0} objetos
+Right-click to preview¦Click destro per l'anteprima¦Clic derecho para ver
+Click to purchase.¦Clicca per comprare.¦Clic para comprar.
+You have the highest bid¦Hai l'offerta più alta¦Tienes la puja más alta
+This is your listing¦È un tuo oggetto¦Es un objeto tuyo
+Shift-right-click to remove (staff)¦Shift + click destro per togliere (staff)¦Shift + clic derecho para quitar (staff)
+Click to remove (staff)¦Clicca per togliere (staff)¦Clic para quitar (staff)
+§7Time remaining: §f{0}¦§7Tempo rimasto: §f{0}¦§7Tiempo restante: §f{0}
+Auctions with bids cannot be cancelled¦Le aste con offerte non si annullano¦Las subastas con pujas no se pueden cancelar
+§aBought for §6{0}¦§aComprato a §6{0}¦§aComprado por §6{0}
+§aWon for §6{0}¦§aVinto a §6{0}¦§aGanado por §6{0}
+Click to collect¦Clicca per ritirare¦Clic para recoger
+Click to cancel auction.¦Clicca per annullare la vendita.¦Clic para cancelar la venta.
+Click to mark proceeds collected.¦Clicca per segnare i soldi come ritirati.¦Clic para marcar el dinero como cobrado.
+Click to reclaim item.¦Clicca per riprendere l'oggetto.¦Clic para recuperar el objeto.
+Right-click to relist for {0}¦Click destro per rivendere a {0}¦Clic derecho para volver a vender por {0}
+Already collected.¦Già ritirato.¦Ya recogido.
+Your balance: {0}¦I tuoi soldi: {0}¦Tu saldo: {0}

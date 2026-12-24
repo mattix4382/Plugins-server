@@ -1,0 +1,433 @@
+860¦Medium¦Media
+861¦Hard¦Difícil
+862¦Silk Touch doesn't count¦Con Toque de seda no vale
+863¦Blocks placed by a player don't count¦Los bloques puestos por un jugador no valen
+864¦Counts with /sell, sell axe and spawners¦Vale con /sell, sell axe y spawners
+865¦Outside duels, each player counts once¦Fuera de los duelos, cada jugador vale 1 vez
+866¦Each opponent counts once¦Cada rival vale 1 vez
+867¦Only fully grown crops¦Solo plantas totalmente crecidas
+868¦You must take them out of the furnace yourself¦Tienes que sacarlos tú del horno
+870¦Food¦Comida
+871¦Materials¦Materiales
+872¦Blocks¦Bloques
+873¦Wood¦Madera
+874¦Colors¦Colores
+875¦Stairs and Slabs¦Escaleras y Losas
+876¦Farming¦Granja
+878¦Utility¦Utilidad
+879¦Books¦Libros
+880¦Spawners¦Spawners
+881¦Special¦Especiales
+882¦Shop¦Tienda
+889¦Speed Potion¦Poción de Velocidad
+891¦Right click to take a puff¦Clic derecho para dar una calada
+892¦Realistic white smoke¦Humo blanco realista
+893¦600 uses¦600 usos
+896¦Cuts down §dthe whole tree §7in one hit¦Tala §dtodo el árbol §7de un golpe
+897¦Efficiency 5, Unbreaking 3, Mending¦Eficiencia 5, Irrompibilidad 3, Reparación
+898¦Lasts §d3 days§7, then breaks¦Dura §d3 días§7, luego se rompe
+946¦Holy book¦Libro sagrado
+947¦Enchanted book{0}¦Libro encantado{0}
+948¦(level {0} of {1})¦(nivel {0} de {1})
+950¦Aim at a block and use the rod:¦Apunta a un bloque y usa la caña:
+951¦§68 TNT §7arrive instantly at that spot¦llegan al instante §68 TNT§7 a ese punto
+952¦Single use¦Un solo uso
+956¦Break a chest: sells everything inside¦Rompe un cofre: vende todo lo de dentro
+957¦The chest doesn't break¦El cofre no se rompe
+958¦Lasts §61 day§7, then breaks¦Dura §61 día§7, luego se rompe
+963¦24 hours¦24 horas
+964¦3 days¦3 días
+969¦Digs 3x3 blocks at a time¦Excava 3x3 bloques a la vez
+970¦Lasts §d24 hours§7, then breaks¦Dura §d24 horas§7, luego se rompe
+973¦Digs 5x5 blocks at a time¦Excava 5x5 bloques a la vez
+978¦Produces drops by itself, even when you are far away.¦Produce los drops solo, aunque estés lejos.
+979¦Pays for itself in about §a6 weeks§7 of activity (taxes included).¦Se amortiza en unas §a6 semanas§7 de actividad (impuestos incluidos).
+982¦SHOP¦TIENDA
+983¦Balance: §a{0}¦Saldo: §a{0}
+984¦{0} items¦{0} objetos
+985¦Enchanted items¦Objetos encantados
+986¦SHOP §8» {0}{1}¦TIENDA §8» {0}{1}
+987¦« Back¦« Atrás
+988¦« Previous page¦« Página anterior
+989¦Next page »¦Página siguiente »
+990¦Sell: §c{0}¦Vende: §c{0}
+992¦Left buy¦Izquierdo comprar
+993¦Right sell¦Derecho vender
+994¦Shop reloaded ({0} items).¦Tienda recargada ({0} objetos).
+995¦The shop is not available: the money plugin is missing.¦La tienda no está disponible: falta el plugin de dinero.
+996¦Hold an item to see how much it's worth.¦Ten un objeto en la mano para ver cuánto vale.
+997¦This item can't be sold.¦Este objeto no se puede vender.
+998¦✦ §f{0}§7: §a{1} §7each, §a{2} §7for {3} (tax {4} already taken off). Sell with §f/sell§7.¦✦ §f{0}§7: §a{1} §7cada uno, §a{2} §7por {3} (impuesto {4} ya descontado). Vende con §f/sell§7.
+999¦Put the items in and close the menu to sell them.¦Pon los objetos y cierra el menú para venderlos.
+1000¦Value: §a{0} §7(tax {1})¦Valor: §a{0} §7(impuesto {1})
+1005¦You sold §f{0} §aitems for §f{1}§a. §7(tax {2})¦Has vendido §f{0} §aobjetos por §f{1}§a. §7(impuesto {2})
+1006¦Some items can't be sold and were given back to you.¦Algunos objetos no se pueden vender y se te han devuelto.
+1007¦You didn't sell anything.¦No has vendido nada.
+1009¦This item can't be bought.¦Este objeto no se puede comprar.
+1010¦You don't have enough money. You need §f{0}§c.¦No tienes suficiente dinero. Necesitas §f{0}§c.
+1011¦You bought §f{0} §d§l{1} Spawner §afor §f{2}§a.¦Has comprado §f{0} §d§lSpawner {1} §apor §f{2}§a.
+1012¦You bought §f{0} §aitems for §f{1}§a.{2}¦Has comprado §f{0} §aobjetos por §f{1}§a.{2}
+1013¦§e(inventory full: {0} dropped on the ground)¦§e(inventario lleno: {0} tirados al suelo)
+1014¦The item could not be given to you. You got your money back.¦No se te ha podido dar el objeto. Te he devuelto el dinero.
+1015¦You bought §f{0}x {1} §afor §f{2}§a.¦Has comprado §f{0}x {1} §apor §f{2}§a.
+1016¦This special item can't be resold.¦Este objeto especial no se puede revender.
+1017¦You don't have this item to resell.¦No tienes este objeto para revender.
+1018¦You resold §f{0} §aitems and get §f{1}§a.¦Has revendido §f{0} §aobjetos y recibes §f{1}§a.
+1019¦Missions¦Misiones
+1020¦Usage: §f/pay <player> <money> §7(tax {0} on top)¦Uso: §f/pay <jugador> <dinero> §7(impuesto {0} aparte)
+1021¦Type a valid number, e.g. §f/pay Steve 1000¦Escribe un número válido, ej. §f/pay Steve 1000
+1022¦You can't pay yourself.¦No puedes pagarte a ti mismo.
+1023¦You don't have enough money. You need §f{0} §c({1} + {2} tax {3}).¦No tienes suficiente dinero. Necesitas §f{0} §c({1} + {2} de impuestos {3}).
+1024¦You paid §f{0} §ato §f{1}§a.¦Has pagado §f{0} §aa §f{1}§a.
+1025¦Extra tax paid ({0}): §c{1} §7— total taken: §f{2}¦Impuestos pagados aparte ({0}): §c{1} §7— total descontado: §f{2}
+1026¦You received §f{0} §afrom §f{1}§a.¦Has recibido §f{0} §ade §f{1}§a.
+1028¦Usage: /sellaxe give <player>¦Uso: /sellaxe give <jugador>
+1029¦Player not online.¦El jugador no está conectado.
+1030¦§6✦ §fYou received the §6§lSell Axe§f! It lasts §61 day§f.¦§6✦ §fHas recibido la §6§lSell Axe§f! Dura §61 día§f.
+1031¦Sell Axe given to {0}.¦Sell Axe entregada a {0}.
+1033¦Break a §fchest§7 or a §fbarrel§7:¦Rompe un §fcofre§7 o un §fbarril§7:
+1034¦sells everything inside.¦vende todo lo que hay dentro.
+1035¦The chest §adoesn't break§7.¦El cofre §ano se rompe§7.
+1036¦Expires on §f{0}¦Caduca el §f{0}
+1037¦After 1 day it breaks by itself¦Después de 1 día se rompe solo
+1038¦§6✦ §7Your §6§lSell Axe §7has expired.¦§6✦ §7Tu §6§lSell Axe §7ha caducado.
+1039¦Economy not available.¦Economía no disponible.
+1040¦§6✦ §7Nothing to sell in this chest.¦§6✦ §7Nada que vender en este cofre.
+1041¦§6✦ §fSold §e{0} §fitems for §a{1} §7(tax {2})¦§6✦ §fVendidos §e{0} §fobjetos por §a{1} §7(impuesto {2})
+1042¦Usage: /puff give <player>¦Uso: /puff give <jugador>
+1043¦✦ You received the §f§lPuff§f! §7({0} uses)¦✦ Has recibido la §f§lPuff§f! §7({0} usos)
+1044¦Puff given to {0}.¦Puff entregada a {0}.
+1046¦Hold right click to inhale,¦Mantén clic derecho para aspirar,
+1047¦release to blow the smoke out¦suelta para echar el humo
+1048¦2 quick clicks: make §fO rings¦2 clics rápidos: haz las §fO
+1049¦Hold for 4 seconds: do the §fghost¦Mantén 4 segundos: haz el §fghost
+1050¦Uses left: §f{0}§7/{1}¦Usos restantes: §f{0}§7/{1}
+1051¦Ghost ready! §7Release the click¦¡Ghost listo! §7Suelta el clic
+1052¦Your §fPuff§7 is empty.¦Tu §fPuff§7 se ha acabado.
+1054¦Spider¦Araña
+1056¦Skeleton¦Esqueleto
+1057¦Iron Golem¦Gólem de hierro
+1058¦Doesn't spawn mobs: produces §fthe drops directly§7.¦No genera mobs: produce §fdirectamente los drops§7.
+1059¦Always works, even when you are far away.¦Funciona siempre, aunque estés lejos.
+1060¦Makes about §a{0}§7 per hour.¦Rinde unos §a{0}§7 por hora.
+1061¦Right click the spawner: §fdrops menu¦Clic derecho en el spawner: §fmenú de drops
+1062¦Breaks with any pickaxe.¦Se rompe con cualquier pico.
+1063¦§d✦ §f{0} spawner placed! §7Right click to see the drops.¦§d✦ §fSpawner {0} colocado! §7Clic derecho para ver los drops.
+1064¦This spawner belongs to §f{0}§c.¦Este spawner es de §f{0}§c.
+1065¦§d✦ §fYou took {0}{1}.¦§d✦ §fHas cogido {0}{1}.
+1066¦the spawner ¦el spawner 
+1067¦§d✦ §fNow there are §d{0} §f{1} spawners in this block.¦§d✦ §fAhora hay §d{0} §fspawners {1} en este bloque.
+1069¦« Previous page¦« Página anterior
+1070¦Next page »¦Página siguiente »
+1071¦Spawners: §f{0}¦Spawners: §f{0}
+1072¦{0}: §f{1}§7/hour¦{0}: §f{1}§7/hora
+1073¦Makes: §a{0}§7/hour¦Rinde: §a{0}§7/hora
+1074¦No limit: it stores forever.¦Sin límite: acumula para siempre.
+1075¦Sell all¦Vender todo
+1076¦Collect all¦Recoger todo
+1077¦Puts the drops in your inventory¦Pone los drops en tu inventario
+1078¦The spawner is empty.¦El spawner está vacío.
+1079¦You sold the spawner drops for §f{0}§a. §7(tax {1})¦Has vendido los drops del spawner por §f{0}§a. §7(impuesto {1})
+1080¦Your inventory is full.¦Tienes el inventario lleno.
+1081¦Inventory full: the rest of the drops was sold for §f{0} §7(tax {1})¦Inventario lleno: el resto de los drops se ha vendido por §f{0} §7(impuesto {1})
+1082¦Inventory full: some drops are still in the spawner.¦Inventario lleno: parte de los drops se ha quedado en el spawner.
+1083¦You collected §f{0} §6items.¦Has recogido §f{0} §6objetos.
+1084¦Types: zombie, ragno, creeper, scheletro, golem¦Tipos: zombie, ragno, creeper, scheletro, golem
+1085¦Gave {0} {1} spawners to {2}.¦Dados {0} spawners {1} a {2}.
+1086¦Usage: /spawner give <player> <zombie|ragno|creeper|scheletro|golem> [amount]¦Uso: /spawner give <jugador> <zombie|ragno|creeper|scheletro|golem> [cantidad]
+1093¦Orders are not available: the money plugin is missing.¦Los pedidos no están disponibles: falta el plugin de dinero.
+1094¦ORDERS¦PEDIDOS
+1095¦§e/order §7- see the orders and deliver items to earn money¦§e/order §7- mira los pedidos y entrega objetos para ganar dinero
+1096¦§e/order crea <item> <amount> <price> §7- e.g. §f/order crea sugar_cane 640 10¦§e/order crea <objeto> <cantidad> <precio> §7- ej. §f/order crea sugar_cane 640 10
+1097¦§e/order miei §7- collect the items of your orders or cancel them¦§e/order miei §7- recoge los objetos de tus pedidos o cancélalos
+1098¦Usage: /order crea <item> <amount> <price per 1>  §7(e.g. /order crea bone 1000 15)¦Uso: /order crea <objeto> <cantidad> <precio por 1>  §7(ej. /order crea bone 1000 15)
+1099¦Invalid item: §f{0}§c. Use the English name, e.g. §fsugar_cane§c.¦Objeto no válido: §f{0}§c. Usa el nombre en inglés, ej. §fsugar_cane§c.
+1100¦Invalid amount.¦Cantidad no válida.
+1101¦The amount must be between 1 and 1,000,000.¦La cantidad debe estar entre 1 y 1.000.000.
+1102¦Invalid price. Examples: §f10§c, §f2.5§c, §f1k¦Precio no válido. Ejemplos: §f10§c, §f2.5§c, §f1k
+1103¦You can have at most {0} open orders.¦Puedes tener como máximo {0} pedidos abiertos.
+1104¦You don't have enough money: you need §f{0}§c.¦No tienes suficiente dinero: necesitas §f{0}§c.
+1105¦§d✦ §aOrder created: §f{0}x {1} §aat §f{2} §aeach. §7(total {3} set aside)¦§d✦ §aPedido creado: §f{0}x {1} §aa §f{2} §acada uno. §7(total {3} reservado)
+1106¦Orders §8({0}1/{1})¦Pedidos §8({0}1/{1})
+1107¦From: §f{0}¦De: §f{0}
+1108¦Pays: §a{0} §7per 1¦Paga: §a{0} §7por 1
+1109¦Delivered: §f{0}§7/§f{1}¦Entregados: §f{0}§7/§f{1}
+1110¦Maximum earnings: §a{0}¦Ganancia máxima: §a{0}
+1111¦(this is your order)¦(es un pedido tuyo)
+1112¦Click to deliver!¦¡Clic para entregar!
+1113¦Previous page¦Página anterior
+1114¦How to create an order¦Cómo crear un pedido
+1115¦Type:¦Escribe:
+1116¦/order crea <item> <amount> <price>¦/order crea <objeto> <cantidad> <precio>
+1117¦e.g. §f/order crea bone 1000 15¦ej. §f/order crea bone 1000 15
+1118¦The money is set aside right away.¦El dinero se reserva enseguida.
+1119¦Whoever delivers is paid instantly.¦Quien entrega cobra al instante.
+1120¦My orders¦Mis pedidos
+1121¦Collect the items or cancel¦Recoge los objetos o cancela
+1122¦Next page¦Página siguiente
+1123¦✔ Complete¦✔ Completo
+1124¦Price: §a{0} §7per 1¦Precio: §a{0} §7por 1
+1125¦To collect: §f{0}¦Por recoger: §f{0}
+1126¦Left click: §fcollect the items¦Clic izquierdo: §frecoge los objetos
+1127¦Right click: §fcancel (you get back {0})¦Clic derecho: §fcancela (te devuelvo {0})
+1128¦You have no orders¦No tienes pedidos
+1129¦Back to orders¦Volver a los pedidos
+1130¦There is nothing to collect in this order.¦No hay nada que recoger en este pedido.
+1131¦Inventory full! The rest stays in the order.¦¡Inventario lleno! El resto se queda en el pedido.
+1132¦You collected §f{0}x {1}§a.¦Has recogido §f{0}x {1}§a.
+1133¦Order finished and removed.¦Pedido terminado y eliminado.
+1134¦Order cancelled. You got back §f{0}§e.¦Pedido cancelado. Te he devuelto §f{0}§e.
+1135¦You can't deliver to your own order.¦No puedes entregar en tu propio pedido.
+1136¦Deliver {0} §8({1})¦Entrega {0} §8({1})
+1137¦Put in §f{0} §7and close the menu. Pays §a{1} §7per 1 (§f{2} §7left).¦Pon dentro §f{0} §7y cierra el menú. Paga §a{1} §7por 1 (faltan §f{2}§7).
+1138¦This order no longer exists.¦Este pedido ya no existe.
+1139¦§d✦ §aYou delivered §f{0}x {1} §ato §f{2} §aand earned §f{3}§a!¦§d✦ §aHas entregado §f{0}x {1} §aa §f{2} §ay has ganado §f{3}§a!
+1140¦§d✦ §f{0} §7delivered §f{1}x {2} §7to your order. Collect them with §f/order miei§7.¦§d✦ §f{0} §7ha entregado §f{1}x {2} §7en tu pedido. Recógelos con §f/order miei§7.
+1141¦✔ Your order of {0} is complete!¦✔ ¡Tu pedido de {0} está completo!
+1142¦Items that were not needed were given back to you.¦Los objetos que no hacían falta se te han devuelto.
+1149¦Amount: §f{0}¦Cantidad: §f{0}
+1151¦REMOVE ITEMS¦QUITA OBJETOS
+1152¦ENCHANTED ITEMS¦OBJETOS ENCANTADOS
+1153¦§a§l+ §aAdd¦§a§l+ §aAñadir
+1154¦Click: remove¦Clic: quitar
+1155¦Left buy · Right edit¦Izquierdo comprar · Derecho editar
+1156¦Done¦Listo
+1157¦Remove items¦Quitar objetos
+1158¦Remove all¦Quitar todos
+1159¦« Shop¦« Tienda
+1160¦Armor¦Armaduras
+1161¦Weapons¦Armas
+1162¦Tools¦Herramientas
+1163¦Other¦Otros
+1164¦Add to the kit¦Añadir al kit
+1165¦Choose¦Elegir
+1166¦Search¦Buscar
+1167¦Type the name in chat¦Escribe el nombre en el chat
+1168¦Search: {0}¦Buscar: {0}
+1169¦each¦cada uno
+1170¦Nothing found¦No se ha encontrado nada
+1171¦Not with {0}¦No con {0}
+1172¦Left + · Right -¦Izquierdo + · Derecho -
+1174¦none¦ninguno
+1175¦Put in the kit¦Poner en el kit
+1176¦Save¦Guardar
+1177¦No trim¦Sin trim
+1178¦Trim material¦Material del trim
+1179¦YOUR KITS¦TUS KITS
+1180¦§a§l+ §aNew kit¦§a§l+ §aNuevo kit
+1181¦{0} §8· {1} items¦{0} §8· {1} objetos
+1183¦Click one of your items: it copies it here¦Clic en un objeto tuyo: lo copia aquí
+1184¦Delete kit¦Eliminar kit
+1185¦§cThe kit is empty.¦§cEl kit está vacío.
+1186¦§cThere is an item that can't be bought right now.¦§cHay un objeto que ahora no se puede comprar.
+1190¦§cI couldn't create it. You got your money back.¦§cNo he podido crearlo. Te he devuelto el dinero.
+1192¦§aKit bought! You paid §f{1}§a.¦§a¡Kit comprado! Has pagado §f{1}§a.
+1193¦{0} §8(type annulla to exit)¦{0} §8(escribe annulla para salir)
+1194¦Type the kit name¦Escribe el nombre del kit
+1195¦Type what you are looking for¦Escribe lo que buscas
+1196¦§7Item removed.¦§7Objeto quitado.
+1197¦§cDoesn't go together with {1}.¦§cNo es compatible con {1}.
+1199¦Kit deleted.¦Kit eliminado.
+1200¦§aKit saved.¦§aKit guardado.
+1201¦§cThis item can't be copied.¦§cEste objeto no se puede copiar.
+1202¦§cThis item is not in the shop.¦§cEste objeto no está en la tienda.
+1203¦§cThe kit is full.¦§cEl kit está lleno.
+1204¦§cAll your slots are full.¦§cTienes todos los huecos llenos.
+1205¦§aSaved.¦§aGuardado.
+1213¦§cThis item can't be bought right now.¦§cEste objeto ahora no se puede comprar.
+1214¦§cYou need §f{1} §cfree inventory slots.¦§cNecesitas §f{1} §chuecos libres en el inventario.
+1217¦§aBought! You paid §f{1}§a.¦§a¡Comprado! Has pagado §f{1}§a.
+1221¦Aim at a block and use the rod:¦Apunta a un bloque y usa la caña:
+1222¦§ccircles of TNT §7fall from the sky.¦del cielo caen §ccírculos de TNT§7.
+1223¦Single use¦Un solo uso
+1224¦§68 TNT§7 arrive instantly at that spot.¦llegan al instante §68 TNT§7 a ese punto.
+1225¦Usage: /orbital give <player> [mini]¦Uso: /orbital give <jugador> [mini]
+1226¦§6✦ §fYou received a §6§lMini Orbital§f! Aim and use the rod.¦§6✦ §fHas recibido un §6§lMini Orbital§f! Apunta y usa la caña.
+1227¦Mini Orbital given to {0}.¦Mini Orbital entregado a {0}.
+1228¦§c✦ §fYou received an §c§lOrbital Cannon§f! Aim and use the rod.¦§c✦ §fHas recibido un §c§lOrbital Cannon§f! Apunta y usa la caña.
+1229¦Orbital Cannon given to {0}.¦Orbital Cannon entregado a {0}.
+1230¦Aim at a block (max {0} blocks).¦Apunta a un bloque (máximo {0} bloques).
+1233¦§c§lOrbital Cannon §7incoming...¦§c§lOrbital Cannon §7en camino...
+1234¦Usage: /poptotem <player>¦Uso: /poptotem <jugador>
+1235¦Test already running.¦Prueba ya en curso.
+1236¦{0} has no totem in hand: test cancelled (I won't kill them).¦{0} no tiene un tótem en la mano: prueba cancelada (no lo mato).
+1237¦The totem did not work (they died).¦El tótem no ha funcionado (ha muerto).
+1238¦left during the test.¦ha salido durante la prueba.
+1239¦didn't put the totem back within 2 seconds §7(normal).¦no ha vuelto a poner el tótem en 2 segundos §7(normal).
+1241¦ALMOST CERTAINLY AUTO TOTEM §7- put back in {0} §7without opening the inventory¦CASI SEGURO AUTO TÓTEM §7- repuesto en {0} §7sin abrir el inventario
+1242¦suspicious §7- put back in {0}{1}¦sospechoso §7- repuesto en {0}{1}
+1243¦§7(opened the inventory)¦§7(ha abierto el inventario)
+1244¦normal §7- put back in {0}¦normal §7- repuesto en {0}
+1247¦[PopTotem] §7Totem popped on §f{0}§7, checking...¦[PopTotem] §7Tótem activado a §f{0}§7, comprobando...
+1250¦Type §d/rtp§7, §d/rtp nether §7or §d/rtp end¦Escribe §d/rtp§7, §d/rtp nether §7o §d/rtp end
+1251¦§cYou are already about to leave.¦§cYa estás a punto de partir.
+1252¦§cYou left the queue.¦§cHas salido de la cola.
+1253¦§aYou are in the queue! §7Waiting for another player. §8(/rtpq to leave)¦§a¡Estás en la cola! §7Esperando a otro jugador. §8(/rtpq para salir)
+1254¦§f{1} §7is looking for an opponent! Type §d/rtpq¦§f{1} §7busca un rival! Escribe §d/rtpq
+1255¦You died.¦Has muerto.
+1256¦You must be in survival.¦Tienes que estar en supervivencia.
+1257¦You can't do that during a duel.¦No puedes hacerlo durante un duelo.
+1258¦§cYou left the queue: {1}¦§cHas salido de la cola: {1}
+1259¦§aFound: §f{1}§a! §7Looking for a place...¦§aEncontrado: §f{1}§a! §7Buscando un lugar...
+1260¦I didn't find a safe place, try again.¦No he encontrado un lugar seguro, inténtalo de nuevo.
+1261¦The world is too small.¦El mundo es demasiado pequeño.
+1262¦§7Leaving in §d{1}¦§7Sales en §d{1}
+1263¦§aYou have arrived! §7Your opponent is §f{1}§7, 20 blocks away from you.¦§a¡Habéis llegado! §7Tu rival es §f{1}§7, a 20 bloques de ti.
+1264¦§cCancelled: {1}¦§cCancelado: {1}
+1265¦§eThe other player can't leave anymore: §7you are first in the queue again.¦§eEl otro ya no puede salir: §7vuelves a ser el primero de la cola.
+1267¦You are already about to leave with /rtpq.¦Ya estás a punto de partir con /rtpq.
+1268¦§cThis world doesn't exist.¦§cEste mundo no existe.
+1269¦§cI'm already looking for a place.¦§cYa estoy buscando un lugar.
+1270¦Looking for a safe place...¦Buscando un lugar seguro...
+1271¦§cCancelled: you are in combat.¦§cCancelado: estás en combate.
+1272¦§aArrived! §7X §f{1} §7Y §f{2} §7Z §f{3}¦§a¡Has llegado! §7X §f{1} §7Y §f{2} §7Z §f{3}
+1279¦Ranks reloaded ({0}).¦Rangos recargados ({0}).
+1280¦Usage: /ruoli set <player> <rank>¦Uso: /ruoli set <jugador> <rango>
+1281¦Rank doesn't exist. Ranks: {0}¦El rango no existe. Rangos: {0}
+1282¦{0} is now {1}¦{0} ahora es {1}
+1283¦Usage: /ruoli togli <player>¦Uso: /ruoli togli <jugador>
+1284¦Rank removed from {0}¦Rango quitado a {0}
+1285¦Usage: /ruoli grado <name> <color e.g. &4&l> <tag>¦Uso: /ruoli grado <nombre> <color ej. &4&l> <tag>
+1286¦Rank saved: {0}¦Rango guardado: {0}
+1287¦Ranks: {0}¦Rangos: {0}
+1288¦Usage: /ruoli set|togli|grado|lista|reload¦Uso: /ruoli set|togli|grado|lista|reload
+1289¦✦ {0} §7- time left: {1}{2}¦✦ {0} §7- tiempo restante: {1}{2}
+1290¦Usage: /shardpickaxe give <player> <3|5|axe>¦Uso: /shardpickaxe give <jugador> <3|5|axe>
+1291¦§d✦ §fYou received {0} §d§l{1}§f! Lasts §d3 days§f.¦§d✦ §fHas recibido {0} §d§l{1}§f! Dura §d3 días§f.
+1292¦Given: {0} to {1}.¦Entregado: {0} a {1}.
+1295¦Cuts down §dthe whole tree §7in one hit¦Tala §dtodo el árbol §7de un golpe
+1296¦Digs §d{0}x{1} §7blocks at a time¦Excava §d{0}x{1} §7bloques a la vez
+1297¦Time left: {0}{1}¦Tiempo restante: {0}{1}
+1298¦After 3 days it breaks by itself¦Después de 3 días se rompe sola
+1299¦After 3 days it breaks by itself¦Después de 3 días se rompe solo
+1300¦§d✦ §7Your §d§lShard Axe §7has expired and shattered.¦§d✦ §7Tu §d§lShard Axe §7ha caducado y se ha hecho pedazos.
+1301¦§d✦ §7Your §d§lShard Pickaxe §7has expired and shattered.¦§d✦ §7Tu §d§lShard Pickaxe §7ha caducado y se ha hecho pedazos.
+1303¦§cI'm already working, wait.¦§cYa estoy trabajando, espera.
+1304¦§cI can't find the End.¦§cNo encuentro el End.
+1305¦§c{1} is on the island: §7they must leave first, or they will be stuck inside the blocks.¦§c{1} está en la isla: §7tiene que salir antes, si no se queda dentro de los bloques.
+1306¦Starting, it takes about a minute. Don't enter the End.¦Empiezo, tarda más o menos un minuto. No entres en el End.
+1309¦{1}% done¦Hecho el {1}%
+1311¦§cI stopped: {1} §7(put it back with /sistemaend annulla)¦§cMe he parado: {1} §7(déjalo como estaba con /sistemaend annulla)
+1312¦§aIsland rebuilt! §7Blocks changed: §f{1}¦§a¡Isla rehecha! §7Bloques cambiados: §f{1}
+1314¦§eI left {1} chests or similar, so the stuff inside isn't lost:¦§eHe dejado {1} cofres o similares, para no perder lo de dentro:
+1316¦If you don't like it: §f/sistemaend annulla¦Si no te gusta: §f/sistemaend annulla
+1317¦§cThere is nothing to undo.¦§cNo hay nada que deshacer.
+1318¦Putting everything back...¦Dejándolo todo como estaba...
+1319¦§aRestored.¦§aTodo como estaba.
+1320¦Creative and spectator are disabled for everyone, even ops.¦Creativo y espectador están desactivados para todos, también para los op.
+1322¦{0} not found.¦{0} no encontrado.
+1325¦§a§lSUSPECT §7No suspects right now.¦§a§lSUSPECT §7Ningún sospechoso por ahora.
+1326¦Suspects ({0})¦Sospechosos ({0})
+1327¦Time: §e{0}¦Hora: §e{0}
+1328¦▶ Click to go to them¦▶ Clic para ir con él
+1329¦Offline now¦Ahora está desconectado
+1330¦No longer in the list.¦Ya no está en la lista.
+1331¦You can go there only in vanish. Type §f/vanish§c first.¦Solo puedes ir en vanish. Escribe antes §f/vanish§c.
+1332¦{0} §7is offline now, stays in the list.¦{0} §7ahora está desconectado, se queda en la lista.
+1333¦Teleport failed.¦El teletransporte ha fallado.
+1334¦§a§lSUSPECT §7You are at §f{0}§7. Removed from the list.¦§a§lSUSPECT §7Estás con §f{0}§7. Quitado de la lista.
+1343¦X-ray §8- §7{0} veins of {1} with only {2} blocks mined¦X-ray §8- §7{0} vetas de {1} con solo {2} bloques picados
+1344¦Only players can use /team.¦Solo los jugadores pueden usar /team.
+1345¦You are not in a team.¦No estás en un equipo.
+1346¦Team not found.¦Equipo no encontrado.
+1348¦§e/team crea <name> §7- create a team¦§e/team crea <nombre> §7- crea un equipo
+1349¦§e/team entra <team> §7- ask the leader to join¦§e/team entra <equipo> §7- pide al líder entrar
+1350¦§e/team invita <player> §7- invite someone¦§e/team invita <jugador> §7- invita a alguien
+1351¦§e/team accetta §7- join the team that invited you¦§e/team accetta §7- entra en el equipo que te ha invitado
+1352¦§e/team info [team] §7- team members¦§e/team info [equipo] §7- miembros del equipo
+1353¦§e/team lista §7- all teams¦§e/team lista §7- todos los equipos
+1354¦§e/tc <message> §7- write only to your team¦§e/tc <mensaje> §7- escribe solo a tu equipo
+1355¦§e/team esci §7- leave the team¦§e/team esci §7- deja el equipo
+1356¦Leader: §e/team accetta <player>, /team rifiuta <player>, /team colore, /team caccia, /team capo, /team sciogli¦Líder: §e/team accetta <jugador>, /team rifiuta <jugador>, /team colore, /team caccia, /team capo, /team sciogli
+1357¦Careful: you can hit each other even in the same team. Max §f{0} §7players.¦Cuidado: también en el mismo equipo os podéis golpear. Máximo §f{0} §7jugadores.
+1358¦§cYou are already in a team. Leave first with §f/team esci§c.¦§cYa estás en un equipo. Sal antes con §f/team esci§c.
+1359¦§eUsage: /team crea <name>¦§eUso: /team crea <nombre>
+1360¦§cThe name must have 3 to 12 letters or numbers (no spaces).¦§cEl nombre debe tener de 3 a 12 letras o números (sin espacios).
+1361¦§cA team with this name already exists.¦§cYa existe un equipo con este nombre.
+1362¦§aYou created the team {1}§a! Change color with §f/team colore§a. Invite friends with §f/team invita <player>§a.¦§aHas creado el equipo {1}§a! Cambia el color con §f/team colore§a. Invita a tus amigos con §f/team invita <jugador>§a.
+1363¦§cOnly the leader can invite.¦§cSolo el líder puede invitar.
+1364¦§eUsage: /team invita <player>¦§eUso: /team invita <jugador>
+1365¦§c{1} is already in a team.¦§c{1} ya está en un equipo.
+1366¦§cThe team is full ({1}).¦§cEl equipo está lleno ({1}).
+1367¦§aInvite sent to §f{1}§a.¦§aInvitación enviada a §f{1}§a.
+1368¦§e{1} §7invites you to the team §b{2}§7.¦§e{1} §7te invita al equipo §b{2}§7.
+1369¦§7Type §a/team accetta §7to join or §c/team rifiuta§7. It expires in 5 minutes.¦§7Escribe §a/team accetta §7para entrar o §c/team rifiuta§7. Caduca en 5 minutos.
+1370¦§cYou are already in a team.¦§cYa estás en un equipo.
+1371¦§eUsage: /team entra <team>¦§eUso: /team entra <equipo>
+1372¦§cThe team is full.¦§cEl equipo está lleno.
+1373¦§cThe leader of team §b{1} §cis not online. Try again when they are.¦§cEl líder del equipo §b{1} §cno está conectado. Inténtalo cuando esté.
+1374¦§aRequest sent to the leader of {1}§a. Wait for them to accept.¦§aPetición enviada al líder de {1}§a. Espera a que la acepte.
+1375¦§e{1} §7wants to join your team.¦§e{1} §7quiere entrar en tu equipo.
+1376¦§7Type §a/team accetta {1} §7or §c/team rifiuta {2}§7. It expires in 5 minutes.¦§7Escribe §a/team accetta {1} §7o §c/team rifiuta {2}§7. Caduca en 5 minutos.
+1377¦§c{1} did not ask to join.¦§c{1} no ha pedido entrar.
+1378¦§7Request from §f{1} §7declined.¦§7Petición de §f{1} §7rechazada.
+1379¦§cThe leader of {1} §cdeclined your request.¦§cEl líder de {1} §cha rechazado tu petición.
+1380¦§cOnly the leader can change the color.¦§cSolo el líder puede cambiar el color.
+1381¦§eUsage: /team colore <color> §7- colors: {1}¦§eUso: /team colore <color> §7- colores: {1}
+1382¦§7New team color: {1}¦§7Nuevo color del equipo: {1}
+1383¦§c{1} has no valid request (or is not online).¦§c{1} no tiene una petición válida (o no está conectado).
+1384¦§a{1} §7joined the team!¦§a{1} §7ha entrado en el equipo!
+1385¦§cYou have no valid invites.¦§cNo tienes invitaciones válidas.
+1386¦§cYou don't have an invite from that team.¦§cNo tienes una invitación de ese equipo.
+1387¦§cThat team no longer exists.¦§cEse equipo ya no existe.
+1388¦§cYou are the leader. First pass the lead with §f/team capo <player>§c or §f/team sciogli§c.¦§cEres el líder. Antes pasa el liderazgo con §f/team capo <jugador>§c o §f/team sciogli§c.
+1389¦§7You left the team §b{1}§7.¦§7Has salido del equipo §b{1}§7.
+1390¦§c{1} §7left the team.¦§c{1} §7ha salido del equipo.
+1391¦§cOnly the leader can kick.¦§cSolo el líder puede expulsar.
+1392¦§eUsage: /team caccia <player>¦§eUso: /team caccia <jugador>
+1393¦§c{1} is not in your team.¦§c{1} no está en tu equipo.
+1394¦§cYou can't kick yourself.¦§cNo puedes expulsarte a ti mismo.
+1395¦§c{1} §7was kicked from the team.¦§c{1} §7ha sido expulsado del equipo.
+1396¦§cYou were kicked from the team §b{1}§c.¦§cTe han expulsado del equipo §b{1}§c.
+1397¦§cOnly the leader can disband the team.¦§cSolo el líder puede disolver el equipo.
+1398¦§eAre you sure? Type §f/team sciogli conferma §eto delete the team.¦§e¿Seguro? Escribe §f/team sciogli conferma §epara eliminar el equipo.
+1399¦§cThe team §b{1} §chas been disbanded.¦§cEl equipo §b{1} §cse ha disuelto.
+1400¦§cOnly the leader can do that.¦§cSolo el líder puede hacerlo.
+1401¦§eUsage: /team capo <player>¦§eUso: /team capo <jugador>
+1402¦§e{1} §7is the new team leader!¦§e{1} §7es el nuevo líder del equipo!
+1403¦⚑ Team {0} §7({1}/{2})¦⚑ Equipo {0} §7({1}/{2})
+1404¦Members: {0}¦Miembros: {0}
+1405¦● online §8● offline §e★ leader¦● conectado §8● desconectado §e★ líder
+1406¦⚑ SERVER TEAMS ⚑¦⚑ EQUIPOS DEL SERVIDOR ⚑
+1407¦No teams. Create one with §f/team crea <name>¦No hay equipos. Crea uno con §f/team crea <nombre>
+1408¦{0} §7- {1} members §8(§a{2} online§8) §7leader: §e{3}¦{0} §7- {1} miembros §8(§a{2} conectados§8) §7líder: §e{3}
+1409¦§eUsage: /tc <message>¦§eUso: /tc <mensaje>
+1415¦Discord linked! Your team will show there too.¦¡Discord vinculado! Tu equipo se verá también allí.
+1430¦Only players can use this.¦Solo los jugadores pueden usarlo.
+1431¦§cNot active yet. Tell the staff.¦§cTodavía no está activo. Avisa al staff.
+1432¦Discord unlinked.¦Discord desvinculado.
+1433¦You had not linked Discord.¦No tenías Discord vinculado.
+1434¦§aYou are already linked. §7To change account: §f/scollega¦§aYa estás vinculado. §7Para cambiar de cuenta: §f/scollega
+1435¦§7Your code is §e§l{1}¦§7Tu código es §e§l{1}
+1436¦§7Write it in the §f#collega §7channel of our Discord within 10 minutes: §b{1}¦§7Escríbelo en el canal §f#collega §7de nuestro Discord en 10 minutos: §b{1}
+1437¦§cDon't give it to anyone.¦§cNo se lo des a nadie.
+1439¦◆ There is {0} there: move a bit.¦◆ Ahí hay {0}: muévete un poco.
+1440¦bedrock¦bedrock
+1441¦a chest or similar¦un cofre o similar
+1442¦◆ §7Trap ancient debris placed 4 blocks in front of you §8({0} {1} {2})¦◆ §7Ancient debris trampa puestos a 4 bloques delante de ti §8({0} {1} {2})
+1443¦◆ §7Trap diamonds placed 4 blocks in front of you §8({0} {1} {2})¦◆ §7Diamantes trampa puestos a 4 bloques delante de ti §8({0} {1} {2})
+1444¦Usage: §f{0} [radius] §7(5 to 100, default 40)¦Uso: §f{0} [radio] §7(de 5 a 100, normal 40)
+1445¦◆ §7Removed §f{0} §7fake blocks of {1} (2x2) within §f{2} §7blocks of you.¦◆ §7Quitados §f{0} §7bloques de {1} falsos (2x2) a menos de §f{2} §7bloques de ti.
+1446¦◆ §7X-ray §coff§7.¦◆ §7X-ray §cdesactivado§7.
+1447¦◆ §7X-ray §aon§7: the stone around you (radius {0}) is glass, only for you. Type §f/xray §7again to turn it off.¦◆ §7X-ray §aactivado§7: la piedra a tu alrededor (radio {0}) es cristal, solo para ti. Escribe §f/xray §7otra vez para apagarlo.
+1449¦WE HAVE MOVED!\n\n§fThe server is now called:\n§e§l{0}\n\n§7Change the address in your server list and rejoin.\n§7The world and your stuff are the same!¦¡NOS HEMOS MUDADO!\n\n§fEl servidor ahora se llama:\n§e§l{0}\n\n§7Cambia la dirección en tu lista de servidores y vuelve a entrar.\n§7¡El mundo y tus cosas son los mismos!
+1450¦WE HAVE MOVED! §7New IP:\n§e§l{0}¦¡NOS HEMOS MUDADO! §7Nueva IP:\n§e§l{0}
+1451¦VANISH ON §7- you are invisible and in spectator. Type §f/vanish §7again to come back.¦VANISH ON §7- eres invisible y estás en espectador. Escribe §f/vanish §7otra vez para volver.
+1452¦VANISH OFF §7- you are visible again.¦VANISH OFF §7- vuelves a ser visible.
+1454¦§7is visible again.¦§7vuelve a ser visible.
+1455¦§7went into vanish.¦§7ha entrado en vanish.
+1456¦You can use §f/{0} §conly in vanish. Type §f/vanish§c first.¦Solo puedes usar §f/{0} §cen vanish. Escribe antes §f/vanish§c.
+1457¦VANISH §7- you are still invisible. Type §f/vanish §7to become visible.¦VANISH §7- sigues siendo invisible. Escribe §f/vanish §7para volver a ser visible.
+1463¦§cThe zone is almost ready, try again soon.¦§cLa zona está casi lista, inténtalo en un rato.
+1464¦§cYou can't during a duel.¦§cNo puedes durante un duelo.
+1465¦Welcome to the AFK zone! You get §a$20k §7here every hour.¦¡Bienvenido a la zona AFK! Aquí ganas §a$20k §7cada hora.
+1466¦To go back where you were: §e/afk¦Para volver donde estabas: §e/afk
+1467¦Welcome back! Your time is still saved.¦¡Bienvenido de nuevo! Tu tiempo sigue guardado.
+1468¦Only one account per connection gets the money¦Solo una cuenta por conexión recibe el dinero
+1469¦§6☀ §7Next §a$20k §7in §f{0}¦§6☀ §7Próximos §a$20k §7en §f{0}
+1471¦§a+$20k §7for one hour in the AFK zone!¦§a+$20k §7por una hora en la zona AFK!
+1473¦AFK zone¦zona afk
+1474¦§cYou can't set a home here.¦§cAquí no puedes poner una casa.
+108¦There is a container or bedrock on the ground: move a bit.¦En el suelo hay un contenedor o bedrock: muévete un poco.
+109¦Not enough space: in front of you you need 12 blocks wide, 9 deep and 6 high free. §7(blocked by: {0} at {1} {2} {3})¦No hay espacio: delante de ti hacen falta 12 bloques de ancho, 9 de fondo y 6 de alto libres. §7(bloquea: {0} en {1} {2} {3})
+110¦Auto regear ready! §7Follow the signs for the shulkers, the armor pieces go in the 4 dispensers.¦¡Auto regear listo! §7Sigue los carteles para las shulkers, las piezas de armadura en los 4 dispensadores.

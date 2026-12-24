@@ -1,0 +1,322 @@
+420¦§cYou have no pending challenges.¦§cNo tienes retos pendientes.
+421¦§cYou have more than one challenge. Type §f/duel accetta <name>§c.¦§cTienes varios retos. Escribe §f/duel accetta <nombre>§c.
+422¦§cNo challenge from §f{1}§c.¦§cNo hay ningún reto de §f{1}§c.
+423¦Challenge declined.¦Reto rechazado.
+424¦§e{1} §cdeclined the challenge.¦§e{1} §cha rechazado el reto.
+425¦§cWhoever challenged you is no longer online.¦§cQuien te retó ya no está conectado.
+426¦§cA player from your team is no longer online.¦§cUn jugador de tu equipo ya no está conectado.
+427¦§cOne of you is already in a duel.¦§cUno de vosotros ya está en un duelo.
+428¦§cThe duel world is not available.¦§cEl mundo de los duelos no está disponible.
+429¦is about to start a duel¦está a punto de empezar un duelo
+430¦§cDuel cancelled: §f{1} {2}§c.¦§cDuelo cancelado: §f{1} {2}§c.
+431¦§cBets are not available.¦§cLas apuestas no están disponibles.
+432¦§cYou don't have enough money: you need §f{1}§c.¦§cNo tienes suficiente dinero: necesitas §f{1}§c.
+433¦§e{1} §cdoesn't have enough money for the bet.¦§e{1} §cno tiene suficiente dinero para la apuesta.
+434¦§e{1} §cno longer has enough money.¦§e{1} §cya no tiene suficiente dinero.
+435¦§cYou no longer have enough money for this bet.¦§cYa no tienes suficiente dinero para esta apuesta.
+436¦§cAll arenas are busy, try again soon.¦§cTodas las arenas están ocupadas, inténtalo en un rato.
+437¦§cYou are not in a duel.¦§cNo estás en un duelo.
+438¦{0} gave up¦{0} se ha rendido
+439¦You left the 2v2 queue.¦Has salido de la cola 2v2.
+440¦§72v2 queue: §f{1}/4¦§7Cola 2v2: §f{1}/4
+441¦§cOnly the party leader can join the queue.¦§cSolo el líder de la party puede entrar en la cola.
+442¦§72v2 queue: §f{1}/4§7. Keep playing meanwhile, §f/duel 2v2 §7to leave.¦§7Cola 2v2: §f{1}/4§7. Mientras tanto juega normal, §f/duel 2v2 §7para salir.
+443¦§e{1} §7is looking for a §c2v2 §7({2}/4) ¦§e{1} §7busca un §c2v2 §7({2}/4) 
+445¦§a2v2 found! §e{1} §7against §e{2} §7- kit §f{3}¦§a¡2v2 encontrado! §e{1} §7contra §e{2} §7- kit §f{3}
+448¦§aChallenge accepted! §7Preparing the arena...¦§a¡Reto aceptado! §7Preparando la arena...
+449¦left¦ha salido
+450¦died¦ha muerto
+451¦is already in a duel¦ya está en un duelo
+452¦is in combat¦está en combate
+453¦{0} no longer has the money¦{0} ya no tiene el dinero
+454¦§cDuel cancelled: §f{1}§c.¦§cDuelo cancelado: §f{1}§c.
+455¦§cError saving the inventory, duel cancelled.¦§cError al guardar el inventario, duelo cancelado.
+456¦§cTeleport blocked, duel cancelled.¦§cTeletransporte bloqueado, duelo cancelado.
+457¦§7- prize §a{0}¦§7- en juego §a{0}
+458¦Duel §f{1}{2} §7against §e{3}{4}¦Duelo §f{1}{2} §7contra §e{3}{4}
+459¦§7The team that eliminates all opponents wins. §eCareful: teammates can hurt each other with explosions and arrows!¦§7Gana el equipo que elimine a todos los rivales. §eCuidado: ¡los compañeros se pueden dar con explosiones y flechas!
+460¦§eThe first to land §f100 hits §ewins! Infinite health.¦§eGana el primero que dé §f100 golpes§e! Vida infinita.
+461¦§eBreak the enemy bed! While you have a bed you respawn. Maximum bridge height: §f25 blocks §eabove spawn.¦§e¡Rompe la cama enemiga! Mientras tengas cama, reapareces. Altura máxima de los puentes: §f25 bloques §esobre el spawn.
+462¦§eNo natural regeneration: only golden apples!¦§eSin regeneración natural: ¡solo manzanas doradas!
+463¦§eRight click with the soup in hand: §f+3.5 hearts §einstantly! No natural regeneration.¦§eClic derecho con la sopa en la mano: §f+3,5 corazones §eal instante! Sin regeneración natural.
+464¦§ePush your opponent off the platform! Whoever falls loses.¦§e¡Empuja al rival fuera de la plataforma! Quien cae pierde.
+465¦§eBuild a bridge and enter your opponent's §fportal§e! The wool disappears after 3 seconds. If you fall you respawn right away.¦§eHaz el puente y entra en el §fportal §edel rival! La lana desaparece a los 3 segundos. Si caes reapareces enseguida.
+466¦§eCross the 1x20 bridge and enter your opponent's §fportal§e! First to §f3 points §ewins. You have §f2 stacks of blocks §eand §f3 golden apples §ethat heal you fully. Bow: 1 shot every 3 seconds.¦§eCruza el puente 1x20 y entra en el §fportal §edel rival! Quien marque §f3 puntos §egana. Tienes §f2 stacks de bloques §ey §f3 manzanas doradas §eque te curan del todo. Arco: 1 tiro cada 3 segundos.
+467¦§e1.8 combos: no hit cooldown! While you have armor you take very little damage: break your opponent's armor and kill them.¦§eCombos 1.8: ¡sin recarga de golpes! Mientras tengas armadura recibes poquísimo daño: rómpesela al rival y mátalo.
+468¦§eThe axe breaks the shield: use it to open your opponent's defense!¦§eEl hacha rompe el escudo: ¡úsala para abrir la defensa del rival!
+469¦§eAim at your opponent and use the rod: §f8 TNT §einstantly! Inventory full of totems, 1s cooldown: the killer wins.¦§eApunta al rival y usa la caña: §f8 TNT §eal instante! Inventario lleno de tótems, recarga 1s: gana quien mate.
+470¦§7With the sword in hand: §fright click §7= block (you stop the hits).¦§7Con la espada en la mano: §fclic derecho §7= defensa (bloqueas los golpes).
+471¦Get ready...¦Prepárate...
+472¦GO!¦¡YA!
+473¦Hits: ¦Golpes: 
+474¦§e{1} seconds left! Then it's a draw.¦§e¡Quedan {1} segundos! Luego es empate.
+475¦time's up¦se acabó el tiempo
+476¦YOU DIED!¦¡HAS MUERTO!
+477¦Your bed is still there: you respawn¦Tu cama sigue ahí: reapareces
+478¦§aYou killed §e{1}§a! But they still have their bed.¦§aHas matado a §e{1}§a! Pero todavía tiene la cama.
+479¦§c☠ §e{1} §7is out of the duel §8({2})¦§c☠ §e{1} §7está fuera del duelo §8({2})
+480¦DRAW¦EMPATE
+481¦§eDraw ({1}).{2}¦§eEmpate ({1}).{2}
+482¦You got back §a{0}§e.¦Se te ha devuelto §a{0}§e.
+483¦VICTORY!¦¡VICTORIA!
+484¦You won §a{0}¦Has ganado §a{0}
+485¦§6🔥 Streak of §f{1} §6wins in a row!¦§6🔥 Racha de §f{1} §6victorias seguidas!
+487¦§e{1}{2}{3} §7in a duel §f{4}{5}{6}§7!¦§e{1}{2}{3} §7en un duelo §f{4}{5}{6}§7!
+488¦beat¦han vencido a
+489¦beat¦ha vencido a
+490¦and wins §a{0}¦y gana §a{0}
+491¦The duel is over.¦El duelo ha terminado.
+492¦YOU LOST¦HAS PERDIDO
+493¦YOU GOT MOGGED¦TE HAN MOGGEADO
+494¦§cYou are not training.¦§cNo estás entrenando.
+495¦§7You are already training. Type §f/train leave §7to exit.¦§7Ya estás entrenando. Escribe §f/train leave §7para salir.
+496¦§cFinish the duel first.¦§cTermina primero el duelo.
+497¦§cYou are in combat.¦§cEstás en combate.
+498¦Training¦Entrenamiento
+499¦§cWait, I'm already preparing an arena.¦§cEspera, ya estoy preparando una arena.
+500¦§cWait {1}1s.¦§cEspera {1}1s.
+501¦§7Preparing the arena...¦§7Preparando la arena...
+502¦is watching a duel¦está mirando un duelo
+503¦§cTraining cancelled.¦§cEntrenamiento cancelado.
+504¦§cError saving the inventory, training cancelled.¦§cError al guardar el inventario, entrenamiento cancelado.
+505¦§cTeleport blocked.¦§cTeletransporte bloqueado.
+506¦TRAINING¦ENTRENAMIENTO
+507¦§aTraining §f{1}§a: the dummy never dies and tells you how much damage you deal.¦§aEntrenamiento §f{1}§a: el maniquí nunca muere y te dice cuánto daño haces.
+508¦§7If you die you go back to the start with a new kit. To exit: §f/train leave¦§7Si mueres vuelves al inicio con el kit nuevo. Para salir: §f/train leave
+510¦Dummy¦Maniquí
+511¦Damage: ¦Daño: 
+512¦Start again¦Vuelves a empezar
+513¦§7Training over.¦§7Entrenamiento terminado.
+514¦{0} landed 100 hits¦{0} ha dado 100 golpes
+515¦fell off the platform¦se ha caído de la plataforma
+516¦was killed by {0}¦ha sido asesinado por {0}
+517¦§8(§c{0}❤ §7left§8)¦§8(§c{0}❤ §7restantes§8)
+518¦§a{1} still has the bed: respawns in 3 seconds.¦§a{1} todavía tiene la cama: reaparece en 3 segundos.
+519¦left the server¦ha salido del servidor
+520¦{0} scored in the portal!¦{0} ha marcado en el portal!
+521¦§e{1} §7fell{2}¦§e{1} §7se ha caído{2}
+522¦§8(§7pushed by §e{0}§8)¦§8(§7empujado por §e{0}§8)
+523¦§cYou are watching a duel. Type §f/spec §cto exit.¦§cEstás mirando un duelo. Escribe §f/spec §cpara salir.
+524¦§cYou can't teleport during a duel. Use §f/duel abbandona§c.¦§cNo puedes teletransportarte durante un duelo. Usa §f/duel abbandona§c.
+525¦§cThis is the duel world. Use §f/duel <player>§c or §f/spec <player>§c.¦§cEste es el mundo de los duelos. Usa §f/duel <jugador>§c o §f/spec <jugador>§c.
+526¦§cWhile watching a duel you can only use §f/spec §c(to exit) and §f/msg§c.¦§cMientras miras un duelo solo puedes usar §f/spec §c(para salir) y §f/msg§c.
+527¦§cDuring the duel you can only use §f/duel abbandona §cand §f/msg§c.¦§cDurante el duelo solo puedes usar §f/duel abbandona §cy §f/msg§c.
+528¦§cYou can't build higher than this.¦§cNo puedes construir más alto.
+529¦§cMaximum height: §f25 blocks §cabove spawn.¦§cAltura máxima: §f25 bloques §csobre el spawn.
+530¦§cCooldown: §f1s¦§cRecarga: §f1s
+531¦§cAim at your opponent or a block.¦§cApunta al rival o a un bloque.
+532¦§e{1} §7lost a totem §8(§f{2} §7left§8)¦§e{1} §7ha perdido un tótem §8(§f{2} §7restantes§8)
+533¦§cYou can't break your own bed!¦§c¡No puedes romper tu propia cama!
+534¦BED DESTROYED!¦¡CAMA DESTRUIDA!
+535¦If you die, you lose¦Si mueres, pierdes
+536¦§aYou destroyed §e{1}§a's bed! Now kill them!¦§aHas destruido la cama de §e{1}§a! ¡Ahora mátalo!
+537¦Respawning in {0}{1}¦Reapareces en {0}{1}
+538¦{0} scored 3 points ({1}-{2})¦{0} ha marcado 3 puntos ({1}-{2})
+539¦{0}{1} scored!¦{0}{1} ha marcado!
+540¦§eUsage: §f/spec <player> §7- watch their duel. §f/spec §7to exit.¦§eUso: §f/spec <jugador> §7- mira su duelo. §f/spec §7para salir.
+541¦§cYou are in a duel!¦§c¡Estás en un duelo!
+542¦§f{1} §cis not in a duel.¦§f{1} §cno está en un duelo.
+543¦You are watching §e{1} §7vs §e{2} §7(§f{3}§7). Type §f/spec §7to exit.¦Estás mirando §e{1} §7vs §e{2} §7(§f{3}§7). Escribe §f/spec §7para salir.
+544¦You stopped watching the duel.¦Has dejado de mirar el duelo.
+545¦Duel stats¦Estadísticas de duelos
+546¦Legend¦Leyenda
+548¦Diamond¦Diamante
+549¦Gold¦Oro
+550¦Silver¦Plata
+551¦Bronze¦Bronce
+552¦Iron¦Hierro
+557¦The money system is not available.¦El sistema de dinero no está disponible.
+558¦Counting everyone's money...¦Contando el dinero de todos...
+559¦Richest ({0}1/{1})¦Más ricos ({0}1/{1})
+560¦Money: §a{0}¦Dinero: §a{0}
+561¦Click: stats¦Clic: estadísticas
+562¦Back¦Atrás
+563¦Next¦Siguiente
+564¦You: {0}¦Tú: {0}
+565¦unranked¦fuera de la clasificación
+566¦Everyone's money: §a{0}¦Dinero de todos: §a{0}
+568¦Usage: §f/shards dai <player> <amount>¦Uso: §f/shards dai <jugador> <cantidad>
+569¦§f{1} §7now has §d{2} shards§7.¦§f{1} §7ahora tiene §d{2} shards§7.
+570¦You have §d§l{1} §7shards. You get §f1 per minute §7playing (not AFK) and §f{2} §7for each kill.¦Tienes §d§l{1} §7shards. Ganas §f1 por minuto §7jugando (no AFK) y §f{2} §7por cada muerte.
+571¦[OPEN THE SHOP]¦[ABRE LA TIENDA]
+573¦Shards shop¦Tienda de shards
+574¦Price: §d{0} shards¦Precio: §d{0} shards
+575¦Click to buy¦Clic para comprar
+576¦You are missing {0} shards¦Te faltan {0} shards
+577¦Coming soon¦Próximamente
+578¦Save your shards meanwhile!¦¡Mientras tanto guarda tus shards!
+579¦You have {0} shards¦Tienes {0} shards
+580¦§cYou don't have enough shards.¦§cNo tienes suficientes shards.
+581¦§cMake room in your inventory.¦§cHaz sitio en tu inventario.
+582¦§aYou bought §f{1} §afor §d{2} shards§a.¦§aHas comprado §f{1} §apor §d{2} shards§a.
+583¦Usage: §f/coupon <money>§7, minimum 1k. Example: §f/coupon 1m §8(+10% tax, like /pay)¦Uso: §f/coupon <dinero>§7, mínimo 1k. Ejemplo: §f/coupon 1m §8(+10% de impuesto, como /pay)
+584¦§cYou can't do that here.¦§cAquí no puedes.
+585¦§cInventory full.¦§cInventario lleno.
+586¦§cYou need §f{1} §c({2} + 10% tax).¦§cNecesitas §f{1} §c({2} + 10% de impuesto).
+588¦Worth §a{0}¦Vale §a{0}
+589¦Made by §f{0}¦Hecho por §f{0}
+590¦Right click to redeem it¦Clic derecho para canjearlo
+591¦Whoever holds it can use it!¦¡Quien lo tenga lo puede usar!
+592¦§aYou created a coupon worth §f{1}§a. §7Tax: §c{2}¦§aHas creado un cupón de §f{1}§a. §7Impuesto: §c{2}
+593¦§cThis coupon has already been used.¦§cEste cupón ya se ha usado.
+594¦§cFailed, try again.¦§cHa fallado, inténtalo de nuevo.
+595¦§aYou redeemed §f{1}§a!¦§aHas canjeado §f{1}§a!
+596¦§cYou don't have an open coinflip.¦§cNo tienes ningún coinflip abierto.
+597¦Cancelled, money returned.¦Cancelado, dinero devuelto.
+598¦Usage: §f/coinflip <money>§7, minimum 1k. With §f/coinflip §7you see the open ones.¦Uso: §f/coinflip <dinero>§7, mínimo 1k. Con §f/coinflip §7ves los abiertos.
+599¦§cYou already have one open. §f/coinflip annulla¦§cYa tienes uno abierto. §f/coinflip annulla
+600¦§f{1} §7bets §a{2}§7. The winner takes §a{3}§7! ¦§f{1} §7apuesta §a{2}§7. Quien gana se lleva §a{3}§7! 
+601¦[PLAY]¦[JUGAR]
+602¦Open coinflips¦Coinflips abiertos
+603¦Bet: §a{0}¦Apuesta: §a{0}
+604¦The winner takes: §a{0}¦Quien gana se lleva: §a{0}
+605¦Click to cancel¦Clic para cancelar
+606¦Click to play (50%)¦Clic para jugar (50%)
+607¦No open coinflips¦No hay coinflips abiertos
+608¦Open one with §f/coinflip <money>¦Abre uno con §f/coinflip <dinero>
+609¦§cThis coinflip is gone.¦§cEste coinflip ya no existe.
+610¦§cYou don't have enough money: you need §f{1}¦§cNo tienes suficiente dinero: necesitas §f{1}
+611¦{0} at stake¦{0} en juego
+612¦YOU WON!¦¡HAS GANADO!
+613¦§f{1} §7beat §f{2} §7and wins §a{3}§7!¦§f{1} §7ha vencido a §f{2} §7y gana §a{3}§7!
+614¦§8You killed {1} recently: this one doesn't count.¦§8Has matado a {1} hace poco: esta no cuenta.
+615¦§d+{1} §7for killing §f{2}¦§d+{1} §7por matar a §f{2}
+616¦§f{1} §7stopped §f{2} §7who was on a §c{3} kill streak§7!¦§f{1} §7ha parado a §f{2} §7que llevaba §c{3} muertes seguidas§7!
+617¦§c§l{1} §7is on a §c§l{2} KILL STREAK§7!¦§c§l{1} §7lleva §c§l{2} MUERTES SEGUIDAS§7!
+620¦#{0}1 §f{1} §7- §c{2} kills §8» §a+{3}¦#{0}1 §f{1} §7- §c{2} muertes §8» §a+{3}
+621¦☠ KILLERS OF THE WEEK ☠¦☠ ASESINOS DE LA SEMANA ☠
+622¦☠ KILLS THIS WEEK ☠¦☠ MUERTES DE ESTA SEMANA ☠
+623¦None yet.¦Todavía ninguna.
+624¦Prizes for the top 3 in §f{0}d {1}h §8(at least {2} kills needed)¦Premios a los 3 primeros en §f{0}d {1}h §8(hacen falta al menos {2} muertes)
+625¦Player §f{0} §cnot found.¦Jugador §f{0} §cno encontrado.
+626¦{0}'s stats¦Estadísticas de {0}
+627¦Hours played: §f{0}¦Horas jugadas: §f{0}
+629¦Kills: §f{0}¦Muertes causadas: §f{0}
+630¦Deaths: §f{0}¦Muertes: §f{0}
+631¦Streak¦Racha
+632¦Now: §f{0}¦Ahora: §f{0}
+633¦Best: §f{0}¦Récord: §f{0}
+634¦This week: §f{0}¦Esta semana: §f{0}
+636¦Won: §a{0}¦Ganados: §a{0}
+637¦Lost: §c{0}¦Perdidos: §c{0}
+639¦Duels¦Duelos
+640¦⚡ FAST WORD §8» §7The first to type §e§l{0} §7in chat wins §a{1}§7! §8(30 seconds)¦⚡ PALABRA RÁPIDA §8» §7El primero que escriba §e§l{0} §7en el chat gana §a{1}§7! §8(30 segundos)
+641¦⚡ FAST WORD §8» §7Time's up, nobody won.¦⚡ PALABRA RÁPIDA §8» §7Se acabó el tiempo, nadie ha ganado.
+642¦⚡ FAST WORD §8» §f{0} §7is the fastest: §a+{1}¦⚡ PALABRA RÁPIDA §8» §f{0} §7es el más rápido: §a+{1}
+644¦Usage: §f/trade <player> §7or §f/trade accetta <player>¦Uso: §f/trade <jugador> §7o §f/trade accetta <jugador>
+645¦§cNo request (maybe it expired).¦§cNo hay peticiones (quizá ha caducado).
+646¦§f{1} §cis not online.¦§f{1} §cno está conectado.
+647¦§cYou can't trade with yourself.¦§cNo puedes intercambiar contigo mismo.
+648¦§cYou just asked them, wait.¦§cSe lo acabas de pedir, espera.
+649¦Request sent to §f{1}§7. It expires in 60 seconds.¦Petición enviada a §f{1}§7. Caduca en 60 segundos.
+650¦§f{1} §7wants to trade.¦§f{1} §7quiere hacer un intercambio.
+651¦[ACCEPT]¦[ACEPTAR]
+653¦is not available¦no está disponible
+654¦is already trading¦ya está haciendo un intercambio
+655¦is in a duel or in the AFK zone¦está en un duelo o en la zona AFK
+656¦a window did not open¦una ventana no se ha abierto
+657¦You are on the §fleft§7. Click items in your inventory to add them.¦Tú estás a la §fizquierda§7. Haz clic en los objetos de tu inventario para ponerlos.
+658¦You are on the §fright§7. Click items in your inventory to add them.¦Tú estás a la §fderecha§7. Haz clic en los objetos de tu inventario para ponerlos.
+659¦{0} confirmed¦{0} ha confirmado
+660¦{0} has not confirmed¦{0} no ha confirmado
+661¦Click: confirm or cancel¦Clic: confirma o cancela
+662¦{0}'s money: §a{1}¦Dinero de {0}: §a{1}
+663¦Click: §a+{0}¦Clic: §a+{0}
+664¦Right click: §c-{0}¦Clic derecho: §c-{0}
+665¦With shift: x10¦Con shift: x10
+666¦Money offered¦Dinero ofrecido
+667¦Whoever adds money pays 10% extra tax, like /pay¦Quien pone dinero paga un 10% más de impuesto, como /pay
+668¦§cSplit this stack first, it's too big.¦§cDivide primero este stack, es demasiado grande.
+669¦§cYour side is full.¦§cTu lado está lleno.
+670¦§cYou don't have enough money (10% tax included).¦§cNo tienes suficiente dinero (hace falta también el 10% de impuesto).
+671¦Trading in {0}...¦Intercambio en {0}...
+672¦{0} doesn't have enough space¦{0} no tiene suficiente espacio
+673¦there is nothing to trade¦no hay nada que intercambiar
+674¦{0} doesn't have the money¦{0} no tiene el dinero
+675¦§cTrade stopped: {1}.¦§cIntercambio detenido: {1}.
+676¦§aTrade completed!¦§a¡Intercambio completado!
+677¦§cTrade cancelled: {1}. §7You got your things back.¦§cIntercambio cancelado: {1}. §7Has recuperado tus cosas.
+678¦the server is shutting down¦el servidor se apaga
+679¦{0} closed it¦{0} ha cerrado
+687¦§7Open an §5Ender Chest block§7 to use your ender chest.¦§7Abre un §5bloque de Ender Chest§7 para usar tu ender chest.
+688¦BLOCKED: §f{0}¦BLOQUEADO: §f{0}
+689¦All good.¦Todo bien.
+690¦§7Chests in memory: §f{1} §7- unreadable: §f{2}¦§7Cofres en memoria: §f{1} §7- ilegibles: §f{2}
+692¦§7Usage: §f/ec vanilla <player> §7(online)¦§7Uso: §f/ec vanilla <jugador> §7(conectado)
+693¦§cThey must be online.¦§cTiene que estar conectado.
+694¦§7Ender chest §fvanilla §7of §f{1}§7.¦§7Ender chest §fvanilla §7de §f{1}§7.
+695¦§7Usage: §f/ec vecchia <player>¦§7Uso: §f/ec vecchia <jugador>
+696¦§7Usage: §f/ec view <player>¦§7Uso: §f/ec view <jugador>
+697¦§cEnder chest under maintenance for a few minutes. Your items are safe.¦§cEnder chest en mantenimiento unos minutos. Tus objetos están a salvo.
+698¦§7Reason: §f{1}¦§7Motivo: §f{1}
+699¦§cThis ender chest won't open for safety (file to check). Tell the staff: the items are not lost.¦§cEsta ender chest no se abre por seguridad (hay que revisar el archivo). Avisa al staff: los objetos no se han perdido.
+700¦§eYou still have §f{1} §eitems waiting: free some space and open it again.¦§eTodavía tienes §f{1} §eobjetos en espera: libera espacio y ábrela otra vez.
+701¦§7You are viewing §f{1}§7's ender chest (live changes).¦§7Estás viendo la ender chest de §f{1}§7 (cambios en tiempo real).
+704¦§cNo old ender chest for {1}.¦§cNo hay ninguna ender chest antigua de {1}.
+706¦save pending¦guardado pendiente
+707¦unreadable file¦archivo ilegible
+741¦§f/disc <link> <name>¦§f/disc <link> <nombre>
+742¦Links: YouTube, YouTube Music, SoundCloud or Spotify.¦Links: YouTube, YouTube Music, SoundCloud o Spotify.
+743¦(YouTube and Spotify: I look for the same song on SoundCloud)¦(YouTube y Spotify: busco la misma canción en SoundCloud)
+744¦To hear it you need the §fSimple Voice Chat §7mod.¦Para oírla hace falta el mod §fSimple Voice Chat§7.
+745¦§cCustomDiscs is not active on the server.¦§cCustomDiscs no está activo en el servidor.
+746¦§7Preparing the disc...¦§7Preparando el disco...
+769¦§cInvalid link or song not found. Use YouTube, SoundCloud or Spotify.¦§cLink no válido o canción no encontrada. Usa YouTube, SoundCloud o Spotify.
+770¦§cFree an inventory slot.¦§cLibera un hueco del inventario.
+773¦§cThe song did not load, disc removed. Try another link.¦§cLa canción no se ha cargado, disco retirado. Prueba con otro link.
+774¦§aDisc created: §f{1}§a. Put it in a jukebox!¦§aDisco creado: §f{1}§a. ¡Ponlo en un tocadiscos!
+775¦You need the §fSimple Voice Chat§7 mod to hear it.¦Hace falta el mod §fSimple Voice Chat§7 para oírlo.
+781¦Welcome! §7You start in a place all your own. Good luck!¦¡Bienvenido! §7Empiezas en un lugar solo para ti. ¡Buena suerte!
+782¦Unknown command.¦Comando desconocido.
+788¦You have been frozen by an admin. §7Don't leave the server and wait for instructions.¦Un admin te ha bloqueado. §7No salgas del servidor y espera instrucciones.
+789¦Usage: /unfreeze <player>¦Uso: /unfreeze <jugador>
+790¦Usage: /freeze <player>  §7(to unfreeze: /unfreeze <player>)¦Uso: /freeze <jugador>  §7(para desbloquear: /unfreeze <jugador>)
+791¦Player §f{0} §cis not online.¦El jugador §f{0} §cno está conectado.
+792¦You have been unfrozen. You can move again.¦Te han desbloqueado. Ya puedes moverte.
+793¦You unfroze §f{0}§a.¦Has desbloqueado a §f{0}§a.
+794¦{0} is not frozen.¦{0} no está bloqueado.
+795¦You can't freeze yourself.¦No puedes bloquearte a ti mismo.
+796¦You have been frozen by an admin!¦¡Un admin te ha bloqueado!
+797¦You can't move. Don't leave the server and wait for instructions.¦No puedes moverte. No salgas del servidor y espera instrucciones.
+798¦You froze §f{0}§a. To unfreeze: §f/unfreeze {1}¦Has bloqueado a §f{0}§a. Para desbloquearlo: §f/unfreeze {1}
+799¦You are frozen: you can't use commands.¦Estás bloqueado: no puedes usar comandos.
+800¦[Freeze] §f{0} §cleft the server while frozen!¦[Freeze] §f{0} §cha salido del servidor mientras estaba bloqueado!
+801¦You are still frozen by an admin. §7Wait for instructions.¦Sigues bloqueado por un admin. §7Espera instrucciones.
+802¦[Freeze] §f{0} §eis back and still frozen.¦[Freeze] §f{0} §eha vuelto y sigue bloqueado.
+803¦The server is under maintenance\n§7Try again soon.¦El servidor está en mantenimiento\n§7Vuelve a intentarlo en un rato.
+807¦§cYou can't use this command.¦§cNo puedes usar este comando.
+808¦§7Status: {1} §7- usage: §f/manutenzione on|off¦§7Estado: {1} §7- uso: §f/manutenzione on|off
+811¦§cMaintenance ON. §7Kicked: §f{1}§7. Data saved.¦§cMantenimiento ON. §7Expulsados: §f{1}§7. Datos guardados.
+813¦§aMaintenance OFF. §7Everyone can join.¦§aMantenimiento OFF. §7Todos pueden entrar.
+815¦§7Usage: §f/manutenzione on|off¦§7Uso: §f/manutenzione on|off
+817¦§f/img <picture link> §7[1x1|2x2|3x3|5x5]¦§f/img <link de la foto> §7[1x1|2x2|3x3|5x5]
+818¦Prices: §f1x1 §a10k §8· §f2x2 §a40k §8· §f3x3 §a80k §8· §f5x5 §a100k¦Precios: §f1x1 §a10k §8· §f2x2 §a40k §8· §f3x3 §a80k §8· §f5x5 §a100k
+819¦Works with jpg, png, gif, bmp.¦Funciona con jpg, png, gif, bmp.
+820¦§cSize: 1x1, 2x2, 3x3 or 5x5.¦§cTamaño: 1x1, 2x2, 3x3 o 5x5.
+821¦§cThe link must start with https://¦§cEl link debe empezar por https://
+822¦§cYou need {1} free inventory slots.¦§cNecesitas {1} huecos libres en el inventario.
+823¦§cYou need §f{1}§c.¦§cNecesitas §f{1}§c.
+824¦§7Downloading the picture...¦§7Descargando la foto...
+825¦§cI can't read the picture. Use a direct jpg/png link (webp doesn't work).¦§cNo consigo leer la foto. Usa un link directo a jpg/png (webp no vale).
+826¦§cYou need {1} free slots.¦§cNecesitas {1} huecos libres.
+827¦§cYou don't have enough money (§f{1}§c).¦§cNo tienes suficiente dinero (§f{1}§c).
+828¦§7Paid §a{1}§7.¦§7Pagado §a{1}§7.
+829¦{0}'s picture¦Foto de {0}
+830¦Picture {0}{1}1/{2} (row {3}1, column {4}1)¦Foto {0}{1}1/{2} (fila {3}1, columna {4}1)
+831¦§aHere is your map! Put it in an item frame.¦§a¡Aquí tienes tu mapa! Ponlo en un marco.
+832¦§aHere are {1} maps! Make a {2}x{3} wall of item frames and place them in order (left to right, top to bottom).¦§a¡Aquí tienes {1} mapas! Haz una pared de {2}x{3} marcos y ponlos en orden (de izquierda a derecha, de arriba abajo).
+833¦§cError creating the map. Money returned.¦§cError al crear el mapa. Dinero devuelto.
+837¦MISSIONS §8» §7¦MISIONES §8» §7
+841¦MISSION DONE!¦¡MISIÓN CUMPLIDA!
+842¦§6★ All 3 missions of today! §8» §a+{1}¦§6★ ¡Las 3 misiones de hoy! §8» §a+{1}
+843¦§6★★★ §f{1} §ecompleted all missions for 7 days in a row! §8» §a+{2}¦§6★★★ §f{1} §eha hecho todas las misiones 7 días seguidos! §8» §a+{2}
+844¦§7Days in a row: §e{1}/7 §8(§7on day 7 §a+{2}§8)¦§7Días seguidos: §e{1}/7 §8(§7el 7º §a+{2}§8)
+845¦§eNew missions are out! Type §f/missioni¦§e¡Han salido las misiones nuevas! Escribe §f/missioni
+848¦§eYou have §f{1} §emissions to do today. Type §f/missioni¦§eTienes §f{1} §emisiones por hacer hoy. Escribe §f/missioni
+849¦Today's missions¦Misiones de hoy
+850¦✔ Done! Money already received¦✔ ¡Hecha! Dinero ya recibido
+851¦Reward: §a{0}¦Premio: §a{0}
+853¦All 3 today: §a+{0}{1}¦Las 3 de hoy: §a+{0}{1}
+854¦7 days in a row: §a+{0} §8({1}/7)¦7 días seguidos: §a+{0} §8({1}/7)
+855¦New missions in §f{0}h {1}m¦Misiones nuevas en §f{0}h {1}m
+859¦Easy¦Fácil

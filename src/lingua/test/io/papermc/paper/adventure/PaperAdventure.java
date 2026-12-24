@@ -1,0 +1,1 @@
+package io.papermc.paper.adventure; public class PaperAdventure { public static net.kyori.adventure.text.Component asAdventure(net.minecraft.network.chat.Component c){return c.k();} public static net.minecraft.network.chat.Component asVanilla(net.kyori.adventure.text.Component c){return new net.minecraft.network.chat.Component(c);} }

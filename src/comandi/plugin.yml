@@ -1,5 +1,5 @@
 name: Comandi
-version: 1.4.0
+version: 1.5.0
 main: it.comandi.Comandi
 api-version: '1.21'
 description: /help, /menu, /setting, suggerimenti giusti e lista pulita per i giocatori normali

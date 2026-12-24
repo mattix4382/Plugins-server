@@ -1,0 +1,12 @@
+name: Lingua
+version: 1.0.0
+main: it.lingua.Lingua
+api-version: '1.21'
+description: /language - ogni giocatore vede il server in italiano, spagnolo o inglese
+author: Mattix4382
+softdepend: [TAB]
+commands:
+  language:
+    description: Scegli la lingua - italiano, espanol o english
+    usage: /language <italiano|espanol|english>
+    aliases: [lingua, idioma]
