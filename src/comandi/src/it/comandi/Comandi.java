@@ -190,7 +190,7 @@ public final class Comandi extends org.bukkit.plugin.java.JavaPlugin implements 
         voce(p, f, 19, "ENDER_PEARL", "§b§lRtp", "Vai in un posto a caso", "rtp");
         voce(p, f, 20, "NETHER_STAR", "§b§lSpawn", "Torna allo spawn", "spawn");
         voce(p, f, 21, "RED_BED", "§b§lHome", "Le tue case", "homelist");
-        voce(p, f, 22, "CLOCK", "§6§lZona AFK", "$200k ogni ora", "afk");
+        voce(p, f, 22, "CLOCK", "§6§lZona AFK", "$20k ogni ora", "afk");
         voce(p, f, 23, "DIAMOND_SWORD", "§c§lDuel", "Sfida un giocatore", "duel");
         voce(p, f, 24, "WHITE_BANNER", "§d§lTeam", "Crea o gestisci il tuo team", "team");
         voce(p, f, 25, "ENDER_CHEST", "§5§lEnder chest", "Apri la tua ender chest", "ec");

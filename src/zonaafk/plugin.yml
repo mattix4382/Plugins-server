@@ -8,5 +8,5 @@ depend: [Vault]
 softdepend: [Essentials, HuskHomes]
 commands:
   afk:
-    description: Vai nella zona AFK e guadagna 200k ogni ora
+    description: Vai nella zona AFK e guadagna 20k ogni ora
     usage: /afk

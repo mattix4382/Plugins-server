@@ -13,7 +13,7 @@ final class Elenco {
             v("menu", "Il menu con tutto quello che ti serve"),
             v("help [pagina]", "Questa lista di comandi"),
             v("setting", "Accendi o spegni chat, tpa, mob, night vision..."),
-            v("afk", "Zona AFK: ogni ora prendi $200k"),
+            v("afk", "Zona AFK: ogni ora prendi $20k"),
             v("kit", "I tuoi kit"),
             v("ec", "Apri la tua ender chest"),
             v("cambiapassword <vecchia> <nuova>", "Cambia la password del login"),

@@ -21,7 +21,7 @@ import org.bukkit.plugin.RegisteredServiceProvider;
 public final class ZonaAfk extends org.bukkit.plugin.java.JavaPlugin implements Listener {
     private static final String P = "§6§lAFK §8» §7";
     static final String MONDO = "afk";
-    private static final double PREMIO = 200_000;
+    private static final double PREMIO = 20_000;
     private static final int ORA = 3600;                 // secondi
     private static final long COMBATTIMENTO = 15_000;
     private static final String VERSIONE = "1";          // build gia fatta: non si rifa
@@ -134,7 +134,7 @@ public final class ZonaAfk extends org.bukkit.plugin.java.JavaPlugin implements 
         if (!p.teleport(arrivo())) { p.sendMessage(P + "§cTeletrasporto bloccato."); return; }
         dati.setProperty(p.getUniqueId() + ".p", l.getWorld().getName() + ";" + l.getX() + ";" + l.getY() + ";" + l.getZ() + ";" + l.getYaw() + ";" + l.getPitch());
         salva();
-        p.sendMessage(P + "Benvenuto nella zona AFK! Ogni ora qui prendi §a$200k§7.");
+        p.sendMessage(P + "Benvenuto nella zona AFK! Ogni ora qui prendi §a$20k§7.");
         p.sendMessage(P + "Per tornare dov'eri: §e/afk");
         suono(p, "minecraft:block.amethyst_block.chime");
     }
@@ -167,7 +167,7 @@ public final class ZonaAfk extends org.bukkit.plugin.java.JavaPlugin implements 
             if (t >= ORA) { if (paga(p)) t = 0; else t = ORA; }
             secondi.put(u, t);
             int m = ORA - t;
-            barra(p, "§6☀ §7Prossimi §a$200k §7tra §f" + String.format("%02d:%02d", m / 60, m % 60));
+            barra(p, "§6☀ §7Prossimi §a$20k §7tra §f" + String.format("%02d:%02d", m / 60, m % 60));
         }
         if (++giri % 60 == 0 && !dentro.isEmpty()) salva();
     }
@@ -180,9 +180,9 @@ public final class ZonaAfk extends org.bukkit.plugin.java.JavaPlugin implements 
             if (r == null) return false;
             r.getProvider().depositPlayer(p, PREMIO);
         } catch (Throwable t) { getLogger().warning("premio a " + p.getName() + ": " + t); return false; }
-        p.sendMessage(P + "§a+$200k §7per un'ora nella zona AFK!");
+        p.sendMessage(P + "§a+$20k §7per un'ora nella zona AFK!");
         suono(p, "minecraft:entity.player.levelup");
-        getLogger().info(p.getName() + " ha preso 200k dalla zona AFK");
+        getLogger().info(p.getName() + " ha preso 20k dalla zona AFK");
         return true;
     }
 
