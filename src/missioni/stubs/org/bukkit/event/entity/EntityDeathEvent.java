@@ -1,0 +1,1 @@
+package org.bukkit.event.entity; public class EntityDeathEvent extends EntityEvent { public org.bukkit.entity.LivingEntity getEntity(){return null;} }

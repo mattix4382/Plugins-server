@@ -1,0 +1,101 @@
+# livello|tipo|cosa|quantita|premio in migliaia|icona|testo
+F|MOB|OSTILI|50|150|iron_sword|Uccidi 50 mob cattivi
+F|MOB|zombie,husk,drowned,zombie_villager|25|150|rotten_flesh|Uccidi 25 zombie
+F|MOB|skeleton,stray,bogged,parched|25|150|bone|Uccidi 25 scheletri
+F|MOB|spider,cave_spider|20|150|string|Uccidi 20 ragni
+F|MOB|creeper|12|180|gunpowder|Uccidi 12 creeper
+F|MOB|slime|20|200|slime_ball|Uccidi 20 slime
+F|RACCOLTO|TUTTI|256|150|iron_hoe|Raccogli 256 piante mature
+F|RACCOLTO|wheat|192|150|wheat|Raccogli 192 piante di grano mature
+F|RACCOLTO|carrots|192|150|carrot|Raccogli 192 piante di carote mature
+F|RACCOLTO|potatoes|192|150|potato|Raccogli 192 piante di patate mature
+F|RACCOLTO|beetroots|128|180|beetroot|Raccogli 128 barbabietole mature
+F|ROMPI|sugar_cane|128|150|sugar_cane|Raccogli 128 canne da zucchero
+F|ROMPI|melon|64|180|melon|Rompi 64 angurie
+F|ROMPI|pumpkin|48|180|pumpkin|Rompi 48 zucche
+F|ROMPI|PIETRA|500|200|stone_pickaxe|Mina 500 blocchi di pietra
+F|ROMPI|TRONCHI|128|150|oak_log|Taglia 128 tronchi
+F|ROMPI|coal_ore,deepslate_coal_ore|64|180|coal|Mina 64 minerali di carbone
+F|ROMPI|copper_ore,deepslate_copper_ore|64|180|raw_copper|Mina 64 minerali di rame
+F|ROMPI|iron_ore,deepslate_iron_ore|48|220|raw_iron|Mina 48 minerali di ferro
+F|ROMPI|sand,red_sand|256|150|sand|Scava 256 blocchi di sabbia
+F|ROMPI|dirt,grass_block,podzol,mycelium,coarse_dirt,rooted_dirt,mud|256|150|iron_shovel|Scava 256 blocchi di terra
+F|ROMPI|gravel|128|160|gravel|Scava 128 blocchi di ghiaia
+F|ROMPI|netherrack|512|200|netherrack|Mina 512 blocchi di netherrack
+F|PESCA|TUTTO|20|200|fishing_rod|Pesca 20 volte
+F|GIOCA||60|250|clock|Gioca 60 minuti senza stare AFK
+F|STAT|WALK_ONE_CM,SPRINT_ONE_CM|5000|180|leather_boots|Cammina o corri per 5.000 blocchi
+F|STAT|BOAT_ONE_CM|2000|180|oak_boat|Viaggia in barca per 2.000 blocchi
+F|STAT|SWIM_ONE_CM,WALK_ON_WATER_ONE_CM,WALK_UNDER_WATER_ONE_CM|500|200|heart_of_the_sea|Nuota per 500 blocchi
+F|CREA|bread|64|150|bread|Crea 64 pani
+F|CREA|torch|128|150|torch|Crea 128 torce
+F|CREA|arrow|128|160|arrow|Crea 128 frecce
+F|CUOCI|iron_ingot|64|200|iron_ingot|Cuoci 64 lingotti di ferro
+F|CUOCI|cooked_beef,cooked_porkchop,cooked_chicken,cooked_mutton,cooked_rabbit,cooked_cod,cooked_salmon|64|180|cooked_beef|Cuoci 64 pezzi di carne o pesce
+F|STAT|ANIMALS_BRED|20|200|egg|Fai accoppiare 20 animali
+F|STAT|TRADED_WITH_VILLAGER|20|200|emerald|Fai 20 scambi con i villager
+M|ROMPI|diamond_ore,deepslate_diamond_ore|16|500|diamond|Mina 16 minerali di diamante
+M|ROMPI|gold_ore,deepslate_gold_ore,nether_gold_ore|64|500|raw_gold|Mina 64 minerali d'oro
+M|ROMPI|redstone_ore,deepslate_redstone_ore|96|500|redstone|Mina 96 minerali di redstone
+M|ROMPI|lapis_ore,deepslate_lapis_ore|48|550|lapis_lazuli|Mina 48 minerali di lapislazzuli
+M|ROMPI|emerald_ore,deepslate_emerald_ore|6|800|emerald|Mina 6 minerali di smeraldo
+M|ROMPI|nether_quartz_ore|128|550|quartz|Mina 128 minerali di quarzo
+M|ROMPI|iron_ore,deepslate_iron_ore|160|600|raw_iron|Mina 160 minerali di ferro
+M|ROMPI|ancient_debris|2|800|ancient_debris|Trova 2 Ancient Debris
+M|ROMPI|obsidian|64|600|obsidian|Mina 64 ossidiane
+M|ROMPI|PIETRA|2500|600|iron_pickaxe|Mina 2.500 blocchi di pietra
+M|MOB|blaze|30|600|blaze_rod|Uccidi 30 Blaze
+M|MOB|enderman|20|700|ender_pearl|Uccidi 20 Enderman
+M|MOB|witch|5|650|glass_bottle|Uccidi 5 streghe
+M|MOB|wither_skeleton|15|700|coal|Uccidi 15 scheletri wither
+M|MOB|ghast|5|700|ghast_tear|Uccidi 5 Ghast
+M|MOB|zombified_piglin|40|550|gold_nugget|Uccidi 40 piglin zombificati
+M|MOB|piglin,hoglin,piglin_brute|20|600|gold_ingot|Uccidi 20 piglin o hoglin
+M|MOB|magma_cube|30|550|magma_cream|Uccidi 30 cubi di magma
+M|MOB|guardian,elder_guardian|20|700|prismarine_shard|Uccidi 20 guardiani
+M|MOB|drowned|30|550|trident|Uccidi 30 annegati
+M|MOB|phantom|8|650|phantom_membrane|Uccidi 8 Phantom
+M|MOB|OSTILI|200|600|diamond_sword|Uccidi 200 mob cattivi
+M|MOB|pillager,vindicator,evoker,ravager,illusioner|15|650|crossbow|Uccidi 15 saccheggiatori
+M|DUELLO||3|700|shield|Vinci 3 duelli contro persone diverse
+M|PVP||2|700|netherite_sword|Uccidi 2 giocatori diversi
+M|VENDI||1000000|800|gold_block|Guadagna 1 milione vendendo
+M|PESCA|TUTTO|60|650|fishing_rod|Pesca 60 volte
+M|PESCA|enchanted_book,name_tag,nautilus_shell,saddle,bow,fishing_rod|3|700|name_tag|Pesca 3 tesori
+M|RACCOLTO|TUTTI|1200|600|diamond_hoe|Raccogli 1.200 piante mature
+M|RACCOLTO|nether_wart|512|550|nether_wart|Raccogli 512 verruche del Nether mature
+M|ROMPI|TRONCHI|640|600|spruce_log|Taglia 640 tronchi
+M|STAT|TRADED_WITH_VILLAGER|80|650|emerald_block|Fai 80 scambi con i villager
+M|STAT|ITEM_ENCHANTED|10|600|enchanting_table|Incanta 10 oggetti al tavolo
+M|STAT|ANIMALS_BRED|60|600|hay_block|Fai accoppiare 60 animali
+M|STAT|HORSE_ONE_CM|5000|600|golden_horse_armor|Cavalca per 5.000 blocchi
+D|ROMPI|ancient_debris|8|2000|ancient_debris|Trova 8 Ancient Debris
+D|PVP||5|2500|netherite_sword|Uccidi 5 giocatori diversi
+D|MOB|warden|1|3000|echo_shard|Sconfiggi un Warden
+D|MOB|wither|1|4000|nether_star|Sconfiggi il Wither
+D|ROMPI|diamond_ore,deepslate_diamond_ore|48|2500|diamond_block|Mina 48 minerali di diamante
+D|ROMPI|emerald_ore,deepslate_emerald_ore|16|3000|emerald_block|Mina 16 minerali di smeraldo
+D|MOB|OSTILI|750|2200|netherite_axe|Uccidi 750 mob cattivi
+D|MOB|blaze|120|2300|blaze_powder|Uccidi 120 Blaze
+D|MOB|wither_skeleton|60|2500|wither_skeleton_skull|Uccidi 60 scheletri wither
+D|MOB|enderman|100|2400|ender_eye|Uccidi 100 Enderman
+D|MOB|ghast|20|2500|fire_charge|Uccidi 20 Ghast
+D|MOB|guardian,elder_guardian|80|2500|prismarine_crystals|Uccidi 80 guardiani
+D|MOB|elder_guardian|3|3500|sponge|Uccidi 3 guardiani anziani
+D|MOB|witch|25|2500|cauldron|Uccidi 25 streghe
+D|STAT|RAID_WIN|1|3000|bell|Vinci un'incursione al villaggio
+D|MOB|evoker|3|3000|totem_of_undying|Uccidi 3 evocatori
+D|MOB|ravager|2|3000|saddle|Uccidi 2 devastatori
+D|MOB|breeze|15|2800|breeze_rod|Uccidi 15 Breeze
+D|MOB|pillager,vindicator,evoker,ravager,illusioner|60|2400|iron_axe|Uccidi 60 saccheggiatori
+D|MOB|creeper|80|2000|tnt|Uccidi 80 creeper
+D|ROMPI|PIETRA|10000|2500|diamond_pickaxe|Mina 10.000 blocchi di pietra
+D|ROMPI|obsidian|320|2200|crying_obsidian|Mina 320 ossidiane
+D|ROMPI|nether_quartz_ore|640|2000|quartz_block|Mina 640 minerali di quarzo
+D|ROMPI|gold_ore,deepslate_gold_ore,nether_gold_ore|256|2200|raw_gold_block|Mina 256 minerali d'oro
+D|RACCOLTO|TUTTI|5000|2500|netherite_hoe|Raccogli 5.000 piante mature
+D|PESCA|TUTTO|200|2800|pufferfish|Pesca 200 volte
+D|VENDI||10000000|3000|beacon|Guadagna 10 milioni vendendo
+D|DUELLO||5|2500|golden_sword|Vinci 5 duelli contro persone diverse
+D|GIOCA||240|2500|recovery_compass|Gioca 4 ore senza stare AFK
+D|MOB|piglin_brute|5|3000|golden_axe|Uccidi 5 piglin bruti

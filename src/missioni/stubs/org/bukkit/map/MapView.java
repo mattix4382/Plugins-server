@@ -1,0 +1,1 @@
+package org.bukkit.map; public interface MapView { int getId(); java.util.List<MapRenderer> getRenderers(); void addRenderer(MapRenderer r); boolean removeRenderer(MapRenderer r); void setTrackingPosition(boolean b); void setLocked(boolean b); }

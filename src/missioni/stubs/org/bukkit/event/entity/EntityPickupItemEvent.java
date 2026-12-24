@@ -1,0 +1,1 @@
+package org.bukkit.event.entity; public class EntityPickupItemEvent extends EntityEvent { public void setCancelled(boolean c){} }

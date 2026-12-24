@@ -1,0 +1,1 @@
+package org.bukkit; public interface OfflinePlayer { String getName(); java.util.UUID getUniqueId(); boolean isOnline();  int getStatistic(Statistic s); int getStatistic(Statistic s, Material m); long getLastSeen(); }

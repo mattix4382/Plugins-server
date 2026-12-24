@@ -1,0 +1,1 @@
+package org.bukkit.potion; public abstract class PotionEffectType { public static PotionEffectType BLINDNESS, SLOW_FALLING; }

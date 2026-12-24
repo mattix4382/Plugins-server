@@ -1,0 +1,1 @@
+package org.bukkit; public final class Color { public static Color fromRGB(int rgb){return null;} }

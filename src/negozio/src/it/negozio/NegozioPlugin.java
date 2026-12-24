@@ -1356,6 +1356,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         }
         if (totale > 0) {
             economy.depositPlayer(p, netto(totale));
+            venduto(p, netto(totale));
             pagaTassa(totale - netto(totale));
             p.sendMessage("§aHai venduto §f" + venduti + " §aoggetti per §f" + soldi(netto(totale)) + "§a. §7(tassa " + TASSA_TXT + ")");
         }
@@ -1582,5 +1583,13 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         economy.depositPlayer(p, guadagno);
         if (o.spawner == null && o.libroId == null) pagaTassa(guadagno / (1 - TASSA) * TASSA);
         p.sendMessage("§aHai rivenduto §f" + venduti + " §aoggetti e ricevi §f" + soldi(guadagno) + "§a.");
+    }
+
+    /** avvisa il plugin Missioni (se c'e') che il giocatore ha venduto */
+    static void venduto(Player p, double soldi) {
+        try {
+            org.bukkit.plugin.Plugin m = Bukkit.getPluginManager().getPlugin("Missioni");
+            if (m != null) m.getClass().getMethod("venduto", Player.class, double.class).invoke(m, p, soldi);
+        } catch (Throwable ignored) { }
     }
 }

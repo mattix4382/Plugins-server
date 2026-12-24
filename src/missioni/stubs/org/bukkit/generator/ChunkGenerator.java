@@ -1,0 +1,1 @@
+package org.bukkit.generator; public abstract class ChunkGenerator { public ChunkGenerator(){} }

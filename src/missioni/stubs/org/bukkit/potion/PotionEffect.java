@@ -1,0 +1,1 @@
+package org.bukkit.potion; public class PotionEffect { public PotionEffect(PotionEffectType t,int d,int a,boolean am,boolean p,boolean i){} public PotionEffectType getType(){return null;} }

@@ -1,0 +1,1 @@
+package net.kyori.adventure.text.minimessage; public interface MiniMessage extends net.kyori.adventure.text.serializer.ComponentSerializer<net.kyori.adventure.text.Component,net.kyori.adventure.text.Component,String> { static MiniMessage miniMessage(){return null;} }

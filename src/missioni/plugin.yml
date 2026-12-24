@@ -1,0 +1,13 @@
+name: Missioni
+version: 1.0.0
+main: it.missioni.Missioni
+api-version: '1.21'
+description: Tre missioni al giorno per ogni giocatore, con premi in soldi
+author: Mattix4382
+depend: [Vault]
+softdepend: [Essentials, Duelli, Negozio, Accesso]
+commands:
+  missioni:
+    description: Guarda le tue 3 missioni di oggi
+    aliases: [missione, quest, daily]
+    usage: /missioni

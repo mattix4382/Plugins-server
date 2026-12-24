@@ -349,7 +349,7 @@ final class Spawner implements Listener {
             if (v <= 0) { p.sendMessage("§7Lo spawner è vuoto."); return; }
             if (plugin.economia() == null) { p.sendMessage("§cIl sistema dei soldi non è disponibile."); return; }
             d.roba.clear();
-            plugin.economia().depositPlayer(p, NegozioPlugin.netto(v));
+            plugin.economia().depositPlayer(p, NegozioPlugin.netto(v)); NegozioPlugin.venduto(p, NegozioPlugin.netto(v));
             plugin.pagaTassa(v - NegozioPlugin.netto(v));
             salva();
             p.sendMessage("§aHai venduto i drop dello spawner per §f" + NegozioPlugin.soldi(NegozioPlugin.netto(v)) + "§a. §7(tassa " + NegozioPlugin.TASSA_TXT + ")");
@@ -405,7 +405,7 @@ final class Spawner implements Listener {
                 double v = valore(d);
                 d.roba.clear();
                 if (v > 0) {
-                    plugin.economia().depositPlayer(p, NegozioPlugin.netto(v));
+                    plugin.economia().depositPlayer(p, NegozioPlugin.netto(v)); NegozioPlugin.venduto(p, NegozioPlugin.netto(v));
                     plugin.pagaTassa(v - NegozioPlugin.netto(v));
                     p.sendMessage("§eInventario pieno: il resto dei drop è stato venduto per §f" + NegozioPlugin.soldi(NegozioPlugin.netto(v)) + " §7(tassa " + NegozioPlugin.TASSA_TXT + ")");
                 }

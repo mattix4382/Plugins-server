@@ -1,0 +1,1 @@
+package org.bukkit.event.player; public class PlayerFishEvent extends PlayerEvent implements org.bukkit.event.Cancellable { public enum State { CAUGHT_FISH } public State getState(){return null;} public org.bukkit.entity.Entity getCaught(){return null;} public boolean isCancelled(){return false;} public void setCancelled(boolean c){} }

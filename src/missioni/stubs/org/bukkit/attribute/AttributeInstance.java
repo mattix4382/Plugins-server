@@ -1,0 +1,1 @@
+package org.bukkit.attribute; public interface AttributeInstance{double getValue();}
