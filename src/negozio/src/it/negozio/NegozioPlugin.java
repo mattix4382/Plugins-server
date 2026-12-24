@@ -1039,7 +1039,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             double tot = 0;
             for (ItemStack s : inv.getContents()) {
                 if (s == null || s.getType() == Material.AIR) continue;
-                if (eShulker(s) && economy != null) { double[] r = vendiShulker(s, false); if (r[1] > 0) { tot += r[0]; continue; } }
+                if (eShulker(s) && economy != null) { double[] r = vendiShulker(s, false); if (r[1] > 0) { tot += r[0] * s.getAmount(); continue; } }
                 double v = economy == null ? -1 : prezzoVendita(s);
                 if (v > 0) tot += v * s.getAmount();
             }
@@ -1343,7 +1343,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             if (s == null || s.getType() == Material.AIR) continue;
             if (eShulker(s) && economy != null) {
                 double[] r = vendiShulker(s, true);
-                if (r[1] > 0) { totale += r[0]; venduti += (int) r[1]; daRidare.add(s); inv.setItem(i, null); continue; }
+                if (r[1] > 0) { totale += r[0] * s.getAmount(); venduti += (int) r[1] * s.getAmount(); daRidare.add(s); inv.setItem(i, null); continue; }
             }
             double prezzo = economy == null ? -1 : prezzoVendita(s);
             if (prezzo > 0) {

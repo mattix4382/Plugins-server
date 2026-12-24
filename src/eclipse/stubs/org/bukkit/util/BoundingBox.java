@@ -1,0 +1,1 @@
+package org.bukkit.util; public class BoundingBox { public BoundingBox(double a,double b,double c,double d,double e,double f){} public double getMinX(){return 0;} public double getMinY(){return 0;} public double getMinZ(){return 0;} public double getMaxX(){return 0;} public double getMaxZ(){return 0;} public boolean overlaps(BoundingBox b){return false;} }

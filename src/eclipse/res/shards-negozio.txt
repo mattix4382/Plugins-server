@@ -1,0 +1,3 @@
+# Negozio shards. Una riga per oggetto, si rilegge da solo ogni volta che uno apre il menu.
+# materiale | quanti | prezzo in shards | nome nel menu | comando (facoltativo, al posto dell'oggetto; %p = nome del giocatore)
+# Esempio:  golden_apple | 8 | 50 | Mele d'oro |

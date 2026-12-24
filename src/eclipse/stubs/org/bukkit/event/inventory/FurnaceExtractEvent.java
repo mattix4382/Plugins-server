@@ -1,0 +1,1 @@
+package org.bukkit.event.inventory; public class FurnaceExtractEvent extends org.bukkit.event.block.BlockEvent { public org.bukkit.entity.Player getPlayer(){return null;} public org.bukkit.Material getItemType(){return null;} public int getItemAmount(){return 0;} }

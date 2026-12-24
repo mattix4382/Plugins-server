@@ -1,0 +1,1 @@
+package org.bukkit.block; public interface Sign extends BlockState { org.bukkit.block.sign.SignSide getSide(org.bukkit.block.sign.Side s); void setWaxed(boolean b); }

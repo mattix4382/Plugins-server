@@ -147,6 +147,17 @@ public final class BountyPlugin extends JavaPlugin implements Listener {
         }
     }
 
+    /** taglia messa dal server (uccisioni di fila): chiamata dal plugin Eclipse */
+    public void tagliaServer(Player bersaglio, double q) {
+        if (bersaglio == null || !(q > 0)) return;
+        Taglia t = taglie.computeIfAbsent(bersaglio.getUniqueId(), k -> new Taglia(bersaglio.getName(), 0));
+        t.nome = bersaglio.getName();
+        t.soldi += q;
+        salva();
+        String msg = P + "§7Il server mette una taglia di §a" + formato(q) + " §7su §c" + bersaglio.getName() + "§7! Totale: §a" + formato(t.soldi);
+        for (Player o : Bukkit.getOnlinePlayers()) o.sendMessage(msg);
+    }
+
     // ================== UCCISIONE ==================
 
     @EventHandler(priority = EventPriority.MONITOR)

@@ -1,0 +1,1 @@
+package org.bukkit.block.sign; public interface SignSide { void line(int i, net.kyori.adventure.text.Component c); }

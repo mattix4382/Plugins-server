@@ -1,0 +1,1 @@
+package org.bukkit.inventory.meta; public interface EnchantmentStorageMeta extends ItemMeta { boolean hasStoredEnchants(); java.util.Map<org.bukkit.enchantments.Enchantment, Integer> getStoredEnchants(); }

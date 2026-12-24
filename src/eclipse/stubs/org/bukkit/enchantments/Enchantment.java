@@ -1,0 +1,1 @@
+package org.bukkit.enchantments; public abstract class Enchantment { public org.bukkit.NamespacedKey getKey(){return null;} }

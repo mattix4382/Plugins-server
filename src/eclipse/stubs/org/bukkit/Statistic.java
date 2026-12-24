@@ -1,0 +1,1 @@
+package org.bukkit; public enum Statistic { CRAFT_ITEM, PLAY_ONE_MINUTE }

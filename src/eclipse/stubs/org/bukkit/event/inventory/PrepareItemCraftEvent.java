@@ -1,0 +1,1 @@
+package org.bukkit.event.inventory; public class PrepareItemCraftEvent extends InventoryEvent { public org.bukkit.inventory.CraftingInventory getInventory(){return null;} }

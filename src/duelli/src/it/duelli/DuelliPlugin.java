@@ -139,6 +139,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         Bukkit.getPluginManager().registerEvents(this, this);
         if (mondo != null) pulisciVecchie();
         Bukkit.getScheduler().runTaskTimer(this, this::aggiornaDifesa, 20L, 2L);
+        Bukkit.getScheduler().runTaskTimer(this, this::provaCoda, 60L, 40L);
         // chi è online con un salvataggio rimasto (es. dopo un crash) riceve indietro le sue cose
         for (Player p : Bukkit.getOnlinePlayers()) if (salvataggio.esiste(p.getUniqueId())) ripristinaQuandoVivo(p, 0);
         getLogger().info("Duelli attivo. Mondo arene: " + (mondo != null ? mondo.getName() : "NON DISPONIBILE"));
@@ -202,6 +203,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
             case "spec", "guarda" -> spec(p, args.length > 1 ? args[1] : null);
             case "top", "classifica" -> classifica(p);
             case "stats", "statistiche" -> mostraStats(p, args.length > 1 ? args[1] : null);
+            case "2v2", "coda" -> coda(p);
             default -> sfida(p, args);
         }
         return true;
@@ -217,7 +219,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         }
         if (args.length == 1) {
             String s = args[0].toLowerCase(Locale.ROOT);
-            for (String x : new String[]{"accetta", "rifiuta", "abbandona", "top", "stats"}) if (x.startsWith(s)) out.add(x);
+            for (String x : new String[]{"2v2", "accetta", "rifiuta", "abbandona", "top", "stats"}) if (x.startsWith(s)) out.add(x);
             for (Player o : Bukkit.getOnlinePlayers()) if (o.getName().toLowerCase(Locale.ROOT).startsWith(s) && o != sender) out.add(o.getName());
         } else if (args.length == 2 && (args[0].equalsIgnoreCase("accetta") || args[0].equalsIgnoreCase("rifiuta")) && sender instanceof Player p) {
             Map<UUID, Richiesta> m = richieste.get(p.getUniqueId());
@@ -236,10 +238,10 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         for (int i = 0; i < top.size(); i++) {
             Statistiche.Riga r = top.get(i);
             String c = i < 3 ? colori[i] : "§7";
-            p.sendMessage(c + "#" + (i + 1) + " §e" + r.nome + " §7- §a" + r.vinte + " vinte §7/ §c" + r.perse + " perse §8(" + r.percentuale() + "%)");
+            p.sendMessage(c + "#" + (i + 1) + " §e" + r.nome + " §7- §f" + r.elo + " ELO " + Statistiche.grado(r.elo) + " §7- §a" + r.vinte + " vinte §7/ §c" + r.perse + " perse §8(" + r.percentuale() + "%)");
         }
         Statistiche.Riga io = statistiche.di(p.getUniqueId(), p.getName());
-        p.sendMessage("§7Tu: §a" + io.vinte + " vinte §7/ §c" + io.perse + " perse");
+        p.sendMessage("§7Tu: §f" + io.elo + " ELO " + Statistiche.grado(io.elo) + " §7- §a" + io.vinte + " vinte §7/ §c" + io.perse + " perse");
     }
 
     private void mostraStats(Player p, String nome) {
@@ -252,6 +254,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         if (r == null) { p.sendMessage(P + "§cNessuna statistica per §f" + nome + "§c."); return; }
         p.sendMessage("§6§l⚔ Statistiche di " + r.nome + " ⚔");
         p.sendMessage("§7Vinte: §a" + r.vinte + "  §7Perse: §c" + r.perse + "  §7Giocate: §f" + r.giocate());
+        p.sendMessage("§7Grado: " + Statistiche.grado(r.elo) + " §7(§f" + r.elo + " ELO§7)");
         p.sendMessage("§7Vittorie: §e" + r.percentuale() + "%");
         p.sendMessage("§7Serie attuale: §6" + r.serie + "  §7Serie migliore: §6" + r.migliore);
     }
@@ -264,7 +267,8 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         p.sendMessage("§e/duel rifiuta [giocatore] §7- rifiuta una sfida");
         p.sendMessage("§e/duel abbandona §7- arrenditi (perdi la scommessa)");
         p.sendMessage("§e/spec <giocatore> §7- guarda il duel di qualcuno §8(§f/spec §8per uscire)");
-        p.sendMessage("§e/duel top §7- i 10 migliori duellanti");
+        p.sendMessage("§e/duel 2v2 §7- mettiti in coda per un 2v2 §8(scrivilo di nuovo per uscire)");
+        p.sendMessage("§e/duel top §7- i 10 migliori duellanti per ELO");
         p.sendMessage("§e/duel stats [giocatore] §7- vittorie, sconfitte e serie");
         p.sendMessage("§e/party invite <giocatore> §7- fai un party di 2, poi §f/duel <avversario> §7per un 2v2 o 2v1");
         p.sendMessage("§7Il tuo inventario viene salvato e ti viene ridato alla fine. Chi vince prende tutta la scommessa!");
@@ -510,6 +514,72 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         if (d == null) { p.sendMessage(P + "§cNon sei in un duel."); return; }
         if (d.stato == Duello.Stato.FINE) return;
         eliminato(d, p, p.getName() + " si è arreso", true);
+    }
+
+    // ================== CODA 2v2 ==================
+
+    /** ogni voce e' uno da solo oppure un party di 2 */
+    private final List<List<UUID>> coda = new ArrayList<>();
+    private long ultimoAnnuncio;
+    private static final Kit[] KIT_2V2 = {Kit.CLASSICO, Kit.SPADA, Kit.SOUP, Kit.NODEBUFF, Kit.GAPPLE, Kit.UHC, Kit.ARCO, Kit.ASCIA_SCUDO, Kit.MACE};
+
+    private int inCoda() { int n = 0; for (List<UUID> g : coda) n += g.size(); return n; }
+    private boolean esciCoda(UUID u) { return coda.removeIf(g -> g.contains(u)); }
+    private void avvisaCoda(String m) { for (List<UUID> g : coda) for (UUID u : g) { Player q = Bukkit.getPlayer(u); if (q != null) q.sendMessage(m); } }
+
+    private void coda(Player p) {
+        if (esciCoda(p.getUniqueId())) { p.sendMessage(P + "Sei uscito dalla coda 2v2."); avvisaCoda(P + "§7Coda 2v2: §f" + inCoda() + "/4"); return; }
+        if (mondo == null) { p.sendMessage(P + "§cIl mondo dei duel non è disponibile."); return; }
+        if (inDuello.containsKey(p.getUniqueId()) || allenamenti.containsKey(p.getUniqueId())) { p.sendMessage(P + "§cSei già in un duel."); return; }
+        Gruppo gr = gruppoDi.get(p.getUniqueId());
+        if (gr != null && !gr.capo().equals(p.getUniqueId())) { p.sendMessage(P + "§cSolo il capo del party può entrare in coda."); return; }
+        List<UUID> g = new ArrayList<>();
+        for (Player q : squadraDi(p)) { esciCoda(q.getUniqueId()); g.add(q.getUniqueId()); }
+        coda.add(g);
+        avvisaCoda(P + "§7Coda 2v2: §f" + inCoda() + "/4§7. Intanto gioca normale, §f/duel 2v2 §7per uscire.");
+        if (inCoda() < 4 && System.currentTimeMillis() - ultimoAnnuncio > 60_000) {
+            ultimoAnnuncio = System.currentTimeMillis();
+            for (Player o : Bukkit.getOnlinePlayers()) if (!g.contains(o.getUniqueId()))
+                o.sendMessage(Component.text(P + "§e" + p.getName() + " §7cerca un §c2v2 §7(" + inCoda() + "/4) ").append(cliccabile("[ENTRA]", NamedTextColor.GREEN, "/duel 2v2")));
+        }
+        provaCoda();
+    }
+
+    private void provaCoda() {
+        if (mondo == null || inCoda() < 4) return;
+        List<List<UUID>> presi = new ArrayList<>();
+        int n = 0;
+        for (List<UUID> g : coda) {
+            boolean ok = n + g.size() <= 4;
+            for (UUID u : g) { Player q = Bukkit.getPlayer(u); if (q == null || motivo(q) != null || inAttesa.contains(u) || allenamenti.containsKey(u)) ok = false; }
+            if (ok) { presi.add(g); n += g.size(); }
+        }
+        if (n != 4) return;
+        int slot = -1;
+        for (int i = 0; i < MAX_SLOT; i++) if (!slotOccupati[i]) { slot = i; break; }
+        if (slot < 0) return;
+        List<UUID> a = new ArrayList<>(), b = new ArrayList<>();
+        presi.sort((x, y) -> y.size() - x.size());         // prima i party, che restano insieme
+        if (presi.get(0).size() == 2) { a.addAll(presi.get(0)); for (int i = 1; i < presi.size(); i++) b.addAll(presi.get(i)); }
+        else {                                             // quattro da soli: il piu forte col piu debole
+            List<UUID> l = new ArrayList<>(); for (List<UUID> g : presi) l.addAll(g);
+            l.sort((x, y) -> statistiche.di(y, null).elo - statistiche.di(x, null).elo);
+            a.add(l.get(0)); a.add(l.get(3)); b.add(l.get(1)); b.add(l.get(2));
+        }
+        coda.removeAll(presi);
+        List<Player> ta = new ArrayList<>(), tb = new ArrayList<>();
+        for (UUID u : a) ta.add(Bukkit.getPlayer(u));
+        for (UUID u : b) tb.add(Bukkit.getPlayer(u));
+        Kit k = KIT_2V2[new Random().nextInt(KIT_2V2.length)];
+        for (Player q : ta) q.sendMessage(P + "§a2v2 trovato! §e" + nomiDi(ta) + " §7contro §e" + nomiDi(tb) + " §7- kit §f" + k.nome);
+        for (Player q : tb) q.sendMessage(P + "§a2v2 trovato! §e" + nomiDi(tb) + " §7contro §e" + nomiDi(ta) + " §7- kit §f" + k.nome);
+        avvia(slot, ta, tb, k, 0);
+    }
+
+    /** vinte, perse, elo: li legge /stats */
+    public int[] numeri(UUID u) {
+        Statistiche.Riga r = statistiche.cerca(u);
+        return r == null ? new int[]{0, 0, 1000} : new int[]{r.vinte, r.perse, r.elo};
     }
 
     // ================== DUEL ==================
@@ -971,6 +1041,14 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
                 statistiche.vittoria(w.getUniqueId(), w.getName(), l.getUniqueId(), l.getName());
                 Statistiche.Riga sw = statistiche.di(w.getUniqueId(), null);
                 if (sw.serie >= 3) w.sendMessage(P + "§6🔥 Serie di §f" + sw.serie + " §6vittorie di fila!");
+            }
+            List<UUID> iv = new ArrayList<>(), ip = new ArrayList<>();
+            for (Player q : vinc) { iv.add(q.getUniqueId()); statistiche.di(q.getUniqueId(), q.getName()); }
+            for (Player q : perd) { ip.add(q.getUniqueId()); statistiche.di(q.getUniqueId(), q.getName()); }
+            int punti = statistiche.elo(iv, ip);
+            for (Player q : d.tutti()) {
+                int e = statistiche.di(q.getUniqueId(), null).elo;
+                q.sendMessage(P + "ELO: " + (d.isA(q.getUniqueId()) == winA ? "§a+" : "§c-") + punti + " §7(§f" + e + "§7) " + Statistiche.grado(e));
             }
             String chi = d.nomi(winA), contro = d.nomi(!winA);
             String msg = P + "§e" + chi + (vinc.size() > 1 ? " §7hanno battuto §e" : " §7ha battuto §e") + contro + " §7in un duel §f" + d.kit.nome
@@ -1541,6 +1619,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         sblocca(p);
         normalizzaAttacco(p);
         conScudo.remove(u);
+        esciCoda(u);
         invitiParty.remove(u);
         invitiParty.values().removeIf(x -> x.equals(u));
         if (gruppoDi.containsKey(u) && !inDuello.containsKey(u)) scioglyParty(p, "è uscito dal server");

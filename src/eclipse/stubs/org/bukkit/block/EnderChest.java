@@ -1,0 +1,1 @@
+package org.bukkit.block; public interface EnderChest extends BlockState, Lidded { }

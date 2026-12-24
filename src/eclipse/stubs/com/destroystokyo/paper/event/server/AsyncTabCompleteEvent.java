@@ -1,0 +1,1 @@
+package com.destroystokyo.paper.event.server; public class AsyncTabCompleteEvent extends org.bukkit.event.Event { public org.bukkit.command.CommandSender getSender(){return null;} public String getBuffer(){return null;} public boolean isCommand(){return false;} public void setCompletions(java.util.List<String> l){} public void setHandled(boolean b){} }

@@ -1,0 +1,1 @@
+package org.bukkit; public interface WorldBorder { org.bukkit.block.Block getHighestBlockAt(int x, int z); void setCenter(double x,double z); void setSize(double s); void setWarningDistance(int d); void setDamageAmount(double d); void setDamageBuffer(double d); }
