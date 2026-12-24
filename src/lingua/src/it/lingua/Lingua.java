@@ -34,6 +34,7 @@ public final class Lingua extends JavaPlugin implements Listener {
             Motore m = new Motore(d);
             pacchetti = new Pacchetti(m, lingue, getLogger());
             getLogger().info("Frasi tradotte: " + m.quante);
+            pacchetti.prepara();
         } catch (Exception e) { getLogger().severe("Dizionario non letto: " + e); return; }
         Bukkit.getPluginManager().registerEvents(this, this);
         for (Player g : Bukkit.getOnlinePlayers()) pacchetti.collega(g);

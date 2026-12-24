@@ -1,5 +1,5 @@
 name: Lingua
-version: 1.0.0
+version: 1.0.1
 main: it.lingua.Lingua
 api-version: '1.21'
 description: /language - ogni giocatore vede il server in italiano, spagnolo o inglese
