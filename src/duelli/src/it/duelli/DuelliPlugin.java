@@ -706,7 +706,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
             if (kit.soup()) p.sendMessage(P + "§eClick destro con la zuppa in mano: §f+3,5 cuori §esubito! Niente rigenerazione naturale.");
             if (kit.sumo()) p.sendMessage(P + "§eSpingi l'avversario giù dalla piattaforma! Chi cade perde.");
             if (kit.rush()) p.sendMessage(P + "§eFai il ponte ed entra nel §fportale §edell'avversario! La lana sparisce dopo 3 secondi. Se cadi rinasci subito.");
-            if (kit.bridge()) p.sendMessage(P + "§eAttraversa il ponte 1x20 ed entra nel §fportale §edell'avversario! Chi segna §f3 punti §evince. Arco infinito: 1 tiro ogni 3 secondi.");
+            if (kit.bridge()) p.sendMessage(P + "§eAttraversa il ponte 1x20 ed entra nel §fportale §edell'avversario! Chi segna §f3 punti §evince. Hai §f2 stack di blocchi §ee §f3 mele d'oro §eche ti curano tutto. Arco: 1 tiro ogni 3 secondi.");
             if (kit.combo18()) p.sendMessage(P + "§eCombo 1.8: niente ricarica dei colpi! Finché hai l'armatura prendi pochissimo danno: rompila all'avversario e uccidilo.");
             if (kit == Kit.ASCIA_SCUDO) p.sendMessage(P + "§eL'ascia rompe lo scudo: usala per aprire la difesa dell'avversario!");
             if (kit.orbital()) p.sendMessage(P + "§eMira l'avversario e usa la canna: §f8 TNT §esubito! Inventario pieno di totem, ricarica 1s: vince chi uccide.");
@@ -1122,6 +1122,17 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         // The Bridge: arco infinito, un tiro ogni 3 secondi
         Material arco = Material.matchMaterial("bow");
         Bukkit.getScheduler().runTask(this, () -> { try { p.setCooldown(arco, 60); } catch (Throwable ignored) { } });
+    }
+
+    /** The Bridge: la mela d'oro cura tutta la vita */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onMelaBridge(org.bukkit.event.player.PlayerItemConsumeEvent e) {
+        Player p = e.getPlayer();
+        Duello d = inDuello.get(p.getUniqueId());
+        if (d == null || !d.kit.bridge() || e.getItem().getType() != Material.matchMaterial("golden_apple")) return;
+        Bukkit.getScheduler().runTask(this, () -> {
+            if (p.isOnline() && !p.isDead() && inDuello.get(p.getUniqueId()) == d) try { p.setHealth(20.0); } catch (Throwable ignored) { }
+        });
     }
 
     // ================== /train: ALLENAMENTO CON MANICHINO ==================
@@ -1672,7 +1683,14 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         Duello d = inDuello.get(p.getUniqueId());
         if (d == null) { if (!p.hasPermission("duelli.admin")) e.setCancelled(true); return; }
         if (d.stato != Duello.Stato.COMBATTIMENTO || b.getY() > d.y + 55) { e.setCancelled(true); return; }
-        if (d.kit.bridge() || d.kit.orbital()) { e.setCancelled(true); return; } // niente blocchi
+        if (d.kit.orbital()) { e.setCancelled(true); return; } // niente blocchi
+        if (d.kit.bridge()) {
+            if (b.getY() > d.y + 6) { e.setCancelled(true); p.sendMessage(P + "§cNon puoi costruire più in alto di così."); return; }
+            for (boolean lato : new boolean[] {true, false}) { // niente blocchi addosso a chi rinasce
+                Location s = d.spawn(lato);
+                if (Math.abs(b.getX() - s.getBlockX()) <= 1 && Math.abs(b.getZ() - s.getBlockZ()) <= 1 && b.getY() >= s.getBlockY() && b.getY() <= s.getBlockY() + 2) { e.setCancelled(true); return; }
+            }
+        }
         if (d.kit.bedwars() && b.getY() > d.spawn(true).getBlockY() + 25) {
             e.setCancelled(true);
             p.sendMessage(P + "§cAltezza massima: §f25 blocchi §csopra lo spawn.");

@@ -258,6 +258,9 @@ public enum Kit {
                 metti(inv, 0, u(it("wooden_sword", 1)));
                 metti(inv, 1, u(it("bow", 1, "infinity:1")));
                 metti(inv, 2, it("golden_apple", 3));
+                String blocco = squadraA ? "red_wool" : "blue_wool";
+                metti(inv, 3, it(blocco, 64));
+                metti(inv, 4, it(blocco, 64));
                 metti(inv, 8, it("arrow", 1));
             }
             case ORBITAL -> {
