@@ -1,0 +1,256 @@
+header-footer:
+  enabled: true
+  designs:
+    default:
+      header:
+      - ''
+      - '<gradient:#E0AAFF:#9D4EDD><bold>ECLIPSE SMP</bold></gradient>'
+      - '<gray>Benvenuto, <white>%player%</white></gray>'
+      - ''
+      footer:
+      - ''
+      - '<gray>Online <white>%online%</white>  <dark_gray>•</dark_gray>  Ping <green>%ping%ms</green>%condition:tab-shards%</gray>'
+      - '<gray><color:#C77DFF>/bal</color> per i soldi  <dark_gray>•</dark_gray>  <color:#C77DFF>/ah</color> per comprare</gray>'
+      - ''
+      - '<gradient:#E0AAFF:#9D4EDD>eclipsemcit.falixsrv.me</gradient>'
+      - ''
+tablist-name-formatting:
+  enabled: true
+  disable-condition: '%world%=disabledworld'
+scoreboard-teams:
+  enabled: true
+  enable-collision: true
+  invisible-nametags: false
+  sorting-types:
+  - PLACEHOLDER_LOW_TO_HIGH:%ruoli_ordine%
+  - GROUPS:owner,admin,mod,helper,builder,vip,default
+  - PLACEHOLDER_A_TO_Z:%player%
+  case-sensitive-sorting: true
+  can-see-friendly-invisibles: false
+  disable-condition: '%world%=disabledworld'
+playerlist-objective:
+  enabled: true
+  value: '%ping%'
+  fancy-value: '&7Ping: %ping%'
+  title: TAB
+  render-type: INTEGER
+  disable-condition: '%comandi_numeri%=no'
+scoreboard:
+  enabled: true
+  toggle-command: /sb
+  remember-toggle-choice: false
+  hidden-by-default: false
+  delay-on-join-milliseconds: 0
+  scoreboards:
+    scoreboard-1.20.3+:
+      title: '<gradient:#E0AAFF:#9D4EDD><bold>ECLIPSE SMP</bold></gradient>'
+      display-condition: '%player-version-id%>=765;%bedrock%=false'
+      lines:
+      - ''
+      - '%condition:titolo-giocatore%'
+      - '%condition:nome-nome%||%condition:nome-valore%'
+      - '%condition:grado-nome%||%condition:grado-valore%'
+      - '%condition:soldi-nome%||%condition:soldi-valore%'
+      - '%condition:shards-nome%||%condition:shards-valore%'
+      - ''
+      - '%condition:titolo-server%'
+      - '%condition:online-nome%||%condition:online-valore%'
+      - '%condition:ping-nome%||%condition:ping-valore%'
+      - '%condition:ora-nome%||%condition:ora-valore%'
+      - ''
+      - '<gradient:#E0AAFF:#9D4EDD>eclipsemcit.falixsrv.me</gradient>'
+    scoreboard:
+      title: '<gradient:#E0AAFF:#9D4EDD><bold>ECLIPSE SMP</bold></gradient>'
+      lines:
+      - ''
+      - '%condition:titolo-giocatore%'
+      - '%condition:nome-riga%'
+      - '%condition:grado-riga%'
+      - '%condition:soldi-riga%'
+      - '%condition:shards-riga%'
+      - ''
+      - '%condition:titolo-server%'
+      - '%condition:online-riga%'
+      - '%condition:ping-riga%'
+      - '%condition:ora-riga%'
+      - ''
+      - '<gradient:#E0AAFF:#9D4EDD>eclipsemcit.falixsrv.me</gradient>'
+conditions:
+  titolo-giocatore:
+    conditions:
+    - '%comandi_nome%!=no'
+    - '%comandi_grado%!=no'
+    - '%comandi_soldi%!=no'
+    - '%comandi_shards%!=no'
+    type: OR
+    true: '<gradient:#E0AAFF:#9D4EDD><bold>GIOCATORE</bold></gradient>'
+    false: ''
+  titolo-server:
+    conditions:
+    - '%comandi_online%!=no'
+    - '%comandi_ping%!=no'
+    - '%comandi_ora%!=no'
+    type: OR
+    true: '<gradient:#E0AAFF:#9D4EDD><bold>SERVER</bold></gradient>'
+    false: ''
+  nome-nome:
+    conditions:
+    - '%comandi_nome%!=no'
+    true: '<color:#9D4EDD>│</color> <gray>Nome</gray>'
+    false: ''
+  nome-valore:
+    conditions:
+    - '%comandi_nome%!=no'
+    true: '<white>%player%</white>'
+    false: ''
+  nome-riga:
+    conditions:
+    - '%comandi_nome%!=no'
+    true: '<color:#9D4EDD>│</color> <gray>Nome:</gray> <white>%player%</white>'
+    false: ''
+  grado-nome:
+    conditions:
+    - '%comandi_grado%!=no'
+    true: '<color:#9D4EDD>│</color> <gray>Grado</gray>'
+    false: ''
+  grado-valore:
+    conditions:
+    - '%comandi_grado%!=no'
+    true: '%ruoli_rank%'
+    false: ''
+  grado-riga:
+    conditions:
+    - '%comandi_grado%!=no'
+    true: '<color:#9D4EDD>│</color> <gray>Grado:</gray> %ruoli_rank%'
+    false: ''
+  soldi-nome:
+    conditions:
+    - '%comandi_soldi%!=no'
+    true: '<color:#9D4EDD>│</color> <gray>Soldi</gray>'
+    false: ''
+  soldi-valore:
+    conditions:
+    - '%comandi_soldi%!=no'
+    true: '<green>$%vault_eco_balance_formatted%</green>'
+    false: ''
+  soldi-riga:
+    conditions:
+    - '%comandi_soldi%!=no'
+    true: '<color:#9D4EDD>│</color> <gray>Soldi:</gray> <green>$%vault_eco_balance_formatted%</green>'
+    false: ''
+  shards-nome:
+    conditions:
+    - '%comandi_shards%!=no'
+    true: '<color:#9D4EDD>│</color> <gray>Shards</gray>'
+    false: ''
+  shards-valore:
+    conditions:
+    - '%comandi_shards%!=no'
+    true: '<light_purple>%comandi_quanteshards%</light_purple>'
+    false: ''
+  shards-riga:
+    conditions:
+    - '%comandi_shards%!=no'
+    true: '<color:#9D4EDD>│</color> <gray>Shards:</gray> <light_purple>%comandi_quanteshards%</light_purple>'
+    false: ''
+  online-nome:
+    conditions:
+    - '%comandi_online%!=no'
+    true: '<color:#9D4EDD>│</color> <gray>Online</gray>'
+    false: ''
+  online-valore:
+    conditions:
+    - '%comandi_online%!=no'
+    true: '<white>%online%</white>'
+    false: ''
+  online-riga:
+    conditions:
+    - '%comandi_online%!=no'
+    true: '<color:#9D4EDD>│</color> <gray>Online:</gray> <white>%online%</white>'
+    false: ''
+  ping-nome:
+    conditions:
+    - '%comandi_ping%!=no'
+    true: '<color:#9D4EDD>│</color> <gray>Ping</gray>'
+    false: ''
+  ping-valore:
+    conditions:
+    - '%comandi_ping%!=no'
+    true: '<green>%ping%ms</green>'
+    false: ''
+  ping-riga:
+    conditions:
+    - '%comandi_ping%!=no'
+    true: '<color:#9D4EDD>│</color> <gray>Ping:</gray> <green>%ping%ms</green>'
+    false: ''
+  ora-nome:
+    conditions:
+    - '%comandi_ora%!=no'
+    true: '<color:#9D4EDD>│</color> <gray>Ora</gray>'
+    false: ''
+  ora-valore:
+    conditions:
+    - '%comandi_ora%!=no'
+    true: '<white>%time%</white>'
+    false: ''
+  ora-riga:
+    conditions:
+    - '%comandi_ora%!=no'
+    true: '<color:#9D4EDD>│</color> <gray>Ora:</gray> <white>%time%</white>'
+    false: ''
+  tab-shards:
+    conditions:
+    - '%comandi_shards%!=no'
+    true: '  <dark_gray>•</dark_gray>  Shards <light_purple>%comandi_quanteshards%</light_purple>'
+    false: ''
+placeholders:
+  date-format: dd.MM.yyyy
+  time-format: HH:mm
+  time-offset: 0
+  register-tab-expansion: false
+  locale: en-US
+proxy-support:
+  enabled: true
+  channel-name-suffix: custom
+  type: PLUGIN
+  plugin:
+    name: RedisBungee
+  redis:
+    url: redis://:password@localhost:6379/0
+  rabbitmq:
+    exchange: plugin
+    url: amqp://guest:guest@localhost:5672/%2F
+components:
+  minimessage-support: true
+  disable-shadow-for-heads: true
+config-version: 8
+prevent-spectator-effect:
+  enabled: false
+debug: false
+use-online-uuid-in-tablist: true
+permission-refresh-interval: 1000
+compensate-for-packetevents-bug: false
+assign-groups-by-permissions: false
+primary-group-finding-list:
+- Owner
+- Admin
+- Helper
+- default
+belowname-objective:
+  fancy-value-default: NPC
+  fancy-value: '&c%health%'
+  enabled: false
+global-playerlist:
+  update-latency: false
+  enabled: false
+bossbar:
+  enabled: false
+layout:
+  enabled: false
+mysql:
+  enabled: false
+per-world-playerlist:
+  enabled: false
+  disable-condition: '%world%=ignoredworld|%world%=build'
+ping-spoof:
+  enabled: false

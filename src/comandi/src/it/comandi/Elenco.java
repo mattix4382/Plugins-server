@@ -14,7 +14,7 @@ final class Elenco {
             v("help [pagina]", "Questa lista di comandi"),
             v("missioni", "Le tue 3 missioni di oggi"),
             v("stats [giocatore]", "Uccisioni, soldi, ore e duel"),
-            v("setting", "Accendi o spegni chat, tpa, mob, night vision..."),
+            v("setting", "Chat, tpa, mob, night vision e righe della tabella"),
             v("afk", "Zona AFK: ogni ora prendi $20k"),
             v("kit", "I tuoi kit"),
             v("ec", "Apri la tua ender chest"),

@@ -1,10 +1,10 @@
 name: Comandi
-version: 1.2.0
+version: 1.3.0
 main: it.comandi.Comandi
 api-version: '1.21'
 description: /help, /menu, /setting, suggerimenti giusti e lista pulita per i giocatori normali
 author: Mattix4382
-softdepend: [Essentials, HuskHomes, TAB, Comodita]
+softdepend: [Essentials, HuskHomes, TAB, Comodita, PlaceholderAPI]
 commands:
   sus:
     description: Come /suspect (staff)

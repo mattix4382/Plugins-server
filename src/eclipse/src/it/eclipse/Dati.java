@@ -5,9 +5,9 @@ import java.util.*;
 
 /** Uccisioni, morti e shards di ogni giocatore. */
 final class Dati {
-    static final class G { String nome = "?"; int uccisioni, morti, serie, migliore, settimana; long shards; }
+    static final class G { String nome = "?"; int uccisioni, morti, serie, migliore, settimana; volatile long shards; }
 
-    final Map<UUID, G> tutti = new HashMap<>();
+    final Map<UUID, G> tutti = new java.util.concurrent.ConcurrentHashMap<>();
     String settimana = "";
     boolean sporco;
     private final File file;

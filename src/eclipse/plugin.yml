@@ -1,5 +1,5 @@
 name: Eclipse
-version: 1.0.0
+version: 1.1.0
 main: it.eclipse.Eclipse
 api-version: '1.21'
 description: Baltop, shards, coupon, coinflip, trade, statistiche, classifica uccisioni e parola veloce

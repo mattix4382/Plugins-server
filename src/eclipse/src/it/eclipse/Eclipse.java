@@ -32,7 +32,7 @@ public class Eclipse extends JavaPlugin implements Listener {
     static final ZoneId ORA = ZoneId.of("Europe/Rome");
     private static final Set<String> CAPI = Set.of("Mattix4382", "_D4NYY_");
     private static final double[] PREMI = {5_000_000, 3_000_000, 1_000_000};
-    private static final int MINIMO_UCCISIONI = 5, SHARD_UCCISIONE = 10;
+    private static final int MINIMO_UCCISIONI = 5, SHARD_UCCISIONE = 30;
     private static final double MINIMO = 1000, PREMIO_PAROLA = 100_000, TASSA = 0.10;
 
     private final SecureRandom caso = new SecureRandom();
@@ -58,7 +58,7 @@ public class Eclipse extends JavaPlugin implements Listener {
         Properties c = U.carica(fileCoupon);
         for (String k : c.stringPropertyNames()) try { coupon.put(k, Double.parseDouble(c.getProperty(k))); } catch (NumberFormatException ignored) { }
         File neg = new File(getDataFolder(), "shards-negozio.txt");
-        if (!neg.exists()) try (InputStream in = getClass().getResourceAsStream("/shards-negozio.txt")) { Files.copy(in, neg.toPath()); } catch (Exception e) { getLogger().warning("shards-negozio.txt: " + e); }
+        if (vuoto(neg)) try (InputStream in = getClass().getResourceAsStream("/shards-negozio.txt")) { Files.copy(in, neg.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING); } catch (Exception e) { getLogger().warning("shards-negozio.txt: " + e); }
         scambi = new Scambi(this);
         Bukkit.getPluginManager().registerEvents(this, this);
         Bukkit.getPluginManager().registerEvents(scambi, this);
@@ -203,6 +203,14 @@ public class Eclipse extends JavaPlugin implements Listener {
     @EventHandler public void onTrascina(InventoryDragEvent e) { if (e.getInventory().getHolder() instanceof U.Menu) e.setCancelled(true); }
 
     // ================== SHARDS ==================
+
+    private static boolean vuoto(File f) {
+        try { for (String r : Files.readAllLines(f.toPath())) if (!r.isBlank() && !r.trim().startsWith("#")) return false; } catch (IOException ignored) { }
+        return true;
+    }
+
+    /** per la tabella a destra e il tab (li legge il plugin Comandi, anche da un altro thread) */
+    public long shardsDi(UUID u) { Dati.G g = dati.tutti.get(u); return g == null ? 0 : g.shards; }
 
     private void shards(Player p, String[] a) {
         Dati.G io = dati.di(p.getUniqueId(), p.getName());

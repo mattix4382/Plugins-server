@@ -1,3 +1,7 @@
 # Negozio shards. Una riga per oggetto, si rilegge da solo ogni volta che uno apre il menu.
 # materiale | quanti | prezzo in shards | nome nel menu | comando (facoltativo, al posto dell'oggetto; %p = nome del giocatore)
-# Esempio:  golden_apple | 8 | 50 | Mele d'oro |
+golden_apple | 16 | 60 | 16 mele d'oro |
+experience_bottle | 64 | 80 | 64 bottiglie XP |
+totem_of_undying | 1 | 150 | Totem |
+enchanted_golden_apple | 1 | 400 | Mela incantata |
+spawner | 1 | 1500 | Spawner di zombie | negozio:spawner give %p zombie 1

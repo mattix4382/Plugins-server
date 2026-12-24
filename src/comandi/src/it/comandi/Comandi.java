@@ -33,6 +33,8 @@ public final class Comandi extends org.bukkit.plugin.java.JavaPlugin implements 
         getDataFolder().mkdirs();
         scelte = new Scelte(new File(getDataFolder(), "impostazioni.properties"));
         Bukkit.getPluginManager().registerEvents(this, this);
+        if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null)
+            try { new Segnaposto(scelte).register(); } catch (Throwable t) { getLogger().warning("PlaceholderAPI non collegato: " + t); }
         // i nostri vincono su quelli degli altri plugin, quando tutti sono partiti
         Bukkit.getScheduler().runTaskLater(this, () -> {
             try {
@@ -265,14 +267,35 @@ public final class Comandi extends org.bukkit.plugin.java.JavaPlugin implements 
         {"20", "inviti", "WHITE_BANNER", "Inviti team e party", "Gli altri ti possono invitare"},
         {"21", "mob", "ZOMBIE_HEAD", "Mostri vicino a te", "Spento: niente mostri attorno a te"},
         {"22", "nv", "GOLDEN_CARROT", "Night vision", "Vedi bene anche al buio"},
-        {"23", "tabella", "OAK_SIGN", "Tabella a destra", "Soldi, grado, ping..."},
+        {"23", "tabella", "OAK_SIGN", "Tabella a destra", "Soldi, grado, shards, ping..."},
+    };
+    /** le righe della tabella e del tab: le legge TAB con %comandi_<chiave>% (si/no) */
+    private static final String[][] RIGHE = {
+        {"10", "r-nome", "NAME_TAG", "Nome", "Il tuo nome nella tabella"},
+        {"11", "r-grado", "GOLDEN_HELMET", "Grado", "Il tuo grado nella tabella"},
+        {"12", "r-soldi", "GOLD_INGOT", "Soldi", "I tuoi soldi nella tabella"},
+        {"13", "r-shards", "AMETHYST_SHARD", "Shards", "Le tue shards nella tabella e nel tab"},
+        {"14", "r-online", "PLAYER_HEAD", "Online", "Quanti giocatori ci sono"},
+        {"15", "r-ping", "REDSTONE_TORCH", "Ping", "Il tuo ping nella tabella"},
+        {"16", "r-ora", "CLOCK", "Ora", "L'ora nella tabella"},
+        {"22", "r-numeri", "REPEATER", "Numeri nel tab", "Il ping di fianco ai nomi (tasto TAB)"},
     };
 
     private void setting(Player p) {
         Finestra f = finestra(true, "§5§lEclipse §8Impostazioni");
         for (String[] v : VOCI) disegna(p, f, v);
+        f.inv.setItem(24, oggetto("ITEM_FRAME", "§e§lScegli le righe", "§7Cosa vedere nella tabella e nel tab:", "§7nome, grado, soldi, shards, ping...", "", "§8Clicca per aprire"));
+        f.azioni.put(24, "righe");
         f.inv.setItem(31, oggetto("ARROW", "§7Torna al menu"));
         f.azioni.put(31, "menu");
+        p.openInventory(f.inv);
+    }
+
+    private void righe(Player p) {
+        Finestra f = finestra(true, "§5§lEclipse §8Tabella e tab");
+        for (String[] v : RIGHE) disegna(p, f, v);
+        f.inv.setItem(31, oggetto("ARROW", "§7Torna alle impostazioni"));
+        f.azioni.put(31, "indietro");
         p.openInventory(f.inv);
     }
 
@@ -349,7 +372,10 @@ public final class Comandi extends org.bukkit.plugin.java.JavaPlugin implements 
         suono(p, "minecraft:ui.button.click");
         if (f.setting && !az.equals("menu")) {
             Bukkit.getScheduler().runTask(this, () -> {
+                if (az.equals("righe")) { righe(p); return; }
+                if (az.equals("indietro")) { setting(p); return; }
                 cambia(p, az);
+                for (String[] v : RIGHE) if (v[1].equals(az)) disegna(p, f, v);
                 for (String[] v : VOCI) if (v[1].equals(az)) disegna(p, f, v);
             });
             return;
