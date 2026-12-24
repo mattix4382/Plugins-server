@@ -1,5 +1,5 @@
 name: Accesso
-version: 1.2.2
+version: 1.2.3
 main: it.accesso.AccessoPlugin
 api-version: '1.21'
 author: Mattix4382
