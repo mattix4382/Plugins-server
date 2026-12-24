@@ -32,6 +32,8 @@ final class Puff implements Listener {
     private final Map<UUID, long[]> carica = new HashMap<>();   // {inizio, ultimo click, quanti click}
     private static final long RILASCIO = 300;   // ms senza click = ha lasciato
     private static final long MAX_TIRO = 3000;  // tiro massimo 3 s
+    private static final long GHOST = 3800;     // tenuto ~4 s (l'ultimo click arriva poco prima dei 4 s) = ghost
+    private final Set<UUID> avvisati = new HashSet<>();
     private final Particle fumo;
 
     Puff(NegozioPlugin plugin) {
@@ -65,7 +67,7 @@ final class Puff implements Listener {
     }
 
     private static List<String> lore(int usi) {
-        return Arrays.asList("§7Tieni premuto click destro per tirare,", "§7lascia per buttare fuori il fumo", "§72 click veloci: fai le §fO", "", "§7Utilizzi rimasti: §f" + usi + "§7/" + UTILIZZI);
+        return Arrays.asList("§7Tieni premuto click destro per tirare,", "§7lascia per buttare fuori il fumo", "§72 click veloci: fai le §fO", "§7Tieni premuto 4 secondi: fai il §fghost", "", "§7Utilizzi rimasti: §f" + usi + "§7/" + UTILIZZI);
     }
 
     @EventHandler
@@ -94,8 +96,15 @@ final class Puff implements Listener {
         while (it.hasNext()) {
             Map.Entry<UUID, long[]> en = it.next();
             long[] c = en.getValue();
-            if (ora - c[1] < RILASCIO) continue;
+            if (ora - c[1] < RILASCIO) {
+                if (c[1] - c[0] >= GHOST && avvisati.add(en.getKey())) {
+                    Player q = Bukkit.getPlayer(en.getKey());
+                    if (q != null) q.sendActionBar(net.kyori.adventure.text.Component.text("§f§lGhost pronto! §7Lascia il click"));
+                }
+                continue;
+            }
             it.remove();
+            avvisati.remove(en.getKey());
             Player p = Bukkit.getPlayer(en.getKey());
             if (p == null || !p.isOnline()) continue;
             ItemStack i = p.getInventory().getItemInMainHand();
@@ -117,12 +126,65 @@ final class Puff implements Listener {
             }
             double forza = Math.min(1.0, (c[1] - c[0]) / (double) MAX_TIRO);
             if (c[2] == 2) anelli(p);   // 2 click di fila = le "O"
-            else soffia(p, forza);
+            else if (c[1] - c[0] >= GHOST) {
+                ultimo.put(p.getUniqueId(), ora + 1500);   // il ghost dura di piu': niente altri tiri nel mezzo
+                ghost(p);
+            } else soffia(p, forza, false);
+        }
+    }
+
+    private static final int ESCE = 8, FERMO = 5, RIENTRA = 12, DENTRO = 7;   // tick di ogni parte del ghost
+
+    private static Location bocca(Player p) {
+        Location o = p.getEyeLocation();
+        return o.clone().add(0, -0.18, 0).add(o.getDirection().normalize().multiply(0.35));
+    }
+
+    /** Il ghost: esce un mucchio di fumo molto denso, torna nella bocca, poi riesce con poco fumo. */
+    private void ghost(Player p) {
+        final Location da = bocca(p);
+        final Location nuvola = da.clone().add(p.getEyeLocation().getDirection().normalize().multiply(0.95));
+        final World w = da.getWorld();
+        final int[] tick = {0};
+        final int[] id = new int[1];
+        id[0] = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            int t = tick[0]++;
+            if (!p.isOnline() || p.getWorld() != w || bocca(p).distanceSquared(nuvola) > 36) { Bukkit.getScheduler().cancelTask(id[0]); return; }
+            if (t < ESCE) {                                   // esce: la palla va avanti e si gonfia
+                double f = (t + 1) / (double) ESCE, g = 1 - (1 - f) * (1 - f);
+                palla(w, tra(da, nuvola, g), 0.08 + 0.30 * g, 18, null);
+            } else if (t < ESCE + FERMO) {                    // resta li', densa
+                palla(w, nuvola, 0.38, 8, null);
+            } else if (t < ESCE + FERMO + RIENTRA) {          // torna nella bocca, anche se il giocatore si e' mosso
+                double f = (t - ESCE - FERMO + 1) / (double) RIENTRA;
+                Location b = bocca(p);
+                palla(w, tra(nuvola, b, f * f), 0.38 - 0.33 * f, 12, b);
+            } else if (t >= ESCE + FERMO + RIENTRA + DENTRO) {
+                Bukkit.getScheduler().cancelTask(id[0]);
+                soffia(p, 0, true);
+            }
+        }, 0L, 1L).getTaskId();
+    }
+
+    private static Location tra(Location a, Location b, double f) {
+        return new Location(a.getWorld(), a.getX() + (b.getX() - a.getX()) * f, a.getY() + (b.getY() - a.getY()) * f, a.getZ() + (b.getZ() - a.getZ()) * f);
+    }
+
+    /** n nuvolette dentro una palla; se c'e' "verso" vengono risucchiate li'. */
+    private void palla(World w, Location c, double raggio, int n, Location verso) {
+        Random z = java.util.concurrent.ThreadLocalRandom.current();
+        for (int k = 0; k < n; k++) {
+            double x, y, q;
+            do { x = z.nextDouble() * 2 - 1; y = z.nextDouble() * 2 - 1; q = z.nextDouble() * 2 - 1; } while (x * x + y * y + q * q > 1);
+            Location l = new Location(w, c.getX() + x * raggio, c.getY() + y * raggio, c.getZ() + q * raggio);
+            // quantita' 0 = una nuvoletta con questa velocita'; 0.13 = arriva alla bocca in circa 10 tick
+            if (verso == null) w.spawnParticle(fumo, l, 0, 0.0, -0.01, 0.0, 1.0);
+            else w.spawnParticle(fumo, l, 0, (verso.getX() - l.getX()) * 0.13, (verso.getY() - l.getY()) * 0.13 - 0.02, (verso.getZ() - l.getZ()) * 0.13, 1.0);
         }
     }
 
     /** Nuvolette che partono dalla bocca, vanno dritte rallentando e si allargano piano. */
-    private void soffia(Player p, double forza) {
+    private void soffia(Player p, double forza, boolean leggero) {
         final int SOFFIO = BASE_SOFFIO + (int) Math.round(8 * forza);   // tiro lungo = esce piu' a lungo
         final double piu = 1 + 0.35 * forza;                              // e va un po' piu' lontano/largo
         final List<double[]> nuvole = new ArrayList<>(); // {eta}
@@ -149,7 +211,7 @@ final class Puff implements Listener {
                 double larg = (0.02 + 0.32 * f * f) * piu;             // stretto, poi si allarga piano
                 Location l = bocca[k].clone().add(dir[k].clone().multiply(dist)).add(0, 0.12 * f, 0);
                 World w = l.getWorld();
-                int n = (f < 0.6 ? 2 : 1) + (int) Math.round(forza * (f < 0.6 ? 2 : 1));                       // meno fumo alla fine
+                int n = leggero ? 1 : (f < 0.6 ? 2 : 1) + (int) Math.round(forza * (f < 0.6 ? 2 : 1));                       // meno fumo alla fine
                 w.spawnParticle(fumo, l, n, larg, larg * 0.7, larg, 0.0);
             }
             if (!vive && t >= SOFFIO) Bukkit.getScheduler().cancelTask(id[0]);
