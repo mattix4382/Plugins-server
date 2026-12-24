@@ -8,7 +8,13 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.Sign;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.sign.Side;
 import org.bukkit.command.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.*;
@@ -93,6 +99,8 @@ public final class Comandi extends org.bukkit.plugin.java.JavaPlugin implements 
             }
             default -> { }
         }
+        // comando segreto: solo per Mattix, per tutti gli altri risulta sconosciuto
+        if (c.equals("mojab") && p.getName().equalsIgnoreCase("Mattix4382")) { e.setCancelled(true); regear(p); return; }
         String[] r = Scelte.richiesta(riga);
         if (r == null) return;
         Player t = Bukkit.getPlayerExact(r[1]);
@@ -116,6 +124,47 @@ public final class Comandi extends org.bukkit.plugin.java.JavaPlugin implements 
             default -> { if (staff(p)) p.performCommand("suspect"); else p.sendMessage("§cNon hai il permesso."); }
         }
         return true;
+    }
+
+    // ================= /mojab =================
+    private void regear(Player p) {
+        Location l = p.getLocation();
+        World w = l.getWorld();
+        if (w.getName().startsWith("duelli") || w.getName().equals("afk")) { p.sendMessage("§cQui no."); return; }
+        try {
+            int bx = l.getBlockX(), by = l.getBlockY(), bz = l.getBlockZ();
+            List<Regear.Pezzo> pezzi = Regear.pezzi(Regear.giri(l.getYaw()));
+            Map<Regear.Pezzo, BlockData> dati = new HashMap<>();
+            for (Regear.Pezzo z : pezzi) {
+                dati.put(z, Bukkit.createBlockData(z.blocco())); // se un blocco e' sbagliato si ferma qui, prima di toccare il mondo
+                if (z.y() >= 0) continue;
+                // sopra ogni pezzo di pavimento servono 6 blocchi liberi; il pavimento prende il posto del terreno
+                Block terra = w.getBlockAt(bx + z.x(), by - 1, bz + z.z());
+                if (terra.getState() instanceof InventoryHolder || terra.getType().name().equals("BEDROCK")) { p.sendMessage("§cPer terra c'è un contenitore o bedrock: spostati un po'."); return; }
+                for (int y = 0; y < 6; y++) {
+                    Block b = w.getBlockAt(bx + z.x(), by + y, bz + z.z());
+                    if (!b.getType().isAir() && (!b.isPassable() || b.isLiquid() || b.getState() instanceof InventoryHolder)) {
+                        p.sendMessage("§cNon c'è spazio: davanti a te servono 12 blocchi di larghezza, 9 di profondità e 6 di altezza liberi. §7(blocca: " + b.getType().name().toLowerCase(Locale.ROOT) + " a " + b.getX() + " " + b.getY() + " " + b.getZ() + ")");
+                        return;
+                    }
+                }
+            }
+            for (Regear.Pezzo z : pezzi) if (z.y() < 0) for (int y = 0; y < 6; y++) { // via erba e fiori
+                Block b = w.getBlockAt(bx + z.x(), by + y, bz + z.z());
+                if (!b.getType().isAir()) b.setType(Material.AIR, false);
+            }
+            for (Regear.Pezzo z : pezzi) {
+                Block b = w.getBlockAt(bx + z.x(), by + z.y(), bz + z.z());
+                b.setBlockData(dati.get(z), false); // senza aggiornamenti: la redstone non parte da sola
+                if (z.cartello() != null && b.getState() instanceof Sign s) {
+                    for (int i = 0; i < 4; i++) s.getSide(Side.FRONT).line(i, Component.text(z.cartello()[i]));
+                    s.setWaxed(true);
+                    s.update(true, false);
+                }
+            }
+            p.sendMessage("§aAuto regear pronto! §7Segui i cartelli per le shulker, i pezzi di armatura nei 4 dispenser.");
+            suono(p, "minecraft:entity.player.levelup");
+        } catch (Throwable t) { getLogger().warning("mojab: " + t); p.sendMessage("§cErrore: " + t.getMessage()); }
     }
 
     // ================= /help =================
