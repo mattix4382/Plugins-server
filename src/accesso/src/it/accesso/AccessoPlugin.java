@@ -43,6 +43,7 @@ public final class AccessoPlugin extends JavaPlugin implements Listener {
         nascondiPassword();
         for (Player p : Bukkit.getOnlinePlayers()) bloccati.remove(p.getUniqueId()); // reload: chi è dentro resta dentro
         Bukkit.getScheduler().runTaskTimer(this, this::promemoria, 40L, 40L);
+        Bukkit.getScheduler().runTaskTimer(this, this::nonVola, 20L, 20L);
     }
 
     private synchronized void salva() {
@@ -66,6 +67,7 @@ public final class AccessoPlugin extends JavaPlugin implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void entra(PlayerJoinEvent e) {
         Player p = e.getPlayer();
+        grazia.put(p.getUniqueId(), System.currentTimeMillis() + 30_000);
         String k = p.getName().toLowerCase(Locale.ROOT);
         String dati = utenti.getProperty(k);
         String ip = ip(p);
@@ -83,6 +85,19 @@ public final class AccessoPlugin extends JavaPlugin implements Listener {
         Bukkit.getScheduler().runTask(this, () -> { if (p.isOnline() && b(p)) sospendi(p); }); // se un altro plugin lo toglie all'ingresso
         try { p.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 20 * (TEMPO + 5), 1, false, false, false)); } catch (Throwable ignored) { }
         istruzioni(p);
+    }
+
+    /** Fino a quando il gioco non deve cacciarlo per "volo": appena entrato e subito dopo il login. */
+    private final Map<UUID, Long> grazia = new HashMap<>();
+
+    /** Chi e' tenuto fermo per il login non aggiorna la posizione e il gioco dopo 80 tick lo caccia: ogni secondo rimetto a zero quel conto. */
+    private void nonVola() {
+        long ora = System.currentTimeMillis();
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            Long g = grazia.get(p.getUniqueId());
+            if (bloccati.contains(p.getUniqueId()) || (g != null && ora < g)) p.resetFlyingTicks();
+            else if (g != null) grazia.remove(p.getUniqueId());
+        }
     }
 
     private void sospendi(Player p) {
@@ -122,7 +137,7 @@ public final class AccessoPlugin extends JavaPlugin implements Listener {
     @EventHandler public void esce(PlayerQuitEvent e) {
         togliSospensione(e.getPlayer());
         UUID u = e.getPlayer().getUniqueId();
-        bloccati.remove(u); errori.remove(u); entrata.remove(u);
+        bloccati.remove(u); errori.remove(u); entrata.remove(u); grazia.remove(u);
     }
 
     // ---------- comandi ----------
@@ -177,6 +192,7 @@ public final class AccessoPlugin extends JavaPlugin implements Listener {
 
     private void sblocca(Player p) {
         bloccati.remove(p.getUniqueId()); errori.remove(p.getUniqueId()); entrata.remove(p.getUniqueId());
+        grazia.put(p.getUniqueId(), System.currentTimeMillis() + 20_000);
         togliSospensione(p);
         // era in aria: scende piano, cosi' non muore appena entrato
         try { if (!p.isOnGround()) p.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 20 * 20, 0, false, false, true)); } catch (Throwable ignored) { }
