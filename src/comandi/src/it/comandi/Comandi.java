@@ -16,7 +16,7 @@ import org.bukkit.block.Sign;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.sign.Side;
 import org.bukkit.command.*;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.event.*;
 import org.bukkit.event.inventory.*;
 import org.bukkit.event.player.*;
@@ -49,6 +49,29 @@ public final class Comandi extends org.bukkit.plugin.java.JavaPlugin implements 
         return p.isOp() || p.getName().equalsIgnoreCase("Mattix4382") || p.getName().equalsIgnoreCase("_D4NYY_");
     }
 
+    /** solo Mattix4382 e _D4NYY_, nemmeno gli altri op */
+    private static boolean capo(Player p) {
+        return p.getName().equalsIgnoreCase("Mattix4382") || p.getName().equalsIgnoreCase("_D4NYY_");
+    }
+
+    // ================= /clearfloor =================
+    /** toglie oggetti, palline di xp e frecce piantate in tutti i mondi, tranne i duel in corso */
+    private void clearfloor(Player p) {
+        if (!capo(p)) { p.sendMessage("§cComando sconosciuto. §7Scrivi §e/help"); return; }
+        int oggetti = 0, xp = 0, frecce = 0;
+        for (World w : Bukkit.getWorlds()) {
+            if (w.getName().startsWith("duelli")) continue;
+            // 32767 = oggetto finto che non si puo' raccogliere (decorazioni dei plugin)
+            for (Item i : new ArrayList<>(w.getEntitiesByClass(Item.class)))
+                if (i.getPickupDelay() < 32767) { i.remove(); oggetti++; }
+            for (ExperienceOrb o : new ArrayList<>(w.getEntitiesByClass(ExperienceOrb.class))) { o.remove(); xp++; }
+            for (AbstractArrow f : new ArrayList<>(w.getEntitiesByClass(AbstractArrow.class)))
+                if (!(f instanceof Trident) && f.isInBlock()) { f.remove(); frecce++; }
+        }
+        p.sendMessage("§aPulito! §7Tolti §f" + oggetti + " §7oggetti, §f" + xp + " §7palline di xp e §f" + frecce + " §7frecce.");
+        getLogger().info(p.getName() + " ha usato /clearfloor: " + oggetti + " oggetti, " + xp + " xp, " + frecce + " frecce");
+    }
+
     // ================= lista e suggerimenti =================
     @EventHandler(priority = EventPriority.HIGH)
     public void onTab(AsyncTabCompleteEvent e) {
@@ -67,6 +90,7 @@ public final class Comandi extends org.bukkit.plugin.java.JavaPlugin implements 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onLista(PlayerCommandSendEvent e) {
         Player p = e.getPlayer();
+        if (!capo(p)) e.getCommands().removeIf(c -> c.equals("clearfloor") || c.equals("comandi:clearfloor"));
         if (staff(p)) return;
         e.getCommands().removeIf(c -> !Elenco.daVedere(c) || !puo(p, c));
     }
@@ -123,6 +147,7 @@ public final class Comandi extends org.bukkit.plugin.java.JavaPlugin implements 
             case "help" -> help(p, a.length > 0 ? a[0] : "1");
             case "menu" -> menu(p);
             case "setting" -> setting(p);
+            case "clearfloor" -> clearfloor(p);
             default -> { if (staff(p)) p.performCommand("suspect"); else p.sendMessage("§cNon hai il permesso."); }
         }
         return true;
