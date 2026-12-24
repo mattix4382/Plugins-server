@@ -373,6 +373,8 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
     }
 
     // File: una riga per team -> nome|capo|pvp|creato|uuid:nome,uuid:nome
+    private boolean nonLetto;
+
     private void carica() {
         if (!file.exists()) return;
         try (BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
@@ -397,11 +399,13 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
                     if (!t.membri.isEmpty()) team.put(t.nome.toLowerCase(Locale.ROOT), t);
                 } catch (Exception ignored) { }
             }
-        } catch (IOException ignored) { }
+        } catch (IOException e) { nonLetto = true; getLogger().severe("team.txt non si legge, i team non verranno salvati: " + e); }
     }
 
     private void salva() {
-        try (Writer w = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
+        if (nonLetto) return; // il file c'e' ma non si legge: non lo cancello
+        File tmp = new File(file.getPath() + ".tmp");
+        try (Writer w = new OutputStreamWriter(new FileOutputStream(tmp), StandardCharsets.UTF_8)) {
             for (Team t : team.values()) {
                 StringBuilder m = new StringBuilder();
                 for (Map.Entry<UUID, String> e : t.membri.entrySet()) {
@@ -410,6 +414,8 @@ public final class TeamPlugin extends JavaPlugin implements Listener {
                 }
                 w.write(t.nome + "|" + t.capo + "|" + t.pvp + "|" + t.creato + "|" + m + "|" + t.colore + "\n");
             }
-        } catch (IOException ignored) { }
+        } catch (IOException e) { getLogger().warning("Team non salvati: " + e); return; }
+        try { java.nio.file.Files.move(tmp.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE); }
+        catch (IOException e) { getLogger().warning("Team non salvati: " + e); }
     }
 }

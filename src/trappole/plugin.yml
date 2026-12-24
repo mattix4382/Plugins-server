@@ -1,0 +1,25 @@
+name: SpawnDiamond
+version: 1.5.0
+main: it.trappole.SpawnDiamondPlugin
+api-version: '1.21'
+description: Diamanti e debris trappola e x-ray per gli admin
+commands:
+  spawndiamond:
+    description: Mette 2x2 diamanti davanti a te
+    usage: /spawndiamond
+    aliases: [sdiamond]
+  spawndebris:
+    description: Mette 2x2 ancient debris davanti a te
+    usage: /spawndebris
+    aliases: [sdebris]
+  cleardebris:
+    description: Toglie i debris 2x2 messi con /spawndebris intorno a te
+    usage: /cleardebris [raggio]
+    aliases: [cdebris]
+  cleardiamond:
+    description: Toglie i diamanti 2x2 messi con /spawndiamond intorno a te
+    usage: /cleardiamond [raggio]
+    aliases: [cdiamond]
+  xray:
+    description: Vedi tutti i minerali
+    usage: /xray

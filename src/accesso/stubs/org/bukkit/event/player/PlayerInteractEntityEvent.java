@@ -1,0 +1,1 @@
+package org.bukkit.event.player; public class PlayerInteractEntityEvent extends PlayerEvent { public void setCancelled(boolean c){} }

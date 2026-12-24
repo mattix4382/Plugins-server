@@ -1,0 +1,1 @@
+package org.bukkit.entity; public interface Entity { void remove(); org.bukkit.World getWorld(); org.bukkit.Location getLocation(); java.util.UUID getUniqueId(); boolean teleport(org.bukkit.Location l); void setFireTicks(int t); void setFallDistance(float d); }

@@ -9,7 +9,7 @@ final class Segnaposto extends me.clip.placeholderapi.expansion.PlaceholderExpan
     Segnaposto(RuoliPlugin p) { plugin = p; }
     @Override public String getIdentifier() { return "ruoli"; }
     @Override public String getAuthor() { return "Mattix4382"; }
-    @Override public String getVersion() { return "1.3.0"; }
+    @Override public String getVersion() { return "1.4.0"; }
     @Override public boolean persist() { return true; }
 
     @Override

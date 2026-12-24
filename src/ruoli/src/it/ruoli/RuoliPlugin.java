@@ -83,7 +83,7 @@ public final class RuoliPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
         for (String name : gi.getKeys(false)) {
             String g = gi.getString(name); if (g == null) continue;
             String t = tag(g.toLowerCase()); if (t == null) continue;
-            tags.put(name.toLowerCase(), t); ordine.put(name.toLowerCase(), lista.indexOf(g.toLowerCase()) + 1);
+            tags.put(nome(name).toLowerCase(), t); ordine.put(nome(name).toLowerCase(), lista.indexOf(g.toLowerCase()) + 1);
         }
     }
 
@@ -124,7 +124,7 @@ public final class RuoliPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
                 if (a.length < 3) { sender.sendMessage("§eUso: /ruoli set <giocatore> <grado>"); return true; }
                 String g = a[2].toLowerCase();
                 if (!c.contains("gradi." + g)) { sender.sendMessage("§cGrado inesistente. Gradi: " + gradi()); return true; }
-                togliNome(a[1]); c.set("giocatori." + a[1], g); saveConfig(); ricarica();
+                togliNome(a[1]); c.set("giocatori." + chiave(a[1]), g); saveConfig(); ricarica();
                 sender.sendMessage("§a" + a[1] + " ora è " + tag(g).replace(" §f", ""));
             }
             case "togli" -> {
@@ -141,17 +141,21 @@ public final class RuoliPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
             case "lista" -> {
                 sender.sendMessage("§eGradi: " + gradi());
                 ConfigurationSection gi = c.getConfigurationSection("giocatori");
-                if (gi != null) for (String n : gi.getKeys(false)) sender.sendMessage("§7- §f" + n + " §7→ " + gi.getString(n));
+                if (gi != null) for (String n : gi.getKeys(false)) sender.sendMessage("§7- §f" + nome(n) + " §7→ " + gi.getString(n));
             }
             default -> sender.sendMessage("§eUso: /ruoli set|togli|grado|lista|reload");
         }
         return true;
     }
 
+    /** i nomi Bedrock cominciano col punto, che nel config vuol dire "sottocartella": lo salvo come % */
+    private static String chiave(String nome) { return nome.replace('.', '%'); }
+    private static String nome(String chiave) { return chiave.replace('%', '.'); }
+
     private void togliNome(String name) {
         ConfigurationSection gi = getConfig().getConfigurationSection("giocatori");
         if (gi == null) return;
-        for (String n : new ArrayList<>(gi.getKeys(false))) if (n.equalsIgnoreCase(name)) gi.set(n, null);
+        for (String n : new ArrayList<>(gi.getKeys(false))) if (nome(n).equalsIgnoreCase(name)) gi.set(n, null);
     }
 
     private String gradi() {

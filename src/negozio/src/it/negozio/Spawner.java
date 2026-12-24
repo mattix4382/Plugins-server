@@ -243,6 +243,7 @@ final class Spawner implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onClick(PlayerInteractEvent e) {
         if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getClickedBlock() == null) return;
+        if (e.getPlayer().getGameMode() != org.bukkit.GameMode.SPECTATOR && e.useInteractedBlock() == org.bukkit.event.Event.Result.DENY) return; // bloccato da un altro plugin (es. non ha ancora fatto il login)
         Dati d = spawner.get(chiave(e.getClickedBlock()));
         if (d == null) return;
         Player p = e.getPlayer();
@@ -486,6 +487,6 @@ final class Spawner implements Listener {
             y.set(b + ".quanti", d.quanti);
             for (Map.Entry<String, Long> r : d.roba.entrySet()) y.set(b + ".roba." + r.getKey(), r.getValue());
         }
-        try { y.save(file); } catch (Exception ex) { plugin.getLogger().warning("Non riesco a salvare spawner.yml: " + ex); }
+        try { NegozioPlugin.scrivi(file, y.saveToString()); } catch (Exception ex) { plugin.getLogger().warning("Non riesco a salvare spawner.yml: " + ex); }
     }
 }

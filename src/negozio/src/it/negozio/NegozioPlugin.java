@@ -182,6 +182,15 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
 
     @Override
     public void onDisable() {
+        // chi ha aperto /sell o la consegna di un ordine riprende la sua roba (a plugin spento la chiusura non arriva)
+        for (Player p : Bukkit.getOnlinePlayers()) try {
+            Inventory inv = p.getOpenInventory().getTopInventory();
+            if (!(inv.getHolder() instanceof MenuVendita) && !(inv.getHolder() instanceof Ordini.MenuConsegna)) continue;
+            for (ItemStack x : inv.getContents()) if (x != null && !x.getType().isAir())
+                for (ItemStack r : p.getInventory().addItem(x).values()) p.getWorld().dropItemNaturally(p.getLocation(), r);
+            inv.clear();
+            p.closeInventory();
+        } catch (Throwable t) { getLogger().warning("Oggetti nel menu di " + p.getName() + " non ridati: " + t); }
         if (spawnerMgr != null) spawnerMgr.salva();
     }
 
@@ -823,6 +832,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
         for (Offerta o : offerte) if (!o.speciale() && o.libroId == null) normali.putIfAbsent(o.material, o);
         prezziAuto = new Prezzi(this).calcola();
         prezziDrop = calcolaDrop();
+        togliGiri();
         // click destro nel negozio: stesso prezzo di /sell (tassa tolta)
         for (Offerta o : offerte) if (!o.speciale() && o.libroId == null) {
             double v = valoreBase(o.material);
@@ -1129,6 +1139,48 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
             getLogger().info("Drop degli spawner x" + (int) CalcoloDrop.MOLT + ": prezzo di vendita abbassato per " + out.size() + " oggetti.");
         } catch (Throwable t) { getLogger().warning("Prezzi dei drop non calcolati: " + t); }
         return out;
+    }
+
+    /** compra -> lavora -> rivendi non deve mai far guadagnare (il jukebox resta come lo vuole il padrone) */
+    private void togliGiri() {
+        try {
+            Map<String, Double> compra = new HashMap<>();
+            for (Map.Entry<Material, Offerta> e : normali.entrySet()) if (e.getValue().compra > 0) compra.put(nomeDi(e.getKey()), e.getValue().compra);
+            Map<String, List<CalcoloDrop.Ricetta>> ric = new HashMap<>();
+            java.util.Iterator<org.bukkit.inventory.Recipe> it = Bukkit.recipeIterator();
+            while (it.hasNext()) {
+                org.bukkit.inventory.Recipe r = it.next();
+                if (r.getResult() == null || r.getResult().getType().isAir()) continue;
+                List<List<String>> slot = new ArrayList<>();
+                List<List<Material>> mat = Prezzi.slot(r);
+                if (mat.isEmpty()) mat = Prezzi.slotLavorati(r); // tagliapietre, fornace, tintura
+                for (List<Material> l : mat) {
+                    List<String> n = new ArrayList<>();
+                    for (Material x : l) n.add(nomeDi(x));
+                    slot.add(n);
+                }
+                if (!slot.isEmpty()) ric.computeIfAbsent(nomeDi(r.getResult().getType()), k -> new ArrayList<>()).add(new CalcoloDrop.Ricetta(r.getResult().getAmount(), slot));
+            }
+            for (String s : new String[] {"water_bucket", "lava_bucket"}) ric.computeIfAbsent(s, k -> new ArrayList<>()).add(new CalcoloDrop.Ricetta(1, List.of(List.of("bucket"))));
+            int n = 0;
+            for (Map.Entry<String, Double> e : SenzaGiri.costi(compra, ric).entrySet()) {
+                Material m = Material.matchMaterial(e.getKey());
+                if (m == null || e.getKey().equals("jukebox")) continue;
+                double massimo = e.getValue() * SenzaGiri.MASSIMO / (1 - TASSA);
+                if (valoreBase(m) > massimo) { prezziDrop.put(m, massimo); n++; }
+            }
+            getLogger().info("Prezzi di vendita abbassati per " + n + " oggetti: comprare, craftare e rivendere non fa guadagnare.");
+        } catch (Throwable t) { getLogger().warning("Controllo dei giri di soldi non riuscito: " + t); }
+    }
+
+    private static String nomeDi(Material m) { return m.name().toLowerCase(java.util.Locale.ROOT); }
+
+    /** salva prima in un file a parte e poi lo scambia: se il server si spegne a meta, quello vecchio resta */
+    static void scrivi(File f, String testo) throws java.io.IOException {
+        f.getAbsoluteFile().getParentFile().mkdirs();
+        java.nio.file.Path tmp = new File(f.getPath() + ".tmp").toPath();
+        java.nio.file.Files.writeString(tmp, testo, java.nio.charset.StandardCharsets.UTF_8);
+        java.nio.file.Files.move(tmp, f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
     }
 
     /** prezzo di vendita senza lo sconto dei drop */
@@ -1478,7 +1530,7 @@ public final class NegozioPlugin extends org.bukkit.plugin.java.JavaPlugin imple
 
     private static int pieni(Player p) {
         int n = 0;
-        for (ItemStack x : p.getInventory().getContents()) if (x != null && x.getType() != Material.AIR) n++;
+        for (ItemStack x : p.getInventory().getContents()) if (x != null && x.getType() != Material.AIR) n += x.getAmount(); // i pezzi, non gli slot: la Puff si impila
         return n;
     }
 

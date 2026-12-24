@@ -47,7 +47,9 @@ public class Salvataggio {
             y.set("modalita", p.getGameMode().name());
             y.set("volo", p.getAllowFlight());
             y.set("effetti", new ArrayList<>(p.getActivePotionEffects()));
-            y.save(file(u(p)));
+            File tmp = new File(file(u(p)).getPath() + ".tmp");
+            y.save(tmp);
+            java.nio.file.Files.move(tmp.toPath(), file(u(p)).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
             return true;
         } catch (Throwable t) {
             return false;
@@ -67,6 +69,11 @@ public class Salvataggio {
         File f = file(u(p));
         if (!f.exists()) return null;
         YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
+        if (!y.contains("inventario")) { // file rovinato: lo tengo da parte invece di svuotare tutto
+            f.renameTo(new File(cartella, u(p) + "-rovinato-" + System.currentTimeMillis() + ".yml"));
+            p.getInventory().clear(); // quello che ha addosso e' il kit del duel
+            return null;
+        }
 
         // pulizia
         p.getInventory().clear();
@@ -98,6 +105,8 @@ public class Salvataggio {
 
         Location loc = null;
         try { loc = y.getLocation("posizione"); } catch (Throwable ignored) { }
+        // prima il gioco salva il giocatore con le sue cose, poi butto la copia: se il server crasha adesso non si perde niente
+        try { p.saveData(); } catch (Throwable ignored) { }
         f.delete();
         return loc;
     }

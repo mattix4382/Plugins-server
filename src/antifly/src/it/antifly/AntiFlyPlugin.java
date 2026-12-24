@@ -313,7 +313,11 @@ public final class AntiFlyPlugin extends org.bukkit.plugin.java.JavaPlugin imple
 
     /** barche, shulker e ghast felici: ci si puo stare sopra */
     private static boolean sopraEntita(Player p) {
+        // conta solo se ci sta davvero sopra: averne una vicino non basta
+        org.bukkit.util.BoundingBox io = p.getBoundingBox();
+        org.bukkit.util.BoundingBox piedi = new org.bukkit.util.BoundingBox(io.getMinX() - 0.4, io.getMinY() - 0.7, io.getMinZ() - 0.4, io.getMaxX() + 0.4, io.getMinY() + 0.3, io.getMaxZ() + 0.4);
         for (Entity e : p.getNearbyEntities(4, 4, 4)) {
+            if (!e.getBoundingBox().overlaps(piedi)) continue;
             String n = e.getType().name();
             if (n.contains("BOAT") || n.contains("RAFT") || n.contains("SHULKER") || n.contains("GHAST") || n.contains("MINECART") || n.contains("CUSHION")) return true;
         }

@@ -46,10 +46,23 @@ public final class AccessoPlugin extends JavaPlugin implements Listener {
     }
 
     private synchronized void salva() {
-        try (Writer w = new OutputStreamWriter(new FileOutputStream(file), "UTF-8")) { utenti.store(w, "Accesso - non modificare"); } catch (Exception e) { getLogger().warning("salva: " + e); }
+        try {
+            File tmp = new File(file.getPath() + ".tmp");
+            try (Writer w = new OutputStreamWriter(new FileOutputStream(tmp), "UTF-8")) { utenti.store(w, "Accesso - non modificare"); }
+            java.nio.file.Files.move(tmp.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+        } catch (Exception e) { getLogger().warning("salvataggio: " + e); }
     }
 
     // ---------- entrata ----------
+    /** chi entra con il nome di uno gia dentro non lo butta piu fuori (se non e' lui che rientra dallo stesso IP) */
+    @EventHandler(priority = EventPriority.HIGH)
+    public void nomeGiaDentro(AsyncPlayerPreLoginEvent e) {
+        Player dentro = Bukkit.getPlayerExact(e.getName());
+        if (dentro == null || bloccati.contains(dentro.getUniqueId())) return;
+        try { if (ipVero(dentro) && dentro.getAddress().getAddress().equals(e.getAddress())) return; } catch (Throwable ignored) { }
+        e.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, "§cC'è già un giocatore online con questo nome.\n§7Se sei tu, riprova tra 30 secondi.");
+    }
+
     @EventHandler(priority = EventPriority.LOWEST)
     public void entra(PlayerJoinEvent e) {
         Player p = e.getPlayer();
@@ -230,6 +243,10 @@ public final class AccessoPlugin extends JavaPlugin implements Listener {
     @EventHandler(priority = EventPriority.LOWEST) public void butta(PlayerDropItemEvent e) { if (b(e.getPlayer())) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.LOWEST) public void scambia(PlayerSwapHandItemsEvent e) { if (b(e.getPlayer())) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.LOWEST) public void inventario(InventoryClickEvent e) { if (e.getWhoClicked() instanceof Player p && b(p)) e.setCancelled(true); }
+    @EventHandler(priority = EventPriority.LOWEST) public void trascina(InventoryDragEvent e) { if (e.getWhoClicked() instanceof Player p && b(p)) e.setCancelled(true); }
+    @EventHandler(priority = EventPriority.LOWEST) public void toccaEntita(PlayerInteractEntityEvent e) { if (b(e.getPlayer())) e.setCancelled(true); }
+    @EventHandler(priority = EventPriority.LOWEST) public void toccaEntita2(PlayerInteractAtEntityEvent e) { if (b(e.getPlayer())) e.setCancelled(true); }
+    @EventHandler(priority = EventPriority.LOWEST) public void raccoglie(EntityPickupItemEvent e) { if (e.getEntity() instanceof Player p && b(p)) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.LOWEST) public void danno(EntityDamageEvent e) { if (e.getEntity() instanceof Player p && b(p)) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.LOWEST) public void colpisce(EntityDamageByEntityEvent e) { if (e.getDamager() instanceof Player p && b(p)) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.LOWEST) public void fame(FoodLevelChangeEvent e) { if (e.getEntity() instanceof Player p && b(p)) e.setCancelled(true); }

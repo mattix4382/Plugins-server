@@ -1,0 +1,1 @@
+package org.bukkit; public final class NamespacedKey { public static NamespacedKey minecraft(String k){return null;}  public NamespacedKey(org.bukkit.plugin.Plugin p, String k){} NamespacedKey(){} }

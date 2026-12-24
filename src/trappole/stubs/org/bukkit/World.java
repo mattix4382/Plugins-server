@@ -1,0 +1,2 @@
+package org.bukkit; public interface World { String getName(); org.bukkit.block.Block getBlockAt(int x,int y,int z); int getMinHeight(); int getMaxHeight();
+ void spawnParticle(Particle p, Location l, int c, double x, double y, double z, double s); void playSound(Location l, String s, float v, float p); }

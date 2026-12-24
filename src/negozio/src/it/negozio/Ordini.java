@@ -101,7 +101,7 @@ public final class Ordini implements Listener {
                 y.set(b + "consegnati", o.consegnati);
                 y.set(b + "ritirati", o.ritirati);
             }
-            y.save(file);
+            NegozioPlugin.scrivi(file, y.saveToString());
         } catch (Throwable t) {
             plugin.getLogger().warning("Impossibile salvare ordini.yml: " + t);
         }

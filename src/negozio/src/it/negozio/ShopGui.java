@@ -104,7 +104,7 @@ final class ShopGui implements Listener {
             for (Map.Entry<UUID, TreeMap<Integer, String>> e : salvati.entrySet())
                 for (Map.Entry<Integer, String> x : e.getValue().entrySet()) righe.add(e.getKey() + "\tP\t" + x.getKey() + "\t" + x.getValue());
             plugin.getDataFolder().mkdirs();
-            java.nio.file.Files.write(file().toPath(), righe);
+            NegozioPlugin.scrivi(file(), String.join("\n", righe) + "\n");
         } catch (Exception ex) { plugin.getLogger().warning("ShopGUI: non riesco a salvare: " + ex); }
     }
 
@@ -136,7 +136,7 @@ final class ShopGui implements Listener {
                     righe.add(e.getKey() + "\t" + k.idx + "\t" + k.nome + "\t" + b);
                 }
             plugin.getDataFolder().mkdirs();
-            java.nio.file.Files.write(fileKit().toPath(), righe);
+            NegozioPlugin.scrivi(fileKit(), String.join("\n", righe) + "\n");
         } catch (Exception ex) { plugin.getLogger().warning("Kit: non riesco a salvare: " + ex); }
     }
 

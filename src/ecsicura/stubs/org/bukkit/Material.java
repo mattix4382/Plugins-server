@@ -1,0 +1,1 @@
+package org.bukkit; public enum Material { TOTEM_OF_UNDYING, ENCHANTED_BOOK, ENDER_CHEST, AIR, SPAWNER, GRAY_STAINED_GLASS_PANE, ARROW, EMERALD, CHEST; public static Material matchMaterial(String n){return null;} public boolean isItem(){return false;} public boolean isAir(){return false;} public int getMaxStackSize(){return 0;} }

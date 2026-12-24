@@ -1,0 +1,18 @@
+name: Freeze
+version: 1.2.0
+main: it.freeze.FreezePlugin
+api-version: '1.21'
+description: Blocca un giocatore sul posto con /freeze
+commands:
+  freeze:
+    description: Blocca o sblocca un giocatore
+    usage: /freeze <giocatore>
+    permission: freeze.use
+  unfreeze:
+    description: Sblocca un giocatore
+    usage: /unfreeze <giocatore>
+    permission: freeze.use
+permissions:
+  freeze.use:
+    description: Permette di usare /freeze
+    default: op

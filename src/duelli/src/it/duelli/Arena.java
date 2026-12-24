@@ -1,11 +1,7 @@
 package it.duelli;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.block.Block;
-import org.bukkit.block.data.BlockData;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -21,24 +17,48 @@ public class Arena {
     /** quanto la mappa si allarga fuori dal bordo (decorazioni, mura, gradinate) */
     public static final int EXTRA = 12;
 
-    enum Tema { COLOSSEO, ROVINE, GIAPPONE, NETHER, END, DESERTO }
+    enum Tema { COLOSSEO, ROVINE, GIAPPONE, NETHER, END, DESERTO, NEVE, GIUNGLA, PIRATI, VULCANO, FUNGHI, NEON }
 
     private final Duello d;
     private final World w;
-    private final Random rnd = new Random();
-    private final int r, cx, y, R;           // R = r + EXTRA
+    private final Random rnd;
+    private final int r, cx, y, R;           // R = r + extra
     private final int[][] alt;                // altezza del terreno (assoluta) per ogni colonna, anche fuori dal bordo
-    private final Map<String, Material> cache = new HashMap<>();
-    private final Map<String, BlockData> cacheData = new HashMap<>();
 
-    public Arena(Duello d) {
-        this.d = d; this.w = d.mondo; this.r = d.kit.raggio; this.cx = d.cx; this.y = d.y;
-        this.R = r + EXTRA;
+    /** quanto la mappa esce dal bordo: l'arena romana ha le gradinate intorno a tutto il campo */
+    public static int extra(Kit k) { return romana(k) ? (int) Math.ceil(raggioCampo(k.raggio) + 17) - k.raggio : EXTRA; }
+    static boolean romana(Kit k) { return k == Kit.MACE || k == Kit.MACE_SPEAR || k == Kit.MACE_ELYTRA; }
+    private static double raggioCampo(int raggio) { return raggio * 1.42 + 1.5; } // il cerchio passa fuori dagli angoli del bordo
+
+    /** forza una mappa precisa (solo per le prove): -1 = a caso */
+    int scelta = -1;
+
+    public Arena(Duello d) { this(d, new Random()); }
+    Arena(Duello d, Random caso) {
+        this.d = d; this.rnd = caso; this.w = d.mondo; this.r = d.kit.raggio; this.cx = d.cx; this.y = d.y;
+        this.R = r + extra(d.kit);
         this.alt = new int[2 * R + 1][2 * R + 1];
         for (int[] riga : alt) java.util.Arrays.fill(riga, Integer.MIN_VALUE);
+        L = R + 4; lato = 2 * L + 1;
+        blocchi = new String[lato * lato * ALTO];
     }
 
     // ================== BLOCCHI ==================
+    // La mappa si disegna tutta in memoria (fuori dal thread del gioco), poi il plugin la mette nel mondo un po' alla volta.
+
+    static final int SOTTO = 55, SOPRA = 60, ALTO = SOTTO + SOPRA + 1;
+    final int L, lato;
+    final String[] blocchi;
+    /** persone vere (manichini) in prima fila: x, y, z, direzione dello sguardo, colore del vestito */
+    final java.util.List<double[]> pubblico = new java.util.ArrayList<>();
+
+    private int posto(int x, int yy, int z) {
+        int a = yy - y + SOTTO;
+        if (a < 0 || a >= ALTO || Math.abs(x) > L || Math.abs(z) > L) return -1;
+        return ((x + L) * lato + z + L) * ALTO + a;
+    }
+    private String blocco(int x, int yy, int z) { int p = posto(x, yy, z); return p < 0 || blocchi[p] == null ? "air" : blocchi[p]; }
+    private void metti(int x, int yy, int z, String b) { int p = posto(x, yy, z); if (p >= 0) blocchi[p] = b.equals("air") ? null : b; }
 
     /** variante di colori della mappa (null = normale): cambia i blocchi con quelli del tema */
     private Map<String, String> tinta;
@@ -49,10 +69,6 @@ public class Arena {
         return t != null ? t : n;
     }
 
-    private Material m(String n) {
-        String k0 = tinto(n);
-        return cache.computeIfAbsent(k0, k -> { Material x = Material.matchMaterial(k); return x != null ? x : Material.matchMaterial("stone"); });
-    }
 
     private static Map<String, String> mappa(String... coppie) {
         Map<String, String> mp = new HashMap<>();
@@ -88,37 +104,48 @@ public class Arena {
         "lantern", "end_rod", "short_grass", "air", "fern", "air", "dandelion", "air", "poppy", "air", "cornflower", "air", "oxeye_daisy", "air", "azure_bluet", "air",
         "sand", "end_stone", "quartz_block", "purpur_block", "quartz_pillar", "purpur_pillar");
 
-    /** sceglie a caso una delle 3 varianti: normale, nether, inverno o end (senza = esclusa) */
+    private static Map<String, String> tutti(String erba, String terra, String pietra, String pietra2, String mattoni, String mattoni2, String cesello,
+                                             String muro, String scala, String lastra, String tronco, String foglie, String pianta, String luce) {
+        Map<String, String> m = mappa("grass_block", erba, "moss_block", erba, "podzol", erba, "dirt", terra, "stone", pietra, "deepslate", pietra, "andesite", pietra2, "cobblestone", pietra2,
+            "tuff", pietra2, "polished_andesite", pietra2, "smooth_stone", pietra2, "stone_bricks", mattoni, "cracked_stone_bricks", mattoni2, "mossy_stone_bricks", mattoni2,
+            "chiseled_stone_bricks", cesello, "stone_brick_wall", muro, "stone_brick_stairs", scala, "stone_brick_slab", lastra, "lantern", luce);
+        for (String l : new String[] {"oak", "birch", "spruce", "cherry"}) { m.put(l + "_log", tronco); m.put(l + "_leaves", foglie); }
+        for (String f : new String[] {"short_grass", "fern", "dandelion", "poppy", "cornflower", "oxeye_daisy", "azure_bluet"}) m.put(f, pianta);
+        return m;
+    }
+    static final Map<String, String> T_GIUNGLA = tutti("grass_block", "dirt", "stone", "mossy_cobblestone", "mossy_stone_bricks", "cracked_stone_bricks", "chiseled_stone_bricks",
+        "mossy_stone_brick_wall", "mossy_stone_brick_stairs", "mossy_stone_brick_slab", "jungle_log", "jungle_leaves", "fern", "lantern");
+    static final Map<String, String> T_MARE = tutti("sand", "sandstone", "sandstone", "prismarine", "prismarine_bricks", "dark_prismarine", "sea_lantern",
+        "prismarine_wall", "prismarine_brick_stairs", "prismarine_brick_slab", "stripped_jungle_log", "jungle_leaves", "dead_bush", "lantern");
+    static final Map<String, String> T_CILIEGI = tutti("grass_block", "dirt", "stone", "calcite", "polished_diorite", "diorite", "chiseled_quartz_block",
+        "diorite_wall", "polished_diorite_stairs", "polished_diorite_slab", "cherry_log", "cherry_leaves", "pink_tulip", "lantern");
+    static final Map<String, String> T_NEON = tutti("black_concrete", "gray_concrete", "gray_concrete", "light_gray_concrete", "gray_concrete", "cyan_concrete", "magenta_concrete",
+        "polished_blackstone_wall", "polished_blackstone_stairs", "polished_blackstone_slab", "black_concrete", "purple_stained_glass", "air", "sea_lantern");
+
+    /** monumento da mettere intorno (solo per le mappe nuove) */
+    private Tema contorno;
+
+    /** sceglie a caso: le varianti di prima (senza = esclusa) o una delle 4 nuove */
     private void variante(Map<String, String> senza) {
         java.util.List<Map<String, String>> l = new java.util.ArrayList<>();
         l.add(null); l.add(NETHER); l.add(INVERNO); l.add(END);
         l.remove(senza);
-        tinta = l.get(rnd.nextInt(l.size()));
+        l.add(T_GIUNGLA); l.add(T_MARE); l.add(T_CILIEGI); l.add(T_NEON);
+        tinta = l.get(scelta >= 0 ? scelta % l.size() : rnd.nextInt(l.size()));
+        contorno = tinta == T_GIUNGLA ? Tema.GIUNGLA : tinta == T_MARE ? Tema.PIRATI : tinta == T_CILIEGI ? Tema.GIAPPONE : tinta == T_NEON ? Tema.NEON : null;
     }
 
-    private void set(int x, int yy, int z, String mat) {
-        w.getBlockAt(cx + x, yy, z).setType(m(mat), false);
-    }
+    private void set(int x, int yy, int z, String mat) { metti(x, yy, z, tinto(mat)); }
 
     /** blocco con proprietà, es. "oak_stairs[facing=north]" */
     private void setData(int x, int yy, int z, String data) {
-        if (tinta != null) {
-            int q = data.indexOf('[');
-            String base = q < 0 ? data : data.substring(0, q);
-            String t = tinta.get(base);
-            if (t != null) data = t + (q < 0 ? "" : data.substring(q));
-        }
-        String full = data.startsWith("minecraft:") ? data : "minecraft:" + data;
-        BlockData bd = cacheData.get(full);
-        if (bd == null && !cacheData.containsKey(full)) {
-            try { bd = Bukkit.createBlockData(full); } catch (Throwable t) { bd = null; }
-            cacheData.put(full, bd);
-        }
-        if (bd != null) w.getBlockAt(cx + x, yy, z).setBlockData(bd, false);
-        else set(x, yy, z, full.replace("minecraft:", "").replaceAll("\\[.*", ""));
+        int q = data.indexOf('[');
+        String base = q < 0 ? data : data.substring(0, q), t = tinto(base);
+        // se il tema lo cambia con un blocco senza quelle proprieta ci pensa DuelliPlugin a toglierle
+        metti(x, yy, z, t + (q < 0 ? "" : data.substring(q)));
     }
 
-    private boolean aria(int x, int yy, int z) { return w.getBlockAt(cx + x, yy, z).getType().isAir(); }
+    private boolean aria(int x, int yy, int z) { return blocco(x, yy, z).equals("air"); }
 
     private String scegli(String... s) { return s[rnd.nextInt(s.length)]; }
 
@@ -273,8 +300,8 @@ public class Arena {
             if (!libero(x, z, 3)) continue;
             int t = h(x, z);
             if (!aria(x, t + 1, z)) continue;
-            Material sotto = w.getBlockAt(cx + x, t, z).getType();
-            if (sotto != m("grass_block") && sotto != m("moss_block") && sotto != m("podzol")) continue;
+            String sotto = blocco(x, t, z);
+            if (!sotto.equals(tinto("grass_block")) && !sotto.equals(tinto("moss_block")) && !sotto.equals(tinto("podzol"))) continue;
             setData(x, t + 1, z, tipi[rnd.nextInt(tipi.length)]);
         }
     }
@@ -358,34 +385,39 @@ public class Arena {
     public void costruisci() {
         switch (d.kit) {
             case SUMO -> { variante(null); sumo(); }
-            case COMBO -> tema(Tema.COLOSSEO, Tema.END, Tema.GIAPPONE);
-            case COMBO18 -> tema(Tema.COLOSSEO, Tema.GIAPPONE, Tema.ROVINE, Tema.NETHER);
-            case ASCIA_SCUDO -> tema(Tema.COLOSSEO, Tema.ROVINE, Tema.GIAPPONE, Tema.DESERTO);
-            case SPADA -> tema(Tema.COLOSSEO, Tema.NETHER, Tema.END, Tema.GIAPPONE);
-            case SOUP -> tema(Tema.COLOSSEO, Tema.ROVINE, Tema.DESERTO);
-            case NODEBUFF -> tema(Tema.COLOSSEO, Tema.NETHER, Tema.END, Tema.GIAPPONE);
-            case BRIDGE, BATTLE_RUSH -> { variante(INVERNO); bridge(); }
-            case ORBITAL -> tema(Tema.COLOSSEO, Tema.ROVINE, Tema.DESERTO, Tema.NETHER);
-            case CLASSICO -> tema(Tema.ROVINE, Tema.GIAPPONE, Tema.COLOSSEO, Tema.DESERTO, Tema.NETHER);
-            case GAPPLE -> tema(Tema.NETHER, Tema.END, Tema.COLOSSEO, Tema.GIAPPONE);
-            case COBWEB -> tema(Tema.ROVINE, Tema.NETHER, Tema.DESERTO);
-            case ARCO -> tema(Tema.ROVINE, Tema.DESERTO, Tema.GIAPPONE);
-            case MACE, MACE_SPEAR -> tema(Tema.END, Tema.ROVINE, Tema.NETHER);
+            case COMBO -> tema(Tema.COLOSSEO, Tema.END, Tema.GIAPPONE, Tema.NEON, Tema.VULCANO, Tema.PIRATI, Tema.NEVE);
+            case COMBO18 -> tema(Tema.COLOSSEO, Tema.GIAPPONE, Tema.ROVINE, Tema.NETHER, Tema.NEON, Tema.VULCANO, Tema.PIRATI, Tema.GIUNGLA);
+            case ASCIA_SCUDO -> tema(Tema.COLOSSEO, Tema.ROVINE, Tema.GIAPPONE, Tema.DESERTO, Tema.PIRATI, Tema.VULCANO, Tema.NEVE, Tema.GIUNGLA);
+            case SPADA -> tema(Tema.COLOSSEO, Tema.NETHER, Tema.END, Tema.GIAPPONE, Tema.NEVE, Tema.VULCANO, Tema.NEON, Tema.GIUNGLA);
+            case SOUP -> tema(Tema.COLOSSEO, Tema.ROVINE, Tema.DESERTO, Tema.FUNGHI, Tema.PIRATI, Tema.NEVE, Tema.GIUNGLA);
+            case NODEBUFF -> tema(Tema.COLOSSEO, Tema.NETHER, Tema.END, Tema.GIAPPONE, Tema.NEON, Tema.VULCANO, Tema.NEVE, Tema.FUNGHI);
+            case BRIDGE, BATTLE_RUSH -> { variante(INVERNO); bridge(); monumentiVolanti(29); }
+            case ORBITAL -> tema(Tema.COLOSSEO, Tema.ROVINE, Tema.DESERTO, Tema.NETHER, Tema.VULCANO, Tema.NEVE, Tema.PIRATI, Tema.NEON);
+            case CLASSICO -> tema(Tema.ROVINE, Tema.GIAPPONE, Tema.COLOSSEO, Tema.DESERTO, Tema.NETHER, Tema.NEVE, Tema.GIUNGLA, Tema.PIRATI, Tema.FUNGHI);
+            case GAPPLE -> tema(Tema.NETHER, Tema.END, Tema.COLOSSEO, Tema.GIAPPONE, Tema.VULCANO, Tema.NEON, Tema.PIRATI, Tema.FUNGHI);
+            case COBWEB -> tema(Tema.ROVINE, Tema.NETHER, Tema.DESERTO, Tema.GIUNGLA, Tema.FUNGHI, Tema.VULCANO, Tema.NEVE);
+            case ARCO -> tema(Tema.ROVINE, Tema.DESERTO, Tema.GIAPPONE, Tema.GIUNGLA, Tema.NEVE, Tema.PIRATI, Tema.NEON);
+            case MACE, MACE_SPEAR, MACE_ELYTRA -> romana();
             case CRYSTAL -> { variante(null); crystal(); }
-            case MACE_ELYTRA -> { variante(null); cielo(); }
             case UHC -> { variante(NETHER); uhc(); }
-            case BEDWARS -> { variante(null); bedwars(); }
+            case BEDWARS -> { variante(null); bedwars(); monumentiVolanti(31); }
         }
     }
 
     private void tema(Tema... scelte) {
-        switch (scelte[rnd.nextInt(scelte.length)]) {
+        switch (scelte[scelta >= 0 ? scelta % scelte.length : rnd.nextInt(scelte.length)]) {
             case COLOSSEO -> colosseo(true);
             case ROVINE -> rovine();
             case GIAPPONE -> giappone();
             case NETHER -> nether();
             case END -> end(true, false);
             case DESERTO -> deserto();
+            case NEVE -> neve();
+            case GIUNGLA -> giungla();
+            case PIRATI -> pirati();
+            case VULCANO -> vulcano();
+            case FUNGHI -> funghi();
+            case NEON -> neon();
         }
     }
 
@@ -636,7 +668,7 @@ public class Arena {
                 setH(x, z, top);
                 // pubblico: una persona (corpo + testa) ogni tanto, rivolta verso il centro
                 if (livello % 2 == 1 && rnd.nextInt(4) == 0) {
-                    int rot = switch (direzione(x, z)) { case "east" -> 4; case "west" -> 12; case "south" -> 8; default -> 0; };
+                    int rot = switch (direzione(x, z)) { case "east" -> 12; case "west" -> 4; case "south" -> 0; default -> 8; };
                     set(x, top + 1, z, corpi[rnd.nextInt(corpi.length)]);
                     setData(x, top + 2, z, teste[rnd.nextInt(teste.length)] + "[rotation=" + rot + "]");
                 } else if (livello == 6 && Math.abs(x + z) % 5 == 0) {
@@ -668,20 +700,382 @@ public class Arena {
         partenze();
     }
 
-    // ---------- MACE ELYTRA: isole nel cielo ----------
-    private void cielo() {
-        isola((x, z, t) -> rnd.nextInt(16) == 0 ? "moss_block" : "grass_block", "dirt", "stone", 4.0, 3, true);
-        int n = 10;
-        for (int i = 0; i < n; i++) pilastroLibero("stone_bricks", "mossy_stone_bricks", 9, 22);
-        isolaVolante(0, 0, 22, 4, "grass_block");
-        isolaVolante(-r / 2, -r / 2, 15, 3, "grass_block");
-        isolaVolante(r / 2, r / 2, 15, 3, "grass_block");
-        isolaVolante(-r / 2, r / 2, 28, 2, "grass_block");
-        isolaVolante(r / 2, -r / 2, 28, 2, "grass_block");
-        for (int i = 0; i < 6; i++) { int[] p = puntoLibero(7); albero(p[0], p[1], "birch_log", "birch_leaves", 5); }
-        for (int i = 0; i < 22; i++) { int[] p = puntoFuori(); albero(p[0], p[1], "birch_log", "birch_leaves", 6); }
-        fiori(220, "short_grass", "short_grass", "dandelion", "poppy", "cornflower");
+    // ---------- ARENA ROMANA: campo di sabbia piatto all'aperto, gradinate piene di gente tutto intorno ----------
+
+    private void romana() {
+        final double rm = raggioCampo(r);
+        final int file = 12, inizio = y + 4;                  // prima fila sopra il muro del campo
+        for (int x = -R; x <= R; x++) for (int z = -R; z <= R; z++) {
+            double dist = Math.hypot(x, z);
+            if (dist > rm + 16.5) continue;
+            double gradi = Math.toDegrees(Math.atan2(z, x));
+            // sotto: guscio di roccia che si stringe, come un'isola nel cielo
+            int fondo = y - 6 - (int) ((rm + 16.5 - dist) * 0.45);
+            for (int yy = fondo; yy < fondo + 3; yy++) set(x, yy, z, rnd.nextInt(5) == 0 ? "andesite" : "stone");
+            if (dist <= rm) {
+                // campo: tutto alla stessa altezza, nessun ostacolo
+                boolean riga = Math.abs(dist - 7) < 0.5 || Math.abs(dist - (rm - 2)) < 0.5;
+                set(x, y, z, riga ? "smooth_sandstone" : "sand");
+                set(x, y - 1, z, "sandstone"); set(x, y - 2, z, "sandstone");
+                set(x, y - 3, z, dentro(x, z) ? "bedrock" : "sandstone");
+                setH(x, z, y);
+                continue;
+            }
+            for (int yy = y - 3; yy <= y; yy++) set(x, yy, z, "sandstone");
+            if (dist <= rm + 1) {
+                // muro del campo, con i cancelli dei gladiatori sui quattro lati
+                boolean cancello = Math.min(Math.abs(x), Math.abs(z)) <= 2;
+                for (int k = 1; k <= 3; k++) {
+                    if (cancello && k < 3) { set(x, y + k, z, "iron_bars"); continue; }
+                    set(x, y + k, z, k == 2 ? "red_terracotta" : k == 3 ? "chiseled_sandstone" : "smooth_sandstone");
+                }
+                set(x, y + 4, z, "smooth_sandstone_slab");
+                setH(x, z, y + 4);
+                continue;
+            }
+            int fila = (int) (dist - rm - 1);
+            if (fila < file) {
+                int top = inizio + fila;
+                set(x, top - 1, z, "sandstone"); set(x, top - 2, z, "sandstone");
+                boolean passaggio = fila == 6;                                     // corridoio a meta tribuna
+                double a = Math.abs(((gradi % 30) + 30) % 30 - 15) * Math.PI / 180 * dist; // distanza dalla scala piu vicina
+                boolean scala = a < 1.1;
+                String dir = direzione(x, z);
+                if (passaggio) set(x, top, z, "smooth_red_sandstone");
+                else if (scala) set(x, top, z, "red_concrete");
+                else setData(x, top, z, "sandstone_stairs[facing=" + dir + "]");
+                setH(x, z, top);
+                if (!passaggio && !scala && rnd.nextInt(100) < 72) {
+                    if (fila == 1 && pubblico.size() < 40 && rnd.nextInt(3) == 0) pubblico.add(new double[] {x, top + 1, z, versoCentro(x, z), rnd.nextInt(TOGHE.length)});
+                    else persona(x, top + 1, z);
+                }
+                if (passaggio && (Math.floorMod((int) Math.round(gradi), 15) == 0) && !scala) setData(x, top + 1, z, "lantern[hanging=false]");
+                continue;
+            }
+            // galleria in cima: colonne bianche, archi e stendardi rossi, aperta verso il cielo
+            int cima = inizio + file;
+            double passo = ((gradi % 8) + 8) % 8, arco = Math.min(passo, 8 - passo) * Math.PI / 180 * dist;
+            boolean colonna = arco < 0.75;
+            set(x, cima, z, "smooth_sandstone"); set(x, cima - 1, z, "sandstone");
+            if (dist > rm + 15) {
+                // facciata esterna con due piani di archi
+                for (int yy = y - 3; yy < cima; yy++) {
+                    int p = Math.floorMod(yy - y, 8);
+                    boolean vano = !colonna && yy > y && p >= 1 && p <= 5 && !(p == 5 && arco < 1.6);
+                    if (!vano) set(x, yy, z, p == 7 ? "cut_sandstone" : colonna ? "quartz_pillar" : "smooth_sandstone");
+                    else set(x, yy, z, p == 1 ? "sandstone_wall" : "air");
+                }
+                for (int k = 1; k <= 7; k++) {
+                    if (k == 7) set(x, cima + k, z, "smooth_sandstone");
+                    else if (k == 6) set(x, cima + k, z, "chiseled_sandstone");
+                    else if (colonna) set(x, cima + k, z, "quartz_pillar");
+                    else if (k == 5 && arco < 1.6) set(x, cima + k, z, "smooth_sandstone");
+                }
+                set(x, cima + 8, z, ((x + z) & 1) == 0 ? "sandstone_wall" : "smooth_sandstone_slab");
+            } else if (dist <= rm + 14) {
+                if (!colonna && rnd.nextInt(100) < 45) persona(x, cima + 1, z);
+            }
+            setH(x, z, cima);
+        }
+        // bandiere rosse sopra le colonne, tutto intorno
+        for (int g = 0; g < 360; g += 24) {
+            int x = (int) Math.round(Math.cos(Math.toRadians(g)) * (rm + 15.6)), z = (int) Math.round(Math.sin(Math.toRadians(g)) * (rm + 15.6));
+            int b = inizio + file + 9;
+            for (int k = 0; k < 6; k++) set(x, b + k, z, k == 5 ? "gold_block" : "dark_oak_fence");
+            int tx = Math.abs(z) > Math.abs(x) ? 1 : 0, tz = 1 - tx;
+            for (int i = 1; i <= 3; i++) for (int k = 2; k <= 4; k++) set(x + tx * i, b + k, z + tz * i, "red_wool");
+        }
+        // bracieri sul muro del campo
+        for (int g = 15; g < 360; g += 30) {
+            int x = (int) Math.round(Math.cos(Math.toRadians(g)) * (rm + 0.6)), z = (int) Math.round(Math.sin(Math.toRadians(g)) * (rm + 0.6));
+            set(x, y + 4, z, "chiseled_sandstone"); setData(x, y + 5, z, "campfire[lit=true,signal_fire=false]");
+        }
+        palcoImperatore((int) Math.ceil(rm));
         partenze();
+    }
+
+    private static final String[] TOGHE = {"white", "white", "white", "white", "white", "red", "yellow", "light_gray", "orange", "purple", "light_blue"};
+
+    /** dove deve guardare chi sta qui per vedere il centro (gradi come nel gioco) */
+    private static float versoCentro(double x, double z) { return (float) Math.toDegrees(Math.atan2(x, -z)); }
+
+    /** una persona del pubblico: vestito e testa girata verso il centro */
+    private void persona(int x, int yy, int z) {
+        metti(x, yy, z, TOGHE[rnd.nextInt(TOGHE.length)] + "_wool");
+        // la testa in terra guarda dalla parte opposta al suo numero
+        int rot = Math.floorMod(Math.round((versoCentro(x, z) + 180f) / 22.5f), 16);
+        metti(x, yy + 1, z, "player_head[rotation=" + rot + "]");
+    }
+
+    /** palco dell'imperatore: quarzo, oro e tende viola, sul lato est */
+    private void palcoImperatore(int bordo) {
+        int x0 = bordo + 1, x1 = bordo + 9, piano = y + 6;
+        for (int x = x0; x <= x1; x++) for (int z = -6; z <= 6; z++) {
+            for (int yy = y + 1; yy <= y + 24; yy++) set(x, yy, z, "air");
+            for (int yy = y + 1; yy < piano; yy++) set(x, yy, z, x == x0 ? (yy == y + 3 ? "gold_block" : "smooth_quartz") : "sandstone");
+            set(x, piano, z, Math.abs(z) <= 1 ? "red_wool" : "smooth_quartz");
+            if (x == x0) set(x, piano + 1, z, "quartz_slab");
+            // fianchi e fondo chiusi, tetto viola col bordo d'oro
+            if (Math.abs(z) == 6 && (x - x0) % 4 == 0) for (int k = 1; k <= 7; k++) set(x, piano + k, z, "quartz_pillar");
+            if (x == x1) for (int k = 1; k <= 7; k++) set(x, piano + k, z, Math.abs(z) % 3 == 0 ? "quartz_pillar" : "purple_wool");
+            boolean orlo = x == x0 || Math.abs(z) == 6;
+            set(x, piano + 8, z, orlo ? "gold_block" : "purple_wool");
+        }
+        // trono e imperatore, con quattro senatori ai lati
+        int t = x0 + 3; piano++;
+        for (int z = -1; z <= 1; z++) { set(t, piano, z, "smooth_quartz"); set(t + 1, piano, z, "smooth_quartz"); set(t, piano + 1, z, "gold_block"); set(t + 1, piano + 1, z, "gold_block"); set(t + 1, piano + 2, z, "gold_block"); set(t + 1, piano + 3, z, "gold_block"); }
+        metti(t, piano + 2, 0, "purple_wool"); metti(t, piano + 3, 0, "player_head[rotation=4]");
+        piano--;
+        for (int z : new int[] {-4, -3, 3, 4}) { metti(t - 1, piano + 1, z, z % 2 == 0 ? "white_wool" : "red_wool"); metti(t - 1, piano + 2, z, "player_head[rotation=4]"); }
+    }
+
+    // ---------- NEVE ----------
+
+    private void neve() {
+        isola((x, z, t) -> Math.abs(x) <= 1 && dentro(x, z) ? scegli("cobblestone", "stone_bricks", "andesite") : rnd.nextInt(12) == 0 ? "calcite" : "snow_block", "dirt", "stone", 1.6, 3, true);
+        cinta("stripped_spruce_log", "spruce_log", "spruce_fence", 2, false, "lantern[hanging=false]");
+        coperture("packed_ice", "snow_block", "spruce_log");
+        for (int i = 0; i < 26; i++) { int[] p = puntoFuori(); abete(p[0], p[1], 6 + rnd.nextInt(5)); }
+        for (int i = 0; i < 8; i++) { int[] p = puntoFuori(); int b = h(p[0], p[1]) + 1, a = 4 + rnd.nextInt(6); for (int k = 0; k < a; k++) set(p[0], b + k, p[1], k > a - 3 ? "blue_ice" : "packed_ice"); }
+        monumenti(Tema.NEVE);
+        partenze();
+    }
+
+    private void abete(int x, int z, int alto) {
+        if (!nellaMappa(x, z)) return;
+        int b = h(x, z) + 1;
+        for (int k = 0; k < alto; k++) set(x, b + k, z, "spruce_log");
+        for (int k = 2; k <= alto + 1; k++) {
+            int g = k > alto ? 0 : Math.min(3, (alto + 1 - k) / 2 + (k % 2));
+            for (int dx = -g; dx <= g; dx++) for (int dz = -g; dz <= g; dz++) if (Math.abs(dx) + Math.abs(dz) <= g + 1 && aria(x + dx, b + k, z + dz)) {
+                setData(x + dx, b + k, z + dz, "spruce_leaves[persistent=true]");
+                if (aria(x + dx, b + k + 1, z + dz) && g > 0 && Math.abs(dx) + Math.abs(dz) >= g) setData(x + dx, b + k + 1, z + dz, "snow[layers=1]");
+            }
+        }
+    }
+
+    // ---------- GIUNGLA (tempio maya) ----------
+
+    private void giungla() {
+        isola((x, z, t) -> Math.abs(x) <= 1 && dentro(x, z) ? scegli("mossy_cobblestone", "mossy_stone_bricks", "cobblestone") : rnd.nextInt(5) == 0 ? "moss_block" : "grass_block", "dirt", "stone", 1.8, 3, true);
+        cinta("mossy_cobblestone", "mossy_stone_bricks", null, 3, true, null);
+        coperture("mossy_cobblestone", "mossy_stone_bricks", "jungle_log");
+        for (int i = 0; i < 24; i++) { int[] p = puntoFuori(); albero(p[0], p[1], "jungle_log", "jungle_leaves", 7 + rnd.nextInt(5)); }
+        for (int i = 0; i < 16; i++) { int[] p = puntoFuori(); if (aria(p[0], h(p[0], p[1]) + 1, p[1])) set(p[0], h(p[0], p[1]) + 1, p[1], scegli("melon", "jungle_leaves[persistent=true]", "azalea")); }
+        monumenti(Tema.GIUNGLA);
+        fiori(320, "short_grass", "fern", "fern", "blue_orchid", "short_grass");
+        partenze();
+    }
+
+    // ---------- SPIAGGIA DEI PIRATI ----------
+
+    private void pirati() {
+        isola((x, z, t) -> Math.abs(x) <= 1 && dentro(x, z) ? "spruce_planks" : !dentro(x, z) && Math.max(Math.abs(x), Math.abs(z)) > r + 3 ? "sand" : rnd.nextInt(14) == 0 ? "gravel" : "sand", "sandstone", "sandstone", 0, 3, false);
+        cinta("stripped_spruce_log", "spruce_planks", "spruce_fence", 1, false, null);
+        // mare intorno al campo (l'ultima fila di sabbia lo tiene fermo)
+        for (int x = -R; x <= R; x++) for (int z = -R; z <= R; z++) {
+            int m = Math.max(Math.abs(x), Math.abs(z));
+            if (m < r + 3 || aria(x, y, z) || aria(x + 2, y, z) || aria(x - 2, y, z) || aria(x, y, z + 2) || aria(x, y, z - 2)) continue;
+            set(x, y, z, "water"); set(x, y - 1, z, rnd.nextInt(6) == 0 ? "sea_lantern" : "sand");
+        }
+        coperture("barrel", "spruce_planks", "stripped_spruce_log");
+        monumenti(Tema.PIRATI);
+        for (int i = 0; i < 12; i++) { int[] p = puntoFuori(); if (blocco(p[0], y, p[1]).equals("water") && aria(p[0], y + 1, p[1])) { set(p[0], y, p[1], "sand"); palma(p[0], p[1]); } }
+        partenze();
+    }
+
+    // ---------- VULCANO ----------
+
+    private void vulcano() {
+        isola((x, z, t) -> Math.abs(x) <= 1 && dentro(x, z) ? "polished_blackstone" : scegli("smooth_basalt", "smooth_basalt", "blackstone", "deepslate"), "basalt", "blackstone", 0, 3, false);
+        cinta("polished_blackstone_bricks", "cracked_polished_blackstone_bricks", "polished_blackstone_wall", 2, false, null);
+        for (int x = -R; x <= R; x++) for (int z = -R; z <= R; z++) {
+            int m = Math.max(Math.abs(x), Math.abs(z));
+            if ((m == r + 3 || m == r + 4) && !aria(x, y, z)) { set(x, y, z, "lava"); set(x, y - 1, z, "blackstone"); }
+        }
+        coperture("blackstone", "smooth_basalt", "basalt");
+        for (int i = 0; i < 18; i++) { int[] p = puntoFuori(); int b = h(p[0], p[1]) + 1, a = 2 + rnd.nextInt(5); for (int k = 0; k < a; k++) set(p[0], b + k, p[1], k == a - 1 && rnd.nextInt(3) == 0 ? "shroomlight" : "basalt"); }
+        monumenti(Tema.VULCANO);
+        partenze();
+    }
+
+    // ---------- FUNGHI GIGANTI ----------
+
+    private void funghi() {
+        isola((x, z, t) -> Math.abs(x) <= 1 && dentro(x, z) ? "dirt_path" : rnd.nextInt(9) == 0 ? "podzol" : "mycelium", "dirt", "stone", 1.8, 3, true);
+        cinta("mushroom_stem", "stripped_birch_log", null, 1, false, null);
+        coperture("mushroom_stem", "brown_mushroom_block", "mushroom_stem");
+        for (int i = 0; i < 14; i++) { int[] p = puntoFuori(); fungo(p[0], p[1], 4 + rnd.nextInt(5), 2, rnd.nextBoolean()); }
+        monumenti(Tema.FUNGHI);
+        for (int i = 0; i < 120; i++) { int[] p = rnd.nextInt(3) == 0 ? puntoLibero(3) : puntoFuori(); int b = h(p[0], p[1]); if (aria(p[0], b + 1, p[1]) && blocco(p[0], b, p[1]).equals("mycelium")) set(p[0], b + 1, p[1], scegli("red_mushroom", "brown_mushroom")); }
+        partenze();
+    }
+
+    private void fungo(int x, int z, int alto, int g, boolean rosso) {
+        int b = h(x, z) + 1;
+        for (int k = 0; k < alto; k++) set(x, b + k, z, "mushroom_stem");
+        String c = rosso ? "red_mushroom_block" : "brown_mushroom_block";
+        for (int dx = -g; dx <= g; dx++) for (int dz = -g; dz <= g; dz++) {
+            boolean angolo = Math.abs(dx) == g && Math.abs(dz) == g, orlo = Math.abs(dx) == g || Math.abs(dz) == g;
+            if (!angolo) set(x + dx, b + alto, z + dz, rosso && !orlo ? "shroomlight" : c);
+            if (rosso && orlo && !angolo) { set(x + dx, b + alto - 1, z + dz, c); }
+            if (rosso && !orlo) set(x + dx, b + alto + 1, z + dz, rnd.nextInt(5) == 0 ? "white_wool" : c);
+        }
+    }
+
+    // ---------- CITTA NEON ----------
+
+    private void neon() {
+        isola((x, z, t) -> {
+            if (!dentro(x, z)) return "gray_concrete";
+            if (Math.abs(x) == 1) return "magenta_concrete";
+            if (x == 0) return "black_concrete";
+            if (Math.floorMod(x, 6) == 3 && Math.floorMod(z, 6) == 3) return "sea_lantern";
+            return Math.floorMod(x, 6) == 3 || Math.floorMod(z, 6) == 3 ? "cyan_concrete" : "black_concrete";
+        }, "gray_concrete", "gray_concrete", 0, 3, false);
+        cinta("black_concrete", "gray_concrete", "magenta_stained_glass", 2, false, "sea_lantern");
+        coperture("black_concrete", "cyan_stained_glass", "gray_concrete");
+        monumenti(Tema.NEON);
+        for (int i = 0; i < 9; i++) { int[] p = puntoFuori(); if (aria(p[0], y + 1, p[1])) { for (int k = 1; k <= 4; k++) set(p[0], y + k, p[1], "gray_concrete"); set(p[0], y + 5, p[1], scegli("sea_lantern", "shroomlight", "pearlescent_froglight")); } }
+        partenze();
+    }
+
+    /** qualche riparo basso dentro l'arena, solo per i kit che li vogliono (arco, cobweb, ...) */
+    private void coperture(String a, String b, String palo) {
+        if (pulito()) return;
+        int n = vuoleCoperture() ? 9 : d.kit == Kit.COMBO || d.kit == Kit.COMBO18 || d.kit == Kit.ORBITAL ? 0 : 4;
+        for (int i = 0; i < n; i++) { int[] p = puntoLibero(7); if (i % 2 == 0) muretto(p[0], p[1], a); else colonna(p[0], p[1], 4, palo, b, true); }
+        if (d.kit == Kit.COBWEB) for (int i = 0; i < 18; i++) { int[] p = puntoLibero(4); if (aria(p[0], h(p[0], p[1]) + 1, p[1])) set(p[0], h(p[0], p[1]) + 1, p[1], "cobweb"); }
+    }
+
+    // ---------- monumenti intorno al campo: danno il carattere alla mappa ----------
+
+    private void monumenti(Tema t) {
+        int m = r + 7, q = Math.max(6, r / 2);
+        int[][] posti = r < 14 ? new int[][] {{m, 0}, {-m, 0}, {0, m}, {0, -m}} : new int[][] {{m, 0}, {-m, 0}, {q, m}, {-q, -m}, {-q, m}, {q, -m}};
+        for (int[] p : posti) monumento(t, p[0], p[1], 4);
+    }
+
+    /** libera lo spazio e costruisce; g = meta larghezza (4 = 9x9) */
+    private void monumento(Tema t, int x, int z, int g) {
+        int b = h(x, z);
+        for (int dx = -g; dx <= g; dx++) for (int dz = -g; dz <= g; dz++) {
+            if (!nellaMappa(x + dx, z + dz) || dentro(x + dx, z + dz) && !d.kit.portali() && !d.kit.bedwars() && !d.kit.sumo()) continue;
+            for (int k = 1; k <= 22; k++) set(x + dx, b + k, z + dz, "air");
+        }
+        Map<String, String> prima = tinta; tinta = null; // i monumenti hanno i loro colori
+        switch (t) {
+            case GIUNGLA -> piramide(x, b, z, g);
+            case NEVE -> igloo(x, b, z, g);
+            case PIRATI -> nave(x, b, z, g);
+            case VULCANO -> cono(x, b, z, g);
+            case FUNGHI -> { setH(x, z, b); fungo(x, z, 9 + rnd.nextInt(5), g, rnd.nextBoolean()); }
+            case NEON -> grattacielo(x, b, z, g);
+            case GIAPPONE -> pagoda(x, b, z, g);
+            default -> { }
+        }
+        tinta = prima;
+    }
+
+    private void piramide(int x, int b, int z, int g) {
+        for (int k = 0; k < g; k++) {
+            int l = g - k;
+            for (int dx = -l; dx <= l; dx++) for (int dz = -l; dz <= l; dz++) for (int a = 1; a <= 2; a++)
+                if (Math.abs(dx) == l || Math.abs(dz) == l || a == 2) {
+                    boolean scala = Math.abs(dx) == 0 || Math.abs(dz) == 0;
+                    set(x + dx, b + k * 2 + a, z + dz, scala ? "chiseled_stone_bricks" : scegli("mossy_stone_bricks", "mossy_cobblestone", "stone_bricks", "cracked_stone_bricks"));
+                }
+        }
+        int c = b + g * 2;
+        for (int[] p : new int[][] {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}}) for (int a = 1; a <= 3; a++) set(x + p[0], c + a, z + p[1], "stone_brick_wall");
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) set(x + dx, c + 4, z + dz, Math.abs(dx) == 2 || Math.abs(dz) == 2 ? "stone_brick_slab" : "gold_block");
+        setData(x, c + 1, z, "campfire[lit=true,signal_fire=false]");
+    }
+
+    private void igloo(int x, int b, int z, int g) {
+        for (int dx = -g; dx <= g; dx++) for (int dz = -g; dz <= g; dz++) for (int k = 1; k <= g + 1; k++) {
+            double q = Math.sqrt(dx * dx + dz * dz + (k - 1) * (k - 1));
+            if (q > g + 0.3 || q < g - 0.8) continue;
+            boolean porta = Math.abs(x) >= Math.abs(z) ? dz == 0 && dx * x < 0 : dx == 0 && dz * z < 0;
+            if (porta && k <= 2) continue;
+            set(x + dx, b + k, z + dz, k == 2 && (dx + dz) % 3 == 0 ? "light_blue_stained_glass" : k == g + 1 ? "packed_ice" : "snow_block");
+        }
+        setData(x, b + 1, z, "campfire[lit=true,signal_fire=false]");
+    }
+
+    /** nave con l'albero e le vele, girata lungo il bordo del campo */
+    private void nave(int x, int b, int z, int g) {
+        boolean lungoZ = Math.abs(x) >= Math.abs(z);
+        int lungo = g + 3;
+        for (int i = -lungo; i <= lungo; i++) {
+            int largo = Math.abs(i) >= lungo - 1 ? (Math.abs(i) == lungo ? 0 : 1) : 2;
+            for (int j = -largo; j <= largo; j++) {
+                boolean bordo = Math.abs(j) == largo || Math.abs(i) == lungo;
+                asse(x, z, i, j, b, "spruce_planks", lungoZ);
+                asse(x, z, i, j, b + 1, bordo ? "dark_oak_planks" : "spruce_planks", lungoZ);
+                if (bordo) { asse(x, z, i, j, b + 2, "dark_oak_planks", lungoZ); asse(x, z, i, j, b + 3, Math.abs(i) > lungo - 3 ? "dark_oak_planks" : "dark_oak_fence", lungoZ); }
+                else if (i > lungo - 4) asse(x, z, i, j, b + 3, "spruce_planks", lungoZ); // cassero
+            }
+        }
+        for (int m : new int[] {-3, 2}) {
+            int alto = m < 0 ? 12 : 14;
+            for (int k = 2; k <= alto; k++) asse(x, z, m, 0, b + k, "spruce_log", lungoZ);
+            for (int j = -3; j <= 3; j++) for (int k = 6; k <= alto - 2; k++) if (Math.abs(j) <= 3 - (k > alto - 3 ? 1 : 0)) asse(x, z, m + 1, j, b + k, k % 3 == 0 ? "red_wool" : "white_wool", lungoZ);
+            asse(x, z, m, 0, b + alto + 1, "black_wool", lungoZ); asse(x, z, m - 1, 0, b + alto + 1, "black_wool", lungoZ);
+        }
+        asse(x, z, lungo, 0, b + 4, "lantern[hanging=false]", lungoZ);
+    }
+    private void asse(int x, int z, int i, int j, int yy, String m, boolean lungoZ) { int a = lungoZ ? x + j : x + i, c = lungoZ ? z + i : z + j; if (nellaMappa(a, c)) set(a, yy, c, m); }
+
+    private void cono(int x, int b, int z, int g) {
+        for (int dx = -g; dx <= g; dx++) for (int dz = -g; dz <= g; dz++) {
+            double q = Math.hypot(dx, dz);
+            if (q > g + 0.4) continue;
+            int alto = q < 1.2 ? 10 : q < 2.1 ? 12 : (int) Math.round(12 - (q - 1.6) * 3.6) + rnd.nextInt(2);
+            for (int k = 1; k <= alto; k++) set(x + dx, b + k, z + dz, k >= alto - 1 && rnd.nextInt(4) == 0 ? "magma_block" : scegli("blackstone", "basalt", "smooth_basalt", "deepslate"));
+            if (q < 1.2) set(x + dx, b + 11, z + dz, "lava");
+        }
+    }
+
+    private void grattacielo(int x, int b, int z, int g) {
+        int l = g - 1, alto = 13 + rnd.nextInt(8);
+        String luce = scegli("cyan", "magenta", "purple", "lime", "orange");
+        for (int k = 1; k <= alto; k++) for (int dx = -l; dx <= l; dx++) for (int dz = -l; dz <= l; dz++) {
+            boolean lato = Math.abs(dx) == l || Math.abs(dz) == l, spigolo = Math.abs(dx) == l && Math.abs(dz) == l;
+            if (!lato && k != alto) continue;
+            boolean finestra = k % 3 != 0 && !spigolo;
+            set(x + dx, b + k, z + dz, spigolo ? luce + "_concrete" : finestra ? (rnd.nextInt(3) == 0 ? "sea_lantern" : luce + "_stained_glass") : "black_concrete");
+        }
+        for (int k = 1; k <= 4 && alto + k <= 22; k++) set(x, b + alto + k, z, k == 4 ? "sea_lantern" : "iron_bars");
+    }
+
+    private void pagoda(int x, int b, int z, int g) {
+        int l = g - 1, yy = b + 1;
+        for (int piano = 0; piano < 3; piano++, l--) {
+            for (int k = 0; k < 3; k++) for (int dx = -l; dx <= l; dx++) for (int dz = -l; dz <= l; dz++) {
+                boolean lato = Math.abs(dx) == l || Math.abs(dz) == l, spigolo = Math.abs(dx) == l && Math.abs(dz) == l;
+                if (lato) set(x + dx, yy + k, z + dz, spigolo ? "red_terracotta" : k == 1 && (dx + dz) % 2 == 0 ? "shroomlight" : "white_terracotta");
+            }
+            yy += 3;
+            int s = l + 1;
+            for (int dx = -s; dx <= s; dx++) for (int dz = -s; dz <= s; dz++) {
+                boolean spigolo = Math.abs(dx) == s && Math.abs(dz) == s;
+                set(x + dx, yy, z + dz, "dark_oak_planks");
+                if (spigolo) set(x + dx, yy + 1, z + dz, "dark_oak_slab");
+            }
+            yy++;
+        }
+        for (int k = 0; k < 3; k++) set(x, yy + k, z, k == 2 ? "gold_block" : "dark_oak_fence");
+    }
+
+    /** per le mappe con le isole (Bridge, Battle Rush, BedWars): due monumenti su isole volanti ai lati, fuori dal gioco */
+    private void monumentiVolanti(int x) {
+        if (contorno == null) return;
+        for (int s = -1; s <= 1; s += 2) {
+            isolaVolante(s * x, 0, -7, 6, "grass_block");
+            setH(s * x, 0, y - 7);
+            monumento(contorno, s * x, 0, 4);
+        }
     }
 
     // ---------- UHC: natura vera ----------
@@ -693,6 +1087,7 @@ public class Arena {
         for (int i = 0; i < 6; i++) { int[] p = puntoLibero(5); roccia(p[0], p[1], "cobblestone", "mossy_cobblestone", "stone", "andesite"); }
         for (int i = 0; i < 8; i++) { int[] p = puntoLibero(4); cespuglio(p[0], p[1], "oak_leaves"); }
         fiori(300, "short_grass", "short_grass", "short_grass", "fern", "dandelion", "poppy", "cornflower", "oxeye_daisy");
+        if (contorno != null) monumenti(contorno);
         partenze();
     }
 
@@ -714,6 +1109,7 @@ public class Arena {
             double a = rnd.nextDouble() * Math.PI * 2, dd = pr + 8 + rnd.nextDouble() * (R - pr - 10);
             albero((int) (Math.cos(a) * dd), (int) (Math.sin(a) * dd), "cherry_log", "cherry_leaves", 4);
         }
+        if (contorno != null) for (int[] p : new int[][] {{13, 0}, {-13, 0}, {0, 14}, {0, -14}}) monumento(contorno, p[0], p[1], 3);
         // piattaforma: anelli di colore, colonna sotto
         for (int x = -pr; x <= pr; x++) for (int z = -pr; z <= pr; z++) {
             double dist = Math.hypot(x, z);
@@ -853,7 +1249,7 @@ public class Arena {
             }
             // arco sopra il ponte (alto, non dà fastidio)
             for (int x = -6; x <= 6; x++) set(x, y + 7, z, Math.abs(x) == 6 ? "chiseled_stone_bricks" : (x == 0 ? "sea_lantern" : "stone_brick_slab"));
-            setData(0, y + 6, z, "chain");
+            set(0, y + 6, z, "iron_chain");
             setData(0, y + 5, z, "lantern[hanging=true]");
         }
         for (int sx = -1; sx <= 1; sx += 2) {
@@ -1034,10 +1430,9 @@ public class Arena {
                 if (dist == 0) continue;
                 String mat = dist == 1 ? "oak_planks" : dist == 2 ? colore + "_wool" : null;
                 if (mat == null) continue;
-                Block bl = w.getBlockAt(cx + x, hh, z);
-                if (hh == yy && w.getBlockAt(cx + x, y, z).getType().isAir()) continue; // niente difesa nel vuoto
-                bl.setType(m(mat), false);
-                d.piazzati.add(Duello.chiave(bl)); // la difesa si può rompere
+                if (hh == yy && aria(x, y, z)) continue; // niente difesa nel vuoto
+                metti(x, hh, z, mat);
+                d.piazzati.add((cx + x) + "," + hh + "," + z); // la difesa si può rompere
             }
         }
     }

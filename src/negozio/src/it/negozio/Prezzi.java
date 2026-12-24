@@ -150,6 +150,19 @@ final class Prezzi {
         return out;
     }
 
+    /** tagliapietre, fornace e tintura: ingressi letti per nome perche cambiano da versione a versione */
+    static List<List<Material>> slotLavorati(Recipe r) {
+        List<List<Material>> out = new ArrayList<>();
+        for (String g : new String[] {"getInputChoice", "getInput", "getMaterial"}) try {
+            Object ch = r.getClass().getMethod(g).invoke(r);
+            if (ch instanceof RecipeChoice c && scelte(c) != null) {
+                out.add(scelte(c));
+                if (g.equals("getInputChoice")) break;
+            }
+        } catch (ReflectiveOperationException ignored) { }
+        return out;
+    }
+
     private static List<Material> scelte(RecipeChoice ch) {
         if (ch == null) return null;
         if (ch instanceof RecipeChoice.MaterialChoice mc) return mc.getChoices();

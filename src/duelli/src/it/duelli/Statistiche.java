@@ -62,7 +62,11 @@ public class Statistiche {
             pr.setProperty(b + "serie", String.valueOf(r.serie));
             pr.setProperty(b + "migliore", String.valueOf(r.migliore));
         }
-        try (OutputStream out = new FileOutputStream(file)) { pr.store(out, "Statistiche Duelli"); } catch (Exception ignored) { }
+        try {
+            File tmp = new File(file.getPath() + ".tmp");
+            try (OutputStream out = new FileOutputStream(tmp)) { pr.store(out, "Statistiche Duelli"); }
+            java.nio.file.Files.move(tmp.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+        } catch (Exception ignored) { }
     }
 
     public Riga di(UUID u, String nome) {

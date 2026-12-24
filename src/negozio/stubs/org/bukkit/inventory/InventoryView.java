@@ -1,1 +1,1 @@
-package org.bukkit.inventory; public interface InventoryView { }
+package org.bukkit.inventory; public interface InventoryView { Inventory getTopInventory(); }

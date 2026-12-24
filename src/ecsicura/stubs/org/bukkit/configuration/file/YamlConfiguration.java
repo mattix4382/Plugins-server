@@ -1,0 +1,2 @@
+package org.bukkit.configuration.file; public class YamlConfiguration extends FileConfiguration { public static YamlConfiguration loadConfiguration(java.io.File f) { return null; }  public void loadFromString(String s) throws Exception {} public String saveToString(){return null;} public String getString(String p, String d){return null;} public boolean contains(String p){return false;} public void save(java.io.File f) throws java.io.IOException {}
+}

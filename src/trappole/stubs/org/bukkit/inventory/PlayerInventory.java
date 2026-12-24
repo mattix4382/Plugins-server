@@ -1,0 +1,1 @@
+package org.bukkit.inventory; public interface PlayerInventory extends Inventory { void setHelmet(ItemStack s); void setChestplate(ItemStack s); void setLeggings(ItemStack s); void setBoots(ItemStack s); void setItemInOffHand(ItemStack s); ItemStack getItemInOffHand(); ItemStack getItemInMainHand(); }

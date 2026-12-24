@@ -1,5 +1,5 @@
 name: Team
-version: 1.2.0
+version: 1.3.0
 main: it.team.TeamPlugin
 api-version: '1.21'
 description: Team / clan con chat

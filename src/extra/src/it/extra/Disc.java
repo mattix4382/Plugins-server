@@ -255,6 +255,31 @@ final class Disc {
         return out.toString(StandardCharsets.UTF_8);
     }
 
+    private org.bukkit.NamespacedKey chiave() { return new org.bukkit.NamespacedKey(plugin, "disco_vuoto"); }
+
+    /** disco ancora senza canzone: e' segnato, cosi non si puo vendere e se la canzone non arriva lo tolgo */
+    private ItemStack grezzo() {
+        ItemStack i = ItemStack.of(Material.matchMaterial("music_disc_cat"), 1);
+        org.bukkit.inventory.meta.ItemMeta m = i.getItemMeta();
+        m.getPersistentDataContainer().set(chiave(), org.bukkit.persistence.PersistentDataType.INTEGER, 1);
+        i.setItemMeta(m);
+        return i;
+    }
+
+    private boolean togliGrezzi(Player p) {
+        boolean tolto = false;
+        ItemStack[] c = p.getInventory().getContents();
+        for (int k = 0; k < c.length; k++) {
+            if (c[k] == null || c[k].getType() != Material.matchMaterial("music_disc_cat")) continue;
+            org.bukkit.inventory.meta.ItemMeta m = c[k].getItemMeta();
+            if (m == null || m.getPersistentDataContainer().get(chiave(), org.bukkit.persistence.PersistentDataType.INTEGER) == null) continue;
+            if (m.hasLore() || m.hasDisplayName() || m.getPersistentDataContainer().getKeys().size() > 1) continue; // CustomDiscs ci ha messo la canzone
+            p.getInventory().setItem(k, null);
+            tolto = true;
+        }
+        return tolto;
+    }
+
     private void crea(Player p, String url, String nome) {
         if (!p.isOnline()) return;
         if (url == null) {
@@ -266,11 +291,12 @@ final class Disc {
         ItemStack mano = p.getInventory().getItemInMainHand();
         boolean vuota = mano == null || mano.getType() == null || mano.getType().isAir();
         if (!vuota) {
-            if (p.getInventory().firstEmpty() < 0) { p.sendMessage(P + "§cLibera uno slot dell'inventario."); ultimo.remove(p.getUniqueId()); return; }
+            int libero = p.getInventory().firstEmpty(); // la mano e' piena, quindi e' per forza un altro slot
+            if (libero < 0) { p.sendMessage(P + "§cLibera uno slot dell'inventario."); ultimo.remove(p.getUniqueId()); return; }
             p.getInventory().setItemInMainHand(null);
-            p.getInventory().addItem(mano);
+            p.getInventory().setItem(libero, mano);
         }
-        p.getInventory().setItemInMainHand(ItemStack.of(Material.matchMaterial("music_disc_cat"), 1));
+        p.getInventory().setItemInMainHand(grezzo());
         // permesso temporaneo per il comando di CustomDiscs
         Object att = null;
         try {
@@ -285,9 +311,11 @@ final class Disc {
         LOG.info("[Disc] comando CustomDiscs: " + ok);
         final Object fAtt = att;
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            boolean fallito = togliGrezzi(p);
+            if (fallito) p.sendMessage(P + "§cLa canzone non si è caricata, disco tolto. Riprova con un altro link.");
+            else p.sendMessage(P + "§aDisco creato: §f" + nome + "§a. Mettilo in un jukebox!");
             if (fAtt != null) try { p.getClass().getMethod("removeAttachment", Class.forName("org.bukkit.permissions.PermissionAttachment")).invoke(p, fAtt); } catch (Throwable ignored) { }
         }, 100L);
-        p.sendMessage(P + "§aDisco creato: §f" + nome + "§a. Mettilo in un jukebox!");
         p.sendMessage("§7Serve la mod §fSimple Voice Chat§7 per sentirla.");
     }
 }

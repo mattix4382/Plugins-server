@@ -231,6 +231,8 @@ public final class EcSicura extends JavaPlugin implements Listener {
         if (e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         Block b = e.getClickedBlock();
         if (b == null || b.getType() != Material.ENDER_CHEST) return;
+        // bloccato da un altro plugin (es. non ha ancora fatto il login); lo spettatore ha sempre il blocco negato dal gioco
+        if (e.getPlayer().getGameMode() != org.bukkit.GameMode.SPECTATOR && e.useInteractedBlock() == org.bukkit.event.Event.Result.DENY) return;
         if (e.getPlayer().isSneaking() && e.getItem() != null) return; // per piazzare blocchi accanto
         e.setCancelled(true);
         Player p = e.getPlayer();
@@ -321,7 +323,11 @@ public final class EcSicura extends JavaPlugin implements Listener {
         if (e.getInventory().getHolder() instanceof Cassa c) {
             salva(c);
             abbassa(e.getPlayer().getUniqueId());
-            if (isEnabled()) Bukkit.getScheduler().runTask(this, () -> scarica(c));
+            if (isEnabled()) Bukkit.getScheduler().runTask(this, () -> {
+                // cassa e inventario si salvano insieme: con un crash niente si duplica e niente sparisce
+                if (e.getPlayer() instanceof Player p && p.isOnline()) try { p.saveData(); } catch (Throwable ignored) { }
+                scarica(c);
+            });
         }
     }
 
@@ -346,12 +352,18 @@ public final class EcSicura extends JavaPlugin implements Listener {
     }
 
     private void salvaAperte() {
-        for (Cassa c : casse.values()) if (c.inv != null && !c.inv.getViewers().isEmpty()) salva(c);
+        for (Cassa c : casse.values()) if (c.inv != null && !c.inv.getViewers().isEmpty()) {
+            salva(c);
+            for (HumanEntity h : new ArrayList<>(c.inv.getViewers())) if (h instanceof Player p) try { p.saveData(); } catch (Throwable ignored) { }
+        }
     }
 
     // ================== CARICA / SALVA ==================
 
     private File file(UUID id) { return new File(dirDati, id + ".yml"); }
+
+    /** salvataggi non ancora scritti sul disco: chi riapre subito legge questi, non il file vecchio */
+    private final Map<UUID, String[]> inAttesa = new java.util.concurrent.ConcurrentHashMap<>();
 
     private Cassa prendi(UUID id, String nome) {
         Cassa c = casse.get(id);
@@ -360,6 +372,8 @@ public final class EcSicura extends JavaPlugin implements Listener {
         c = new Cassa(id, nome);
         c.inv = Bukkit.createInventory(c, SLOT, "Ender Chest" + (nome != null ? " di " + nome : ""));
         File f = file(id);
+        String[] fresco = inAttesa.get(id);
+        if (fresco != null && leggiTesto(c, fresco[0], "salvataggio in attesa")) { casse.put(id, c); return c; }
         if (f.exists() || new File(dirDati, id + ".yml.bak").exists()) {
             boolean ok = leggi(c, f) || leggi(c, new File(dirDati, id + ".yml.bak"));
             if (!ok) { segnaRotta(id, "file illeggibile"); return null; }
@@ -370,8 +384,12 @@ public final class EcSicura extends JavaPlugin implements Listener {
 
     private boolean leggi(Cassa c, File f) {
         if (!f.exists()) return false;
+        try { return leggiTesto(c, new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8), f.getName()); }
+        catch (IOException t) { getLogger().severe("Non riesco a leggere " + f.getName() + ": " + t); return false; }
+    }
+
+    private boolean leggiTesto(Cassa c, String txt, String da) {
         try {
-            String txt = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
             YamlConfiguration y = new YamlConfiguration();
             y.loadFromString(txt);
             if (!y.contains("items")) return false;
@@ -387,7 +405,8 @@ public final class EcSicura extends JavaPlugin implements Listener {
             c.inv.setContents(dentro);
             return true;
         } catch (Throwable t) {
-            getLogger().severe("Non riesco a leggere " + f.getName() + ": " + t);
+            getLogger().severe("Non riesco a leggere " + da + ": " + t);
+            c.extra.clear();
             return false;
         }
     }
@@ -397,7 +416,9 @@ public final class EcSicura extends JavaPlugin implements Listener {
         String[] t = testo(c);
         if (t == null) return;
         UUID id = c.id;
-        if (io.isShutdown()) scrivi(id, t); else io.submit(() -> scrivi(id, t));
+        if (io.isShutdown()) { scrivi(id, t); return; }
+        inAttesa.put(id, t);
+        io.submit(() -> { try { scrivi(id, t); } finally { inAttesa.remove(id, t); } });
     }
 
     private String[] testo(Cassa c) {

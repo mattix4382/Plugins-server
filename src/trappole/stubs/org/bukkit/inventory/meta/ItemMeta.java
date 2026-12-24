@@ -1,0 +1,1 @@
+package org.bukkit.inventory.meta; public interface ItemMeta { void setUnbreakable(boolean b); void setDisplayName(String n); void setLore(java.util.List<String> l); org.bukkit.persistence.PersistentDataContainer getPersistentDataContainer(); }

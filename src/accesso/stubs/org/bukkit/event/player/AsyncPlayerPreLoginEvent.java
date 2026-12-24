@@ -1,0 +1,1 @@
+package org.bukkit.event.player; public class AsyncPlayerPreLoginEvent extends org.bukkit.event.Event { public enum Result { ALLOWED, KICK_OTHER } public String getName(){return null;} public java.net.InetAddress getAddress(){return null;} public void disallow(Result r, String m){} }

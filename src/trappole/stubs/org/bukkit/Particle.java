@@ -1,0 +1,1 @@
+package org.bukkit; public enum Particle { WITCH, PORTAL; }

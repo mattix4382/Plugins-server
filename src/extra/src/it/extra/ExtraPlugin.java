@@ -172,6 +172,7 @@ public final class ExtraPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
         catch (Throwable ex) { return; }
         ItemStack in = e.getItem();
         String mano = in == null ? "AIR" : in.getType().name();
+        if (e.getPlayer().getGameMode() != org.bukkit.GameMode.SPECTATOR && e.useInteractedBlock() == org.bukkit.event.Event.Result.DENY) return; // es. non ha ancora fatto il login
         if (cariche == 0) return;                          // scarica: la carica il gioco normale
         if (mano.equals("GLOWSTONE") && cariche < 4) return; // la sta caricando
         if (e.getPlayer().isSneaking() && in != null && in.getType().isBlock()) return; // sta piazzando un blocco
@@ -235,9 +236,26 @@ public final class ExtraPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
     @EventHandler
     public void chiudi(InventoryCloseEvent e) {
         if (!(e.getInventory().getHolder() instanceof Pagina pg)) return;
+        salvaPagina(pg, e.getInventory());
+    }
+
+    /** a plugin spento la chiusura non arriva: salvo qui le pagine ancora aperte */
+    @Override
+    public void onDisable() {
+        for (Player p : Bukkit.getOnlinePlayers()) try {
+            Inventory inv = p.getOpenInventory().getTopInventory();
+            if (inv.getHolder() instanceof Pagina pg) { salvaPagina(pg, inv); inv.clear(); p.closeInventory(); }
+        } catch (Throwable t) { getLogger().warning("Pagina di " + p.getName() + " non salvata: " + t); }
+    }
+
+    private void salvaPagina(Pagina pg, Inventory inv) {
         File f = file(pg.uuid);
         YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
-        y.set("p" + pg.n, Arrays.asList(e.getInventory().getContents()));
-        try { y.save(f); } catch (Exception ex) { getLogger().warning("Vault non salvato: " + ex); }
+        y.set("p" + pg.n, Arrays.asList(inv.getContents()));
+        try {
+            java.nio.file.Path tmp = new File(f.getPath() + ".tmp").toPath();
+            java.nio.file.Files.writeString(tmp, y.saveToString(), java.nio.charset.StandardCharsets.UTF_8);
+            java.nio.file.Files.move(tmp, f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+        } catch (Exception ex) { getLogger().warning("Vault non salvato: " + ex); }
     }
 }

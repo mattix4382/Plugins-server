@@ -52,6 +52,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 
+import java.io.File;
 import java.lang.reflect.Method;
 import java.util.*;
 
@@ -136,6 +137,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
             Bukkit.getScheduler().runTaskTimer(this, this::regolaMondo, 200L, 200L);
         }
         Bukkit.getPluginManager().registerEvents(this, this);
+        if (mondo != null) pulisciVecchie();
         Bukkit.getScheduler().runTaskTimer(this, this::aggiornaDifesa, 20L, 2L);
         // chi è online con un salvataggio rimasto (es. dopo un crash) riceve indietro le sue cose
         for (Player p : Bukkit.getOnlinePlayers()) if (salvataggio.esiste(p.getUniqueId())) ripristinaQuandoVivo(p, 0);
@@ -484,6 +486,11 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         for (Player q : ta) if (inDuello.containsKey(q.getUniqueId())) { p.sendMessage(P + "§cUno di voi è già in un duel."); return; }
         for (Player q : tb) if (inDuello.containsKey(q.getUniqueId())) { p.sendMessage(P + "§cUno di voi è già in un duel."); return; }
         if (mondo == null) { p.sendMessage(P + "§cIl mondo dei duel non è disponibile."); return; }
+        List<Player> tutti = new ArrayList<>(ta); tutti.addAll(tb);
+        for (Player q : tutti) {
+            String no = inAttesa.contains(q.getUniqueId()) ? "sta già per iniziare un duel" : motivo(q);
+            if (no != null) { for (Player o : tutti) o.sendMessage(P + "§cDuel annullato: §f" + q.getName() + " " + no + "§c."); return; }
+        }
         Player da = ta.get(0), b1 = tb.get(0);
         double scommessa = (ta.size() + tb.size() > 2) ? 0 : r.scommessa;
         if (scommessa > 0) {
@@ -494,10 +501,6 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         int slot = -1;
         for (int i = 0; i < MAX_SLOT; i++) if (!slotOccupati[i]) { slot = i; break; }
         if (slot < 0) { p.sendMessage(P + "§cTutte le arene sono occupate, riprova tra poco."); return; }
-        if (scommessa > 0) {
-            if (!soldi.preleva(da, scommessa)) { p.sendMessage(P + "§cErrore con i soldi, duel annullato."); return; }
-            if (!soldi.preleva(b1, scommessa)) { soldi.deposita(da, scommessa); p.sendMessage(P + "§cErrore con i soldi, duel annullato."); return; }
-        }
         avvia(slot, ta, tb, r.kit, scommessa);
     }
 
@@ -511,11 +514,162 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
 
     // ================== DUEL ==================
 
+    /** chi ha accettato e aspetta che l'arena sia pronta */
+    private final Set<UUID> inAttesa = new HashSet<>();
+    /** ultimo colpo dato o preso fuori dai duel: non si scappa da un combattimento con /duel, /train o /spec */
+    private final Map<UUID, Long> colpi = new HashMap<>();
+    private static final long COMBATTIMENTO = 15_000;
+
+    private boolean inCombattimento(Player p) { return System.currentTimeMillis() - colpi.getOrDefault(p.getUniqueId(), 0L) < COMBATTIMENTO; }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onColpoFuori(EntityDamageByEntityEvent e) {
+        if (!(e.getEntity() instanceof Player v) || v.getWorld().getName().equals(MONDO)) return;
+        Entity da = e.getDamager();
+        Player k = da instanceof Player q ? q : da instanceof org.bukkit.entity.Projectile f && f.getShooter() instanceof Player q2 ? q2 : null;
+        if (k == null || k.getUniqueId().equals(v.getUniqueId())) return;
+        long ora = System.currentTimeMillis();
+        colpi.put(v.getUniqueId(), ora); colpi.put(k.getUniqueId(), ora);
+    }
+
+    private static final Map<String, org.bukkit.block.data.BlockData> DATI = new HashMap<>();
+    private static org.bukkit.block.data.BlockData dato(String b) {
+        return DATI.computeIfAbsent(b, k -> {
+            try { return Bukkit.createBlockData("minecraft:" + k); } catch (Throwable t) { }
+            try { return Bukkit.createBlockData("minecraft:" + k.replaceAll("\\[.*", "")); } catch (Throwable t) { }
+            return Bukkit.createBlockData("minecraft:stone");
+        });
+    }
+
+    /** disegna l'arena fuori dal thread del gioco, poi la mette nel mondo un po' ogni tick: niente lag. Alla fine chiama poi. */
+    private void costruisci(Duello d, Runnable poi) {
+        segnaUsata(d.slot, true);
+        Bukkit.getScheduler().runTaskAsynchronously(this, () -> {
+            Arena ar = new Arena(d);
+            try { ar.costruisci(); } catch (Throwable t) { getLogger().warning("Errore nella costruzione dell'arena: " + t); }
+            if (!isEnabled()) return;
+            Bukkit.getScheduler().runTask(this, () -> {
+                d.pubblico = ar.pubblico;
+                List<java.util.concurrent.CompletableFuture<?>> pezzi = new ArrayList<>();
+                for (int x = (d.cx - ar.L) >> 4; x <= (d.cx + ar.L) >> 4; x++) for (int z = -ar.L >> 4; z <= ar.L >> 4; z++) pezzi.add(mondo.getChunkAtAsync(x, z, true));
+                java.util.concurrent.CompletableFuture.allOf(pezzi.toArray(new java.util.concurrent.CompletableFuture[0])).whenComplete((v, err) -> {
+                    if (isEnabled()) Bukkit.getScheduler().runTask(this, () -> { biglietti(d.cx, ar.L, true); posa(d, ar, poi); });
+                });
+            });
+        });
+    }
+
+    /** tiene caricati i chunk dell'arena finche' serve */
+    private void biglietti(int cx, int l, boolean metti) {
+        for (int x = (cx - l) >> 4; x <= (cx + l) >> 4; x++) for (int z = -l >> 4; z <= l >> 4; z++)
+            try { if (metti) mondo.addPluginChunkTicket(x, z, this); else mondo.removePluginChunkTicket(x, z, this); } catch (Throwable ignored) { }
+    }
+
+    private void posa(Duello d, Arena ar, Runnable poi) {
+        final int[] i = {0};
+        final org.bukkit.scheduler.BukkitTask[] t = new org.bukkit.scheduler.BukkitTask[1];
+        t[0] = Bukkit.getScheduler().runTaskTimer(this, () -> {
+            long fine = System.nanoTime() + 12_000_000L; // al massimo 12 ms per tick (un tick ne dura 50)
+            while (i[0] < ar.lato * ar.lato && System.nanoTime() < fine) {
+                int c = i[0]++, x = d.cx + c / ar.lato - ar.L, z = c % ar.lato - ar.L;
+                for (int a = 0; a < Arena.ALTO; a++) {
+                    String b = ar.blocchi[c * Arena.ALTO + a];
+                    if (b != null) mondo.getBlockAt(x, d.y - Arena.SOTTO + a, z).setBlockData(dato(b), false);
+                }
+            }
+            if (i[0] < ar.lato * ar.lato) return;
+            t[0].cancel();
+            poi.run();
+        }, 1L, 1L);
+    }
+
+    // ---------- arene rimaste a meta (server spento durante un duel): si puliscono all'avvio ----------
+
+    private final Set<Integer> usate = new java.util.TreeSet<>();
+    private File fileUsate() { return new File(getDataFolder(), "arene-da-pulire.txt"); }
+
+    private void segnaUsata(int slot, boolean si) {
+        if (si ? !usate.add(slot) : !usate.remove(slot)) return;
+        try {
+            getDataFolder().mkdirs();
+            StringBuilder b = new StringBuilder();
+            for (int u : usate) b.append(u).append('\n');
+            java.nio.file.Files.writeString(fileUsate().toPath(), b.toString());
+        } catch (Exception e) { getLogger().warning("arene-da-pulire.txt: " + e); }
+    }
+
+    private void pulisciVecchie() {
+        List<Integer> vecchie = new ArrayList<>();
+        if (!fileUsate().exists()) for (int s = 0; s < 6; s++) vecchie.add(s); // la prima volta: le arene usate di piu
+        else try { for (String r : java.nio.file.Files.readAllLines(fileUsate().toPath())) if (!r.isBlank()) vecchie.add(Integer.parseInt(r.trim())); }
+        catch (Exception e) { getLogger().warning("arene-da-pulire.txt: " + e); }
+        vecchie.removeIf(s -> s < 0 || s >= MAX_SLOT);
+        for (int s : vecchie) { slotOccupati[s] = true; segnaUsata(s, true); }
+        pulisciProssima(vecchie, 0);
+    }
+
+    private void pulisciProssima(List<Integer> l, int i) {
+        if (i >= l.size()) return;
+        svuota(l.get(i), 1000 * (l.get(i) + 1), 66, () -> pulisciProssima(l, i + 1));
+    }
+
+    /** il pubblico vero in prima fila: manichini vestiti da romani, fermi e invulnerabili */
+    private void creaPubblico(Duello d) {
+        int[] colori = {0xF0F0F0, 0xF0F0F0, 0xE8E0D0, 0xF0F0F0, 0xE8E0D0, 0xA01818, 0xE0B020, 0xB0B0B0, 0xD06A18, 0x6A1890, 0x5AA0D0};
+        EntityType tipo;
+        try { tipo = EntityType.valueOf("MANNEQUIN"); } catch (Throwable t) { return; }
+        spawnManichino = true;
+        try {
+            for (double[] q : d.pubblico) {
+                Entity m = mondo.spawnEntity(new Location(mondo, d.cx + q[0] + 0.5, q[1] + 0.0, q[2] + 0.5, (float) q[3], 12f), tipo);
+                try { m.setPersistent(false); m.setSilent(true); m.setInvulnerable(true); m.setGravity(false); } catch (Throwable ignored) { }
+                if (!(m instanceof org.bukkit.entity.LivingEntity le)) continue;
+                try { le.setAI(false); le.setCollidable(false); } catch (Throwable ignored) { }
+                try {
+                    int c = colori[(int) q[4] % colori.length];
+                    le.getEquipment().setChestplate(Kit.pelle("leather_chestplate", c));
+                    le.getEquipment().setLeggings(Kit.pelle("leather_leggings", c));
+                } catch (Throwable ignored) { }
+            }
+        } catch (Throwable t) { getLogger().warning("Pubblico non creato: " + t); }
+        finally { spawnManichino = false; }
+    }
+
     private void avvia(int slot, List<Player> ta, List<Player> tb, Kit kit, double bet) {
         slotOccupati[slot] = true;
         Duello d = new Duello(slot, ta, tb, kit, bet, mondo);
-        try { new Arena(d).costruisci(); } catch (Throwable t) { getLogger().warning("Errore nella costruzione dell'arena: " + t); }
-        List<Player> tutti = d.tutti();
+        for (Player p : d.tutti()) { inAttesa.add(p.getUniqueId()); p.sendMessage(P + "§aSfida accettata! §7Preparo l'arena..."); }
+        costruisci(d, () -> inizia(d));
+    }
+
+    /** perche' un giocatore non puo cominciare adesso (null = puo) */
+    private String motivo(Player p) {
+        if (Bukkit.getPlayer(p.getUniqueId()) != p) return "è uscito";
+        if (p.isDead()) return "è morto";
+        if (inDuello.containsKey(p.getUniqueId())) return "è già in un duel";
+        if (inCombattimento(p)) return "è in combattimento";
+        return null;
+    }
+
+    private void inizia(Duello d) {
+        List<Player> tutti = d.tutti(), ta = d.teamA, tb = d.teamB;
+        final Kit kit = d.kit; final double bet = d.scommessa;
+        for (Player p : tutti) inAttesa.remove(p.getUniqueId());
+        String no = null;
+        for (Player p : tutti) { String m = motivo(p); if (m != null && no == null) no = p.getName() + " " + m; }
+        if (no == null && bet > 0) {
+            if (!soldi.preleva(d.pa, bet)) no = d.pa.getName() + " non ha più i soldi";
+            else if (!soldi.preleva(d.pb, bet)) { soldi.deposita(d.pa, bet); no = d.pb.getName() + " non ha più i soldi"; }
+        }
+        if (no != null) {
+            for (Player q : tutti) if (q.isOnline()) q.sendMessage(P + "§cDuel annullato: §f" + no + "§c.");
+            pulisciArena(d);
+            return;
+        }
+        for (Player p : tutti) {
+            if (spettatori.containsKey(p.getUniqueId())) esciSpec(p, false);
+            p.closeInventory(); // prima di salvare: quello che ha nel banco, sul mouse o in /sell torna suo
+        }
         List<Player> salvati = new ArrayList<>();
         for (Player p : tutti) {
             if (!salvataggio.salva(p)) {
@@ -523,13 +677,22 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
                 for (Player q : tutti) q.sendMessage(P + "§cErrore nel salvataggio dell'inventario, duel annullato.");
                 if (bet > 0) { soldi.deposita(d.pa, bet); soldi.deposita(d.pb, bet); }
                 for (Player q : salvati) if (salvataggio.esiste(q.getUniqueId())) salvataggio.ripristina(q);
-                slotOccupati[slot] = false;
+                pulisciArena(d);
                 return;
             }
             salvati.add(p);
         }
         for (Player p : tutti) inDuello.put(p.getUniqueId(), d);
-        for (Player p : tutti) preparaGiocatore(d, p, d.isA(p.getUniqueId()));
+        boolean arrivati = true;
+        for (Player p : tutti) if (arrivati) arrivati = preparaGiocatore(d, p, d.isA(p.getUniqueId()));
+        if (!arrivati) { // qualcosa blocca il teletrasporto: niente kit nel mondo normale
+            d.stato = Duello.Stato.FINE;
+            if (bet > 0) { soldi.deposita(d.pa, bet); soldi.deposita(d.pb, bet); }
+            for (Player p : tutti) { inDuello.remove(p.getUniqueId()); ripristinaQuandoVivo(p, 0); p.sendMessage(P + "§cTeletrasporto bloccato, duel annullato."); }
+            pulisciArena(d);
+            return;
+        }
+        creaPubblico(d);
 
         String testoBet = bet > 0 ? " §7- in palio §a" + Soldi.formato(bet * 2) : "";
         String formato = ta.size() + "v" + tb.size();
@@ -578,7 +741,8 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         }, 20L, 20L);
     }
 
-    private void preparaGiocatore(Duello d, Player p, boolean squadraA) {
+    /** falso se il teletrasporto non riesce (in quel caso niente kit) */
+    private boolean preparaGiocatore(Duello d, Player p, boolean squadraA) {
         p.closeInventory();
         for (PotionEffect e : new ArrayList<>(p.getActivePotionEffects())) p.removePotionEffect(e.getType());
         p.getInventory().clear();
@@ -587,7 +751,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         p.setAllowFlight(false);
         p.setLevel(0); p.setExp(0f);
         guarisci(p);
-        tp(p, d.spawnPer(p));
+        if (!tp(p, d.spawnPer(p))) return false;
         d.kit.dai(p, squadraA);
         if (d.kit == Kit.CRYSTAL) velocizzaAttacco(p);
         blocca(p);
@@ -602,6 +766,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         } catch (Throwable ignored) { }
         if (d.kit.combo()) p.setMaximumNoDamageTicks(10);
         if (d.kit.combo18()) { velocizzaAttacco(p); p.setMaximumNoDamageTicks(2); }
+        return true;
     }
 
     // ---------- blocco nel conto alla rovescia (velocità e salto a zero, niente messaggi) ----------
@@ -817,7 +982,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         Bukkit.getScheduler().runTaskLater(this, () -> {
             for (Player p : d.tutti()) {
                 if (inDuello.get(p.getUniqueId()) == d) inDuello.remove(p.getUniqueId());
-                if (p.isOnline()) ripristinaQuandoVivo(p, 0);
+                if (Bukkit.getPlayer(p.getUniqueId()) == p) ripristinaQuandoVivo(p, 0); // se e' uscito e rientrato ci pensa onEntra
             }
             for (Map.Entry<UUID, Spettatore> e : new ArrayList<>(spettatori.entrySet())) {
                 if (e.getValue().duello != d) continue;
@@ -831,7 +996,8 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
 
     /** Ridà inventario e posizione. Se il giocatore è morto (schermata di morte) aspetta che rinasca. */
     private void ripristinaQuandoVivo(Player p, int tentativi) {
-        if (!p.isOnline() || tentativi > 600) return;
+        // solo il giocatore di adesso: quello di prima di un riavvio della connessione non conta piu, e gli si perderebbe tutto
+        if (Bukkit.getPlayer(p.getUniqueId()) != p || tentativi > 600) return;
         if (p.isDead() || inDuello.containsKey(p.getUniqueId())) {
             Bukkit.getScheduler().runTaskLater(this, () -> ripristinaQuandoVivo(p, tentativi + 1), 10L);
             return;
@@ -857,9 +1023,9 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         }, 20L);
     }
 
-    private void tp(Player p, Location l) {
+    private boolean tp(Player p, Location l) {
         tpPermesso.add(p.getUniqueId());
-        try { p.teleport(l); } finally { tpPermesso.remove(p.getUniqueId()); }
+        try { return p.teleport(l); } finally { tpPermesso.remove(p.getUniqueId()); }
     }
 
     private Location spawnPrincipale() {
@@ -869,38 +1035,46 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
     // ================== ARENA ==================
 
     /** Svuota l'arena un pezzo alla volta (senza lag), poi libera lo slot. */
-    private void pulisciArena(Duello d) {
+    private void pulisciArena(Duello d) { svuota(d.slot, d.cx, d.kit.raggio + Arena.extra(d.kit) + 4, null); }
+
+    private void togliEntita(int cx, int r) {
         try {
-            for (Entity e : mondo.getNearbyEntities(d.centro(), d.kit.raggio + Arena.EXTRA + 6, 120, d.kit.raggio + Arena.EXTRA + 6))
-                if (!(e instanceof Player)) e.remove();
+            for (Entity e : mondo.getNearbyEntities(new Location(mondo, cx + 0.5, 101, 0.5), r + 4, 130, r + 4)) if (!(e instanceof Player)) e.remove();
         } catch (Throwable ignored) { }
-        final int r = d.kit.raggio + Arena.EXTRA + 4;
-        final int yMin = d.y - 55, yMax = d.y + 60;
-        final List<int[]> colonne = new ArrayList<>();
-        for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) colonne.add(new int[]{d.cx + x, z});
+    }
+
+    private void svuota(int slot, int cx, int r, Runnable poi) {
+        slotOccupati[slot] = true;
+        List<java.util.concurrent.CompletableFuture<?>> pezzi = new ArrayList<>();
+        for (int x = (cx - r) >> 4; x <= (cx + r) >> 4; x++) for (int z = -r >> 4; z <= r >> 4; z++) pezzi.add(mondo.getChunkAtAsync(x, z, true));
+        java.util.concurrent.CompletableFuture.allOf(pezzi.toArray(new java.util.concurrent.CompletableFuture[0])).whenComplete((v, err) -> {
+            if (isEnabled()) Bukkit.getScheduler().runTask(this, () -> { biglietti(cx, r, true); svuotaOra(slot, cx, r, poi); });
+        });
+    }
+
+    private void svuotaOra(int slot, int cx, int r, Runnable poi) {
+        togliEntita(cx, r);
+        final int lato = 2 * r + 1;
         final int[] i = {0};
         final org.bukkit.scheduler.BukkitTask[] t = new org.bukkit.scheduler.BukkitTask[1];
         t[0] = Bukkit.getScheduler().runTaskTimer(this, () -> {
-            int fatte = 0;
-            while (i[0] < colonne.size() && fatte < 120) {
-                int[] c = colonne.get(i[0]++);
-                for (int y = yMin; y <= yMax; y++) {
-                    Block b = mondo.getBlockAt(c[0], y, c[1]);
+            long fine = System.nanoTime() + 6_000_000L;
+            while (i[0] < lato * lato && System.nanoTime() < fine) {
+                int c = i[0]++;
+                for (int y = 100 - Arena.SOTTO; y <= 100 + Arena.SOPRA; y++) {
+                    Block b = mondo.getBlockAt(cx - r + c / lato, y, c % lato - r);
                     if (!b.getType().isAir()) b.setType(Material.AIR, false);
                 }
-                fatte++;
             }
-            if (i[0] >= colonne.size()) {
-                t[0].cancel();
-                try {
-                    for (Entity e : mondo.getNearbyEntities(d.centro(), d.kit.raggio + Arena.EXTRA + 6, 120, d.kit.raggio + Arena.EXTRA + 6))
-                        if (!(e instanceof Player)) e.remove();
-                } catch (Throwable ignored) { }
-                slotOccupati[d.slot] = false;
-            }
+            if (i[0] < lato * lato) return;
+            t[0].cancel();
+            togliEntita(cx, r);
+            biglietti(cx, r, false);
+            segnaUsata(slot, false);
+            slotOccupati[slot] = false;
+            if (poi != null) poi.run();
         }, 1L, 1L);
     }
-
 
     // ================== SCONFITTA ==================
 
@@ -970,6 +1144,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         }
         if (allenamenti.containsKey(p.getUniqueId())) { p.sendMessage(P + "§7Ti stai già allenando. Scrivi §f/train leave §7per uscire."); return; }
         if (inDuello.containsKey(p.getUniqueId()) || spettatori.containsKey(p.getUniqueId())) { p.sendMessage(P + "§cFinisci prima il duel."); return; }
+        if (inCombattimento(p)) { p.sendMessage(P + "§cSei in combattimento."); return; }
         MenuTrain h = new MenuTrain();
         Inventory inv = Bukkit.createInventory(h, 36, Component.text("Allenamento", NamedTextColor.DARK_GREEN));
         h.inv = inv;
@@ -997,15 +1172,33 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         if (e.getInventory().getHolder() instanceof MenuTrain) e.setCancelled(true);
     }
 
+    private final Map<UUID, Long> ultimoTrain = new HashMap<>();
+
     private void iniziaAllenamento(Player p, Kit kit) {
-        if (inDuello.containsKey(p.getUniqueId()) || allenamenti.containsKey(p.getUniqueId())) return;
+        UUID u = p.getUniqueId();
+        if (inDuello.containsKey(u) || allenamenti.containsKey(u) || spettatori.containsKey(u) || mondo == null) return;
+        if (inAttesa.contains(u)) { p.sendMessage(P + "§cAspetta, sto già preparando un'arena."); return; }
+        if (inCombattimento(p)) { p.sendMessage(P + "§cSei in combattimento."); return; }
+        long resta = 10_000 - (System.currentTimeMillis() - ultimoTrain.getOrDefault(u, 0L));
+        if (resta > 0) { p.sendMessage(P + "§cAspetta " + (resta / 1000 + 1) + "s."); return; }
         int slot = -1;
         for (int i = 0; i < MAX_SLOT; i++) if (!slotOccupati[i]) { slot = i; break; }
         if (slot < 0) { p.sendMessage(P + "§cTutte le arene sono occupate, riprova tra poco."); return; }
+        ultimoTrain.put(u, System.currentTimeMillis());
         slotOccupati[slot] = true;
+        inAttesa.add(u);
         Duello d = new Duello(slot, List.of(p), List.of(p), kit, 0, mondo);
         d.allenamento = true;
-        try { new Arena(d).costruisci(); } catch (Throwable t) { getLogger().warning("Errore nella costruzione dell'arena: " + t); }
+        p.sendMessage(P + "§7Preparo l'arena...");
+        costruisci(d, () -> allena(d, p, kit));
+    }
+
+    private void allena(Duello d, Player p, Kit kit) {
+        inAttesa.remove(p.getUniqueId());
+        String no = motivo(p);
+        if (no == null && spettatori.containsKey(p.getUniqueId())) no = "sta guardando un duel";
+        if (no != null) { if (p.isOnline()) p.sendMessage(P + "§cAllenamento annullato."); pulisciArena(d); return; }
+        p.closeInventory();
         if (!salvataggio.salva(p)) {
             p.sendMessage(P + "§cErrore nel salvataggio dell'inventario, allenamento annullato.");
             pulisciArena(d);
@@ -1013,7 +1206,8 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         }
         inDuello.put(p.getUniqueId(), d);
         allenamenti.put(p.getUniqueId(), d);
-        preparaGiocatore(d, p, true);
+        if (!preparaGiocatore(d, p, true)) { p.sendMessage(P + "§cTeletrasporto bloccato."); esciAllenamento(p, true); return; }
+        creaPubblico(d);
         sblocca(p);
         d.stato = Duello.Stato.COMBATTIMENTO;
         creaManichino(d);
@@ -1318,11 +1512,9 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         if (p.getWorld().getName().equals(MONDO) && p.getGameMode() == GameMode.SPECTATOR && !p.hasPermission("duelli.admin"))
             p.setGameMode(GameMode.SURVIVAL); // era spettatore quando il server si è spento
         if (salvataggio.esiste(p.getUniqueId())) {
-            if (p.getWorld().getName().equals(MONDO)) {
-                // è uscito durante un duel: lo togliamo subito dall'arena
-                Location l = salvataggio.posizione(p.getUniqueId());
-                tp(p, l != null && l.getWorld() != null ? l : spawnPrincipale());
-            }
+            // è uscito durante un duel: subito via dall'arena e subito le sue cose, senza un attimo col kit addosso
+            if (!p.isDead()) { ripristinaQuandoVivo(p, 0); return; }
+            p.getInventory().clear();
             Bukkit.getScheduler().runTaskLater(this, () -> ripristinaQuandoVivo(p, 0), 20L);
         } else if (p.getWorld().getName().equals(MONDO)) {
             Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline() && !inDuello.containsKey(p.getUniqueId())) tpSicuro(p, spawnPrincipale(), 0); }, 20L);
@@ -1334,6 +1526,7 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
         Player p = e.getPlayer();
         UUID u = p.getUniqueId();
         if (spettatori.containsKey(u)) esciSpec(p, false);
+        colpi.remove(u);
         sblocca(p);
         normalizzaAttacco(p);
         conScudo.remove(u);
@@ -1736,7 +1929,8 @@ public class DuelliPlugin extends JavaPlugin implements Listener {
             else p.sendMessage(P + "§eUso: §f/spec <giocatore> §7- guarda il suo duel. §f/spec §7per uscire.");
             return;
         }
-        if (inDuello.containsKey(p.getUniqueId())) { p.sendMessage(P + "§cSei in un duel!"); return; }
+        if (inDuello.containsKey(p.getUniqueId()) || inAttesa.contains(p.getUniqueId())) { p.sendMessage(P + "§cSei in un duel!"); return; }
+        if (inCombattimento(p) && !spettatori.containsKey(p.getUniqueId())) { p.sendMessage(P + "§cSei in combattimento."); return; }
         Player t = Bukkit.getPlayerExact(nome);
         if (t == null) { p.sendMessage(P + "§cIl giocatore §f" + nome + " §cnon è online."); return; }
         Duello d = inDuello.get(t.getUniqueId());

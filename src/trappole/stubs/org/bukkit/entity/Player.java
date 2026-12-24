@@ -1,0 +1,2 @@
+package org.bukkit.entity; public interface Player extends HumanEntity, org.bukkit.command.CommandSender, org.bukkit.OfflinePlayer {
+ void playSound(org.bukkit.Location l, String s, float v, float p); org.bukkit.inventory.Inventory getEnderChest(); String getName(); void sendBlockChange(org.bukkit.Location l, org.bukkit.block.data.BlockData d); }

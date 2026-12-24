@@ -224,6 +224,10 @@ public class MapArtPlugin extends JavaPlugin implements Listener {
         HttpURLConnection con = null;
         URI uri = URI.create(link);
         for (int i = 0; i < 5; i++) {
+            // solo siti veri: mai la rete interna del server
+            if (uri.getHost() == null) return null;
+            for (java.net.InetAddress ind : java.net.InetAddress.getAllByName(uri.getHost()))
+                if (ind.isLoopbackAddress() || ind.isAnyLocalAddress() || ind.isSiteLocalAddress() || ind.isLinkLocalAddress()) return null;
             con = (HttpURLConnection) uri.toURL().openConnection();
             con.setInstanceFollowRedirects(false);
             con.setConnectTimeout(8000);
@@ -250,7 +254,7 @@ public class MapArtPlugin extends JavaPlugin implements Listener {
                 out.write(b, 0, n);
             }
         }
-        BufferedImage src = ImageIO.read(new ByteArrayInputStream(out.toByteArray()));
+        BufferedImage src = leggi(out.toByteArray());
         if (src == null) return null;
         // ritaglio centrale quadrato
         int w = src.getWidth(), h = src.getHeight(), lato = Math.min(w, h);
@@ -262,6 +266,24 @@ public class MapArtPlugin extends JavaPlugin implements Listener {
             cur = scala(cur, size);
         }
         return scala(cur, fin);
+    }
+
+    private static final int MAX_LATO = 8000;
+    private static final long MAX_PIXEL = 25_000_000L;
+
+    /** guarda le misure prima di aprirla: una foto gigante riempirebbe tutta la memoria del server */
+    static BufferedImage leggi(byte[] dati) throws java.io.IOException {
+        try (javax.imageio.stream.ImageInputStream in = ImageIO.createImageInputStream(new ByteArrayInputStream(dati))) {
+            java.util.Iterator<javax.imageio.ImageReader> it = ImageIO.getImageReaders(in);
+            if (!it.hasNext()) return null;
+            javax.imageio.ImageReader r = it.next();
+            try {
+                r.setInput(in, true, true);
+                int w = r.getWidth(0), h = r.getHeight(0);
+                if (w < 1 || h < 1 || w > MAX_LATO || h > MAX_LATO || (long) w * h > MAX_PIXEL) return null;
+                return r.read(0);
+            } finally { r.dispose(); }
+        }
     }
 
     private static BufferedImage scala(BufferedImage src, int size) {

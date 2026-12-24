@@ -1,0 +1,1 @@
+package net.kyori.adventure.title; public interface Title { static Title title(net.kyori.adventure.text.Component a, net.kyori.adventure.text.Component b){return null;} }

@@ -36,6 +36,8 @@ public class Duello {
     public int secondi;
     public BukkitTask task;
     public final Set<String> piazzati = new HashSet<>();
+    /** posti del pubblico vero (arena romana): x, y, z, direzione, colore */
+    public List<double[]> pubblico = List.of();
     /** /train: allenamento da solo con un manichino */
     public boolean allenamento;
     public org.bukkit.entity.Entity manichino;

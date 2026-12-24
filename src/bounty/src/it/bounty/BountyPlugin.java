@@ -219,7 +219,11 @@ public final class BountyPlugin extends JavaPlugin implements Listener {
             pr.setProperty(en.getKey() + ".nome", en.getValue().nome);
             pr.setProperty(en.getKey() + ".soldi", String.valueOf(en.getValue().soldi));
         }
-        try (OutputStream out = new FileOutputStream(file)) { pr.store(out, "Taglie"); } catch (Exception ignored) { }
+        try {
+            File tmp = new File(file.getPath() + ".tmp");
+            try (OutputStream out = new FileOutputStream(tmp)) { pr.store(out, "Taglie"); }
+            java.nio.file.Files.move(tmp.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+        } catch (Exception e) { getLogger().warning("Taglie non salvate: " + e); }
     }
 
     /** soldi corti: 1.5k, 2.3m, 1b */
