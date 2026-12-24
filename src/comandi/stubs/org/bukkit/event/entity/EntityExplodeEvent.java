@@ -1,1 +1,1 @@
-package org.bukkit.event.entity; public class EntityExplodeEvent extends EntityEvent { public java.util.List<org.bukkit.block.Block> blockList(){return null;}  public org.bukkit.Location getLocation(){return null;} }
+package org.bukkit.event.entity; public class EntityExplodeEvent extends EntityEvent implements org.bukkit.event.Cancellable { public boolean isCancelled(){return false;} public void setCancelled(boolean c){} }

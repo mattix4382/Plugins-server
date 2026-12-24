@@ -1,10 +1,19 @@
 name: Comandi
-version: 1.0.0
+version: 1.1.0
 main: it.comandi.Comandi
 api-version: '1.21'
-description: Suggerimenti giusti per ogni comando e lista pulita per i giocatori normali
+description: /help, /menu, /setting, suggerimenti giusti e lista pulita per i giocatori normali
 author: Mattix4382
+softdepend: [Essentials, HuskHomes, TAB, Comodita]
 commands:
   sus:
     description: Come /suspect (staff)
     usage: /sus
+  help:
+    description: Tutti i comandi spiegati
+    aliases: [aiuto]
+  menu:
+    description: Il menu del server
+  setting:
+    description: Le tue impostazioni
+    aliases: [settings, impostazioni]

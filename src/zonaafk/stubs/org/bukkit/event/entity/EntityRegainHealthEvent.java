@@ -1,0 +1,1 @@
+package org.bukkit.event.entity; public class EntityRegainHealthEvent extends EntityEvent implements org.bukkit.event.Cancellable { public boolean isCancelled(){return false;} public void setCancelled(boolean c){} public RegainReason getRegainReason(){return null;} public enum RegainReason { REGEN, SATIATED, EATING, MAGIC, CUSTOM } }

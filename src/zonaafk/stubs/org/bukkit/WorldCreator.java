@@ -1,0 +1,1 @@
+package org.bukkit; public class WorldCreator { public WorldCreator(String n){} public WorldCreator generator(org.bukkit.generator.ChunkGenerator g){return this;} public WorldCreator generateStructures(boolean b){return this;} }

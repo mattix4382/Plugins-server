@@ -1,0 +1,1 @@
+package org.bukkit.util; public class Vector implements Cloneable { public Vector(double x,double y,double z){} public double dot(Vector o){return 0;} public Vector subtract(Vector o){return this;} public Vector multiply(double d){return this;} public double length(){return 0;} public Vector clone(){return null;} }

@@ -26,8 +26,6 @@ public final class AccessoPlugin extends JavaPlugin implements Listener {
 
     private static final String P = "§b§lAccesso §8» ";
     private static final long SESSIONE = 3L * 24 * 3600_000;   // stesso IP entro 3 giorni = entra da solo
-    /** Una volta fatto il login, dallo stesso IP non scade mai. Il solo nome non basta: il server e' online-mode=false. */
-    private static final Set<String> FIDATI = Set.of("mattix4382", "_d4nyy_");
     private static final int TEMPO = 60;                    // secondi per fare il login
     private final Properties utenti = new Properties();
     private File file;
@@ -60,7 +58,7 @@ public final class AccessoPlugin extends JavaPlugin implements Listener {
         String ip = ip(p);
         if (dati != null) {
             String[] d = dati.split(":");
-            if (d.length >= 4 && ipVero(p) && d[2].equals(ip) && (FIDATI.contains(k) || System.currentTimeMillis() - Long.parseLong(d[3]) < SESSIONE)) {
+            if (d.length >= 4 && ipVero(p) && d[2].equals(ip) && System.currentTimeMillis() - Long.parseLong(d[3]) < SESSIONE) {
                 p.sendMessage(P + "§aBentornato! Sessione ancora attiva.");
                 return;
             }

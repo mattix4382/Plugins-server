@@ -16,7 +16,8 @@ final class Regole {
 
     static {
         // senza argomenti: meglio niente che i nomi dei giocatori a caso
-        metti("rtpq rtpqueue shop sell vendi worth valore shopgui nv collega scollega kit kits register reg login l cambiapassword changepassword tc teamchat sus suspect vanish v bantotem");
+        metti("help", a("1", "2", "3", "4", "5", "6"));
+        metti("menu setting settings afk rtpq rtpqueue shop sell vendi worth valore shopgui nv collega scollega kit kits register reg login l cambiapassword changepassword tc teamchat sus suspect vanish v bantotem");
         metti("rtp", a("normale", "nether", "end"));
         metti("mobspawn", a("on", "off"));
         metti("tpauto", a(G, "list"), a("on", "off"));
@@ -68,11 +69,5 @@ final class Regole {
             else if (x.startsWith(s)) out.add(x);
         }
         return out;
-    }
-
-    /** toglie dalla lista: comandi staff, doppioni "plugin:comando" e i doppioni di Essentials con la e davanti */
-    static boolean daNascondere(String c, Collection<String> tutti) {
-        if (c.indexOf(':') >= 0 || STAFF.contains(c)) return true;
-        return c.length() > 3 && c.charAt(0) == 'e' && !c.equals("echest") && tutti.contains(c.substring(1));
     }
 }

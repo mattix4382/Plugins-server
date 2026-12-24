@@ -1,0 +1,12 @@
+name: ZonaAfk
+version: 1.0.0
+main: it.zonaafk.ZonaAfk
+api-version: '1.21'
+description: /afk porta nella zona Eclipse, ogni ora li dentro regala soldi
+author: Mattix4382
+depend: [Vault]
+softdepend: [Essentials, HuskHomes]
+commands:
+  afk:
+    description: Vai nella zona AFK e guadagna 200k ogni ora
+    usage: /afk
