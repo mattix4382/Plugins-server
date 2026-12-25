@@ -204,7 +204,7 @@ public final class ExtraPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
 
     // ---------------- /vault ----------------
     public static final class Pagina implements InventoryHolder {
-        final UUID uuid; final int n; Inventory inv;
+        final UUID uuid; final int n; Inventory inv; boolean salvata;
         Pagina(UUID u, int n) { this.uuid = u; this.n = n; }
         public Inventory getInventory() { return inv; }
     }
@@ -222,20 +222,107 @@ public final class ExtraPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
         }
         int n = 1;
         if (a.length > 0) try { n = Math.max(1, Integer.parseInt(a[0])); } catch (NumberFormatException ex) { p.sendMessage("§eUso: /vault <numero>"); return true; }
+        apri(p, n);
+        return true;
+    }
+
+    /** posti per gli oggetti in ogni pagina: l'ultima fila (45-53) sono i pulsanti */
+    static final int POSTI = 45;
+
+    private void apri(Player p, int n) {
+        // se ha gia' una pagina aperta la salvo prima di leggere il file, cosi' niente oggetti doppi o persi
+        Inventory prima = p.getOpenInventory().getTopInventory();
+        if (prima.getHolder() instanceof Pagina v && !v.salvata) {
+            if (!salvaPagina(v, prima)) { p.sendMessage("§cPagina non salvata, resto qui."); return; }
+            v.salvata = true;
+        }
+        File f = file(p.getUniqueId());
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
+        if (f.length() > 0 && y.getKeys(false).isEmpty()) { p.sendMessage("§cNon riesco a leggere il tuo vault: non lo apro per non rovinarlo."); return; }
+        if (!y.getBoolean("righe5")) {
+            int spostati = sistemaVecchie(y);
+            if (!scrivi(f, y)) { p.sendMessage("§cVault non aperto: errore nel salvataggio."); return; }
+            if (spostati > 0) p.sendMessage("§eHo spostato " + spostati + " oggetti dall'ultima fila nei primi posti liberi delle pagine.");
+        }
         Pagina pg = new Pagina(p.getUniqueId(), n);
         Inventory inv = Bukkit.createInventory(pg, 54, net.kyori.adventure.text.Component.text("Vault " + n));
         pg.inv = inv;
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(file(p.getUniqueId()));
         List<?> l = y.getList("p" + n);
-        if (l != null) for (int i = 0; i < Math.min(54, l.size()); i++) if (l.get(i) instanceof ItemStack it) inv.setItem(i, it);
+        if (l != null) for (int i = 0; i < Math.min(POSTI, l.size()); i++) if (l.get(i) instanceof ItemStack it) inv.setItem(i, it);
+        inv.setItem(45, n > 1 ? pulsante("ARROW", 1, "§e◀ Pagina precedente") : pulsante("GRAY_STAINED_GLASS_PANE", 1, "§8Prima pagina"));
+        for (int i = 46; i <= 52; i++) {
+            int q = numero(n, i);
+            inv.setItem(i, pulsante(q == n ? "LIME_STAINED_GLASS_PANE" : "PAPER", Math.min(q, 64), q == n ? "§aPagina " + q + " §7(sei qui)" : "§fPagina " + q));
+        }
+        inv.setItem(53, pulsante("ARROW", 1, "§ePagina successiva ▶"));
         p.openInventory(inv);
-        p.sendMessage("§7Vault " + n + " §8(/vault <numero> per le altre pagine)");
-        return true;
+    }
+
+    /** pagina del pulsante nello slot 46-52: sette numeri di fila con quella aperta al centro */
+    static int numero(int n, int slot) { return Math.max(1, n - 3) + (slot - 46); }
+
+    /** pagina da aprire cliccando quello slot, oppure -1 */
+    static int destinazione(int n, int slot) {
+        int q = slot == 45 ? n - 1 : slot == 53 ? n + 1 : slot > 45 && slot < 53 ? numero(n, slot) : -1;
+        return q < 1 || q == n ? -1 : q;
+    }
+
+    private static ItemStack pulsante(String mat, int quanti, String nome) {
+        ItemStack it = ItemStack.of(Material.matchMaterial(mat), quanti);
+        org.bukkit.inventory.meta.ItemMeta m = it.getItemMeta(); m.setDisplayName(nome); it.setItemMeta(m);
+        return it;
+    }
+
+    /** le pagine vecchie avevano 54 posti: sposta gli oggetti dell'ultima fila nei posti liberi (una volta sola) */
+    static int sistemaVecchie(YamlConfiguration y) {
+        TreeMap<Integer, Object[]> pagine = new TreeMap<>();
+        List<Map.Entry<Integer, Object>> fuori = new ArrayList<>();
+        for (String k : y.getKeys(false)) {
+            if (!k.matches("p\\d{1,10}")) continue;
+            List<?> l = y.getList(k); if (l == null) continue;
+            int n = Integer.parseInt(k.substring(1));
+            Object[] o = new Object[POSTI];
+            for (int i = 0; i < l.size(); i++) {
+                if (i < POSTI) o[i] = l.get(i); else if (l.get(i) != null) fuori.add(Map.entry(n, l.get(i)));
+            }
+            pagine.put(n, o);
+        }
+        for (var e : fuori) {
+            boolean messo = false;
+            for (int q = e.getKey(); !messo; q = q == Integer.MAX_VALUE ? 1 : q + 1) {
+                Object[] o = pagine.computeIfAbsent(q, z -> new Object[POSTI]);
+                for (int i = 0; i < POSTI && !messo; i++) if (o[i] == null) { o[i] = e.getValue(); messo = true; }
+            }
+        }
+        for (var e : pagine.entrySet()) y.set("p" + e.getKey(), Arrays.asList(e.getValue()));
+        y.set("righe5", true);
+        return fuori.size();
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void pulsanti(InventoryClickEvent e) {
+        if (!(e.getInventory().getHolder() instanceof Pagina pg)) return;
+        int slot = e.getRawSlot();
+        if (slot < POSTI || slot > 53) return;
+        e.setCancelled(true);
+        int q = destinazione(pg.n, slot);
+        if (q < 0 || !(e.getWhoClicked() instanceof Player p)) return;
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            if (p.isOnline() && p.getOpenInventory().getTopInventory().getHolder() == pg) apri(p, q);
+        }, 1L);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void trascina(InventoryDragEvent e) {
+        if (!(e.getInventory().getHolder() instanceof Pagina)) return;
+        for (int r : e.getRawSlots()) if (r >= POSTI && r <= 53) { e.setCancelled(true); return; }
     }
 
     @EventHandler
     public void chiudi(InventoryCloseEvent e) {
         if (!(e.getInventory().getHolder() instanceof Pagina pg)) return;
+        if (pg.salvata) return;
+        pg.salvata = true;
         salvaPagina(pg, e.getInventory());
     }
 
@@ -244,18 +331,24 @@ public final class ExtraPlugin extends org.bukkit.plugin.java.JavaPlugin impleme
     public void onDisable() {
         for (Player p : Bukkit.getOnlinePlayers()) try {
             Inventory inv = p.getOpenInventory().getTopInventory();
-            if (inv.getHolder() instanceof Pagina pg) { salvaPagina(pg, inv); inv.clear(); p.closeInventory(); }
+            if (inv.getHolder() instanceof Pagina pg && !pg.salvata) { salvaPagina(pg, inv); pg.salvata = true; inv.clear(); p.closeInventory(); }
         } catch (Throwable t) { getLogger().warning("Pagina di " + p.getName() + " non salvata: " + t); }
     }
 
-    private void salvaPagina(Pagina pg, Inventory inv) {
+    private boolean salvaPagina(Pagina pg, Inventory inv) {
         File f = file(pg.uuid);
         YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
-        y.set("p" + pg.n, Arrays.asList(inv.getContents()));
+        y.set("p" + pg.n, Arrays.asList(Arrays.copyOf(inv.getContents(), POSTI)));
+        y.set("righe5", true);
+        return scrivi(f, y);
+    }
+
+    private boolean scrivi(File f, YamlConfiguration y) {
         try {
             java.nio.file.Path tmp = new File(f.getPath() + ".tmp").toPath();
             java.nio.file.Files.writeString(tmp, y.saveToString(), java.nio.charset.StandardCharsets.UTF_8);
             java.nio.file.Files.move(tmp, f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
-        } catch (Exception ex) { getLogger().warning("Vault non salvato: " + ex); }
+            return true;
+        } catch (Exception ex) { getLogger().warning("Vault non salvato: " + ex); return false; }
     }
 }
